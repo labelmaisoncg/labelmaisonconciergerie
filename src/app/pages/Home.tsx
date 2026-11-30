@@ -228,48 +228,214 @@ const ETAPES_LEAD = ['Où se trouve votre bien ?', 'Combien de chambres ?', 'Où
 const CHAMP_LEAD =
   'w-full bg-[#F4F1EA] px-3 py-3 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30]';
 
-// Demande d'estimation en trois étapes : une question facile d'abord (le lieu),
-// les coordonnées en dernier. Les quatre champs restent dans un seul formulaire,
-// avec les mêmes noms qu'avant (adresse, chambres, email, tel) pour /api/contact.
-function LeadFormSection() {
+// Demande en étapes, utilisée en haut de page (estimation) et dans « Nous contacter ».
+// Une question facile d'abord (le lieu), les coordonnées en dernier. Les champs gardent
+// les noms attendus par /api/contact : adresse, chambres, message, email, tel.
+function DemandeEtapes({
+  type,
+  avecMessage = false,
+  libelleFinal,
+  merci,
+  className,
+}: {
+  type: 'lead' | 'contact';
+  avecMessage?: boolean;
+  libelleFinal: string;
+  merci: { titre: string; texte: string };
+  className?: string;
+}) {
+  const etapes = avecMessage
+    ? ['Où se trouve votre bien ?', 'Combien de chambres ?', 'Un mot sur votre projet ?', 'Comment vous joindre ?']
+    : ETAPES_LEAD;
+  const fin = etapes.length - 1;
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [etape, setEtape] = useState(0);
   const [adresse, setAdresse] = useState('');
   const [chambres, setChambres] = useState('');
+  const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
   const [tel, setTel] = useState('');
 
   const controler = (n: number): string | null => {
     if (n === 0 && adresse.trim().length < 2) return 'Indiquez la ville ou l’adresse du bien.';
     if (n === 1 && !chambres) return 'Choisissez le nombre de chambres.';
-    if (n === 2 && !/^\S+@\S+\.\S+$/.test(email.trim())) return 'Indiquez une adresse e-mail valide.';
+    if (n === fin && !/^\S+@\S+\.\S+$/.test(email.trim())) return 'Indiquez une adresse e-mail valide.';
     return null;
   };
 
   const suivant = () => {
     const probleme = controler(etape);
     setError(probleme);
-    if (!probleme) setEtape((n) => Math.min(n + 1, 2));
+    if (!probleme) setEtape((n) => Math.min(n + 1, fin));
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (etape < 2) {
+    if (etape < fin) {
       suivant();
       return;
     }
-    const probleme = controler(2);
+    const probleme = controler(fin);
     setError(probleme);
     if (probleme) return;
     setSending(true);
-    const result = await submitContactForm('lead', e.currentTarget);
+    const result = await submitContactForm(type, e.currentTarget);
     setSending(false);
     if (result.ok) setSubmitted(true);
     else setError(result.error);
   };
 
+  if (submitted) {
+    return (
+      <div className={`flex items-start gap-3 bg-[#A97C30]/10 text-[#7C561D] rounded-lg p-4 ${className ?? ''}`}>
+        <CheckCircle2 size={20} className="shrink-0 mt-0.5" />
+        <div>
+          <p className="font-semibold">{merci.titre}</p>
+          <p className="text-[14px]">{merci.texte}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+        <form onSubmit={onSubmit} noValidate className={className}>
+          <div className="flex items-center gap-2" aria-hidden="true">
+            {etapes.map((_, n) => (
+              <span
+                key={n}
+                className={`h-1 flex-1 rounded-full transition-colors ${n <= etape ? 'bg-[#A97C30]' : 'bg-[#ECE3D0]'}`}
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[1px] text-neutral-500" aria-live="polite">
+            Étape {etape + 1} sur {etapes.length}
+          </p>
+          <p className="mt-3 font-serif-title text-[20px] md:text-[22px] leading-snug">{etapes[etape]}</p>
+
+          <div className="mt-4 min-h-[128px]">
+            <div hidden={etape !== 0}>
+              <Field label="Ville ou adresse du bien">
+                <input
+                  type="text"
+                  name="adresse"
+                  value={adresse}
+                  onChange={(e) => setAdresse(e.target.value)}
+                  autoComplete="street-address"
+                  placeholder="Par exemple : Paris 11e, Évry, Nice"
+                  className={CHAMP_LEAD}
+                />
+              </Field>
+            </div>
+
+            <div hidden={etape !== 1}>
+              <input type="hidden" name="chambres" value={chambres} />
+              <div role="radiogroup" aria-label="Nombre de chambres" className="grid grid-cols-2 gap-2">
+                {CHAMBRES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={chambres === c}
+                    onClick={() => {
+                      setChambres(c);
+                      setError(null);
+                      setEtape(2);
+                    }}
+                    className={`min-h-[44px] px-3 py-2.5 rounded-md border text-[14px] font-semibold transition-colors ${
+                      chambres === c
+                        ? 'border-[#A97C30] bg-[#A97C30]/10 text-[#7C561D]'
+                        : 'border-[#ECE3D0] bg-[#F4F1EA] text-[#2C2418] hover:border-[#A97C30]'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {avecMessage && (
+            <div hidden={etape !== 2}>
+              <Field label="Votre message (facultatif)">
+                <textarea
+                  name="message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={3}
+                  placeholder="Parlez-nous de votre projet"
+                  className={`${CHAMP_LEAD} resize-y`}
+                />
+              </Field>
+            </div>
+          )}
+
+          <div hidden={etape !== fin} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Adresse e-mail" required>
+                <input
+                  type="email"
+                  name="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  placeholder="adresse@email.com"
+                  className={CHAMP_LEAD}
+                />
+              </Field>
+              <Field label="Téléphone">
+                <input
+                  type="tel"
+                  name="tel"
+                  value={tel}
+                  onChange={(e) => setTel(e.target.value)}
+                  autoComplete="tel"
+                  placeholder="+33 6 12 34 56 78"
+                  className={CHAMP_LEAD}
+                />
+              </Field>
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600">{error}</p>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {etape < fin ? (
+              <button
+                type="button"
+                onClick={suivant}
+                className="inline-flex items-center justify-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#2C2418]"
+              >
+                Continuer <ArrowRight size={14} />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex items-center justify-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#2C2418] disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {sending ? 'Envoi…' : libelleFinal} <Send size={14} />
+              </button>
+            )}
+            {etape > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setEtape((n) => Math.max(n - 1, 0));
+                }}
+                className="text-[14px] font-semibold text-neutral-600 underline underline-offset-4 hover:text-[#7C561D] px-2 py-3"
+              >
+                Retour
+              </button>
+            )}
+          </div>
+        </form>
+  );
+}
+
+function LeadFormSection() {
   return (
     <section className="relative z-10 mt-8 md:-mt-16">
       <div className="max-w-[1152px] mx-auto px-4">
@@ -296,133 +462,12 @@ function LeadFormSection() {
               Dites-nous où il se trouve : nous vous envoyons une estimation, sans engagement.
             </p>
 
-            {submitted ? (
-              <div className="mt-5 flex items-start gap-3 bg-[#A97C30]/10 text-[#7C561D] rounded-lg p-4">
-                <CheckCircle2 size={20} className="shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold">Merci !</p>
-                  <p className="text-[14px]">Nous vous recontactons sous 24 h.</p>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} noValidate className="mt-5">
-                <div className="flex items-center gap-2" aria-hidden="true">
-                  {ETAPES_LEAD.map((_, n) => (
-                    <span
-                      key={n}
-                      className={`h-1 flex-1 rounded-full transition-colors ${n <= etape ? 'bg-[#A97C30]' : 'bg-[#ECE3D0]'}`}
-                    />
-                  ))}
-                </div>
-                <p className="mt-2 text-[11px] font-semibold uppercase tracking-[1px] text-neutral-500" aria-live="polite">
-                  Étape {etape + 1} sur 3
-                </p>
-                <p className="mt-3 font-serif-title text-[20px] md:text-[22px] leading-snug">{ETAPES_LEAD[etape]}</p>
-
-                <div className="mt-4 min-h-[128px]">
-                  <div hidden={etape !== 0}>
-                    <Field label="Ville ou adresse du bien">
-                      <input
-                        type="text"
-                        name="adresse"
-                        value={adresse}
-                        onChange={(e) => setAdresse(e.target.value)}
-                        autoComplete="street-address"
-                        placeholder="Par exemple : Paris 11e, Évry, Nice"
-                        className={CHAMP_LEAD}
-                      />
-                    </Field>
-                  </div>
-
-                  <div hidden={etape !== 1}>
-                    <input type="hidden" name="chambres" value={chambres} />
-                    <div role="radiogroup" aria-label="Nombre de chambres" className="grid grid-cols-2 gap-2">
-                      {CHAMBRES.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          role="radio"
-                          aria-checked={chambres === c}
-                          onClick={() => {
-                            setChambres(c);
-                            setError(null);
-                            setEtape(2);
-                          }}
-                          className={`min-h-[44px] px-3 py-2.5 rounded-md border text-[14px] font-semibold transition-colors ${
-                            chambres === c
-                              ? 'border-[#A97C30] bg-[#A97C30]/10 text-[#7C561D]'
-                              : 'border-[#ECE3D0] bg-[#F4F1EA] text-[#2C2418] hover:border-[#A97C30]'
-                          }`}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div hidden={etape !== 2} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field label="Adresse e-mail" required>
-                      <input
-                        type="email"
-                        name="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
-                        placeholder="adresse@email.com"
-                        className={CHAMP_LEAD}
-                      />
-                    </Field>
-                    <Field label="Téléphone">
-                      <input
-                        type="tel"
-                        name="tel"
-                        value={tel}
-                        onChange={(e) => setTel(e.target.value)}
-                        autoComplete="tel"
-                        placeholder="+33 6 12 34 56 78"
-                        className={CHAMP_LEAD}
-                      />
-                    </Field>
-                  </div>
-                </div>
-
-                {error && (
-                  <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600">{error}</p>
-                )}
-
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {etape < 2 ? (
-                    <button
-                      type="button"
-                      onClick={suivant}
-                      className="inline-flex items-center justify-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#2C2418]"
-                    >
-                      Continuer <ArrowRight size={14} />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={sending}
-                      className="inline-flex items-center justify-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#2C2418] disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {sending ? 'Envoi…' : 'Recevoir mon estimation'} <Send size={14} />
-                    </button>
-                  )}
-                  {etape > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError(null);
-                        setEtape((n) => Math.max(n - 1, 0));
-                      }}
-                      className="text-[14px] font-semibold text-neutral-600 underline underline-offset-4 hover:text-[#7C561D] px-2 py-3"
-                    >
-                      Retour
-                    </button>
-                  )}
-                </div>
-              </form>
-            )}
+            <DemandeEtapes
+              type="lead"
+              libelleFinal="Recevoir mon estimation"
+              merci={{ titre: 'Merci !', texte: 'Nous vous recontactons sous 24 h.' }}
+              className="mt-5"
+            />
           </div>
         </motion.div>
       </div>
@@ -2619,20 +2664,6 @@ function ProofSection() {
 // CONTACT
 // =============================================================================
 function ContactSection() {
-  const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError(null);
-    setSending(true);
-    const result = await submitContactForm('contact', e.currentTarget);
-    setSending(false);
-    if (result.ok) setSubmitted(true);
-    else setError(result.error);
-  };
-
   return (
     <section id="contact" className="py-[80px] md:py-[140px] bg-[#F7F4EE]">
       <div className="max-w-[1152px] mx-auto px-6">
@@ -2643,79 +2674,12 @@ function ContactSection() {
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-start">
           <div className="bg-white rounded-2xl border border-[#ECE3D0] p-6 md:p-8">
-            {submitted ? (
-              <div className="flex items-start gap-3 bg-[#A97C30]/10 text-[#7C561D] rounded-lg p-4">
-                <CheckCircle2 size={20} className="shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold">Merci pour votre message !</p>
-                  <p className="text-[14px]">Nous vous répondons sous 24 h.</p>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="space-y-4">
-                <Field label="Adresse du bien">
-                  <input
-                    type="text"
-                    name="adresse"
-                    required
-                    placeholder="Adresse du bien"
-                    className="w-full bg-[#F4F1EA] px-3 py-2.5 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30]"
-                  />
-                </Field>
-                <Field label="Nombre de chambres">
-                  <select
-                    name="chambres"
-                    required
-                    defaultValue=""
-                    className="w-full bg-[#F4F1EA] px-3 py-2.5 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30]"
-                  >
-                    <option value="" disabled>Choisissez</option>
-                    <option>Studio</option>
-                    <option>1 chambre</option>
-                    <option>2 chambres</option>
-                    <option>3 chambres</option>
-                    <option>4 chambres ou plus</option>
-                  </select>
-                </Field>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Adresse e-mail" required>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      placeholder="adresse@email.com"
-                      className="w-full bg-[#F4F1EA] px-3 py-2.5 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30]"
-                    />
-                  </Field>
-                  <Field label="Téléphone">
-                    <input
-                      type="tel"
-                      name="tel"
-                      placeholder="+33 6 12 34 56 78"
-                      className="w-full bg-[#F4F1EA] px-3 py-2.5 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30]"
-                    />
-                  </Field>
-                </div>
-                <Field label="Votre message">
-                  <textarea
-                    name="message"
-                    rows={4}
-                    placeholder="Parlez-nous de votre projet"
-                    className="w-full bg-[#F4F1EA] px-3 py-2.5 rounded-md border-b border-neutral-300 focus:outline-none focus:border-[#A97C30] resize-y"
-                  />
-                </Field>
-                {error && (
-                  <p className="text-[13px] font-semibold text-red-600">{error}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="inline-flex items-center justify-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#2C2418] disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {sending ? 'Envoi…' : 'Prendre contact'} <Send size={14} />
-                </button>
-              </form>
-            )}
+            <DemandeEtapes
+              type="contact"
+              avecMessage
+              libelleFinal="Envoyer ma demande"
+              merci={{ titre: 'Merci pour votre message !', texte: 'Nous vous répondons sous 24 h.' }}
+            />
           </div>
 
           <div className="md:pl-8 md:border-l md:border-black/10">
