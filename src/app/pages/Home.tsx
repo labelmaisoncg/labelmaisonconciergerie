@@ -1401,6 +1401,14 @@ const faqs = [
     a: "Chaque mois, vous recevez le détail des réservations et des revenus de votre logement. Vous voyez ce qui a été loué, à quel prix, et ce qui vous revient.",
   },
   {
+    q: 'Prenez-vous des logements sur la Côte d\'Azur pour l\'été 2027 ?',
+    a: "Oui. Nous recherchons des appartements et des villas à gérer à Nice, Cannes, Antibes et Saint-Tropez pour la saison 2027. Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos, prix et organisation du ménage.",
+  },
+  {
+    q: 'Comment le ménage est-il contrôlé ?',
+    a: "Chaque passage est tracé avec des photos et une checklist de contrôle. Les interventions sont déclenchées automatiquement entre deux séjours, et le linge est renouvelé à chaque rotation.",
+  },
+  {
     q: 'Sur quelles plateformes mettez-vous mes biens en ligne ?',
     a: 'Airbnb, Booking, Vrbo, Abritel… nous diffusons votre annonce sur toutes les principales plateformes pour maximiser votre visibilité et vos réservations.',
   },
@@ -1470,133 +1478,143 @@ const COTE_AZUR: [string, string][] = [
   ['Toute la Côte d’Azur', '/conciergerie-cote-d-azur'],
 ];
 
+const ONGLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
+
+// Section courte : un titre, trois onglets, un seul panneau visible à la fois. Les
+// panneaux masqués restent dans la page (lisibles par les moteurs). Les ancres du
+// menu (#process, #valeurs) ouvrent le bon onglet.
 function OwnerDetailsSection() {
+  const [onglet, setOnglet] = useState(0);
+  useEffect(() => {
+    const selon = () => {
+      if (window.location.hash === '#process') setOnglet(1);
+      if (window.location.hash === '#valeurs') setOnglet(2);
+    };
+    selon();
+    window.addEventListener('hashchange', selon);
+    return () => window.removeEventListener('hashchange', selon);
+  }, []);
+
   return (
-    <section id="proprietaires" className="py-[80px] md:py-[140px] bg-[#FBF9F4]">
+    <section id="proprietaires" className="relative py-[72px] md:py-[110px] bg-[#FBF9F4]">
+      <span id="process" className="absolute -top-24" aria-hidden="true" />
+      <span id="valeurs" className="absolute -top-24" aria-hidden="true" />
       <div className="max-w-[1152px] mx-auto px-6">
         <SectionHeader
           eyebrow="Pour les propriétaires"
           title={<>Ce que comprend la commission de <em className="font-serif-italic font-bold text-[#A97C30] not-italic">10&nbsp;%</em></>}
         />
         <p className="mt-4 max-w-2xl text-[15px] md:text-[16px] text-neutral-700 leading-relaxed">
-          Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage. Pas de frais d’entrée,
-          pas d’abonnement. Voici ce qu’elle couvre, poste par poste.
+          Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage.
+          Pas de frais d’entrée, pas d’abonnement.
         </p>
 
-        <ol className="mt-10 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
-          {COMPRIS.map((c, i) => (
-            <li key={c.titre} className="flex gap-4 border-t border-[#E6DDC9] pt-5">
-              <span className="font-serif-title text-[22px] leading-none text-[#A97C30] tabular-nums">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <h3 className="text-[17px] font-bold text-[#2C2418]">{c.titre}</h3>
-                <p className="mt-1.5 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        {/* Le ménage : partenaire */}
-        <p className="mt-8 max-w-3xl rounded-2xl border border-[#E6DDC9] bg-white px-5 py-4 text-[15px] text-neutral-700 leading-relaxed">
-          Pour garantir un accueil impeccable à chaque voyageur, nous avons fait le choix d’une plateforme
-          dédiée à l’automatisation du ménage en location courte durée. Le ménage est piloté avec{' '}
-          <a
-            href="https://bnbcleaning.fr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
-          >
-            bnbcleaning.fr
-          </a>
-          , notre partenaire : interventions déclenchées automatiquement entre deux séjours, agents
-          professionnels, photos et checklist de contrôle, linge renouvelé à chaque rotation.
-        </p>
-
-        {/* Les étapes */}
-        <div id="process" className="mt-16 scroll-mt-28">
-          <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Comment ça se passe</h3>
-          <p className="mt-3 max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
-            Cinq étapes, du premier échange au relevé mensuel. Vous savez à tout moment où en est votre logement.
-          </p>
-          <ol className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-5 md:gap-4">
-            {steps.map((e) => (
-              <li key={e.n} className="border-t-2 border-[#A97C30] pt-4">
-                <span className="font-serif-title text-[20px] text-[#A97C30] tabular-nums">{e.n}</span>
-                <h4 className="mt-1 text-[16px] font-bold text-[#2C2418]">{e.title}</h4>
-                <p className="mt-1.5 text-[14px] text-neutral-700 leading-relaxed">{e.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Pourquoi nous choisir */}
-        <div id="valeurs" className="mt-16 scroll-mt-28">
-          <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Pourquoi nous choisir</h3>
-          <p className="mt-3 max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
-            Quatre raisons pour lesquelles des propriétaires nous confient leur logement.
-          </p>
-          <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-            {values.map((x) => (
-              <li key={x.n} className="flex gap-4">
-                <x.icon size={22} className="mt-0.5 shrink-0 text-[#A97C30]" />
-                <div>
-                  <h4 className="text-[16px] font-bold text-[#2C2418]">
-                    {x.title} · <span className="font-normal">{x.lead}</span>
-                  </h4>
-                  <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{x.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-[22px] border border-[#E6DDC9] bg-white p-7 md:p-9">
-            <h3 className="font-serif-title text-[24px] md:text-[28px] leading-tight">
-              Pas de promesses, <span className="font-serif-italic font-bold text-[#A97C30]">des preuves</span>
-            </h3>
-            <p className="mt-4 text-[15px] text-neutral-700 leading-relaxed">
-              Nous ne promettons pas un rendement. Les revenus d’un logement dépendent de son
-              emplacement, de la saison et de la demande.
-            </p>
-            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
-              Nous nous engageons sur les moyens : une annonce soignée, un prix suivi, un logement
-              prêt à chaque arrivée. Et nous vous montrons les résultats, mois après mois.
-            </p>
-            <a
-              href="/estimation-rentabilite-airbnb"
-              className="mt-6 inline-flex items-center gap-2 text-[14px] font-bold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
+        <div role="tablist" aria-label="Pour les propriétaires" className="mt-8 flex flex-wrap gap-2">
+          {ONGLETS_PROPRIO.map((nom, n) => (
+            <button
+              key={nom}
+              type="button"
+              role="tab"
+              aria-selected={n === onglet}
+              onClick={() => setOnglet(n)}
+              className={`min-h-[44px] rounded-full border px-5 text-[14px] font-semibold transition-colors ${
+                n === onglet
+                  ? 'border-[#403118] bg-[#403118] text-white'
+                  : 'border-[#E6DDC9] bg-white text-[#403118] hover:border-[#A97C30]'
+              }`}
             >
-              Estimer les revenus de mon logement <ArrowRight size={14} />
-            </a>
+              {nom}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 rounded-[22px] border border-[#E6DDC9] bg-white p-6 md:p-9">
+          {/* 1. Ce qui est compris */}
+          <div role="tabpanel" hidden={onglet !== 0}>
+            <ol className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+              {COMPRIS.map((c, n) => (
+                <li key={c.titre} className="flex gap-4">
+                  <span className="font-serif-title text-[20px] leading-none text-[#A97C30] tabular-nums">
+                    {String(n + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h3>
+                    <p className="mt-1 text-[14.5px] text-neutral-700 leading-relaxed">{c.texte}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 border-t border-[#E6DDC9] pt-4 text-[14px] text-neutral-600 leading-relaxed">
+              Pour garantir un accueil impeccable à chaque voyageur, le ménage est piloté avec{' '}
+              <a
+                href="https://bnbcleaning.fr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
+              >
+                bnbcleaning.fr
+              </a>
+              , une plateforme dédiée à l’automatisation du ménage en location courte durée :
+              interventions déclenchées automatiquement entre deux séjours, agents professionnels,
+              photos et checklist de contrôle, linge renouvelé à chaque rotation.
+            </p>
           </div>
 
-          <div className="rounded-[22px] border border-[#E6DDC9] bg-white p-7 md:p-9">
-            <h3 className="font-serif-title text-[24px] md:text-[28px] leading-tight">
-              Été 2027 : <span className="font-serif-italic font-bold text-[#A97C30]">la Côte d’Azur</span>
-            </h3>
-            <p className="mt-4 text-[15px] text-neutral-700 leading-relaxed">
-              Nous recherchons des appartements et des villas à gérer à Nice, Cannes, Antibes et
-              Saint-Tropez pour la saison 2027.
+          {/* 2. Comment ça se passe */}
+          <div role="tabpanel" hidden={onglet !== 1}>
+            <p className="max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
+              Cinq étapes, du premier échange au relevé mensuel. Vous savez à tout moment où en est votre logement.
             </p>
-            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
-              Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos,
-              prix et organisation du ménage.
+            <ol className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-5 md:gap-4">
+              {steps.map((e) => (
+                <li key={e.n} className="border-t-2 border-[#A97C30] pt-4">
+                  <span className="font-serif-title text-[20px] text-[#A97C30] tabular-nums">{e.n}</span>
+                  <h3 className="mt-1 text-[16px] font-bold text-[#2C2418]">{e.title}</h3>
+                  <p className="mt-1.5 text-[14px] text-neutral-700 leading-relaxed">{e.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* 3. Pourquoi nous choisir */}
+          <div role="tabpanel" hidden={onglet !== 2}>
+            <p className="max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
+              Quatre raisons pour lesquelles des propriétaires nous confient leur logement.
             </p>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {COTE_AZUR.map(([nom, href]) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-[#FBF6EC] px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
-                  >
-                    {nom}
-                  </a>
+            <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+              {values.map((x) => (
+                <li key={x.n} className="flex gap-4">
+                  <x.icon size={22} className="mt-0.5 shrink-0 text-[#A97C30]" />
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#2C2418]">
+                      {x.title} · <span className="font-normal">{x.lead}</span>
+                    </h3>
+                    <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{x.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
+        </div>
+
+        {/* Côte d'Azur : une ligne */}
+        <div className="mt-6 flex flex-col gap-4 rounded-[22px] border border-[#E6DDC9] bg-white px-6 py-5 md:flex-row md:items-center md:justify-between">
+          <p className="text-[15px] text-neutral-700 leading-relaxed md:max-w-[46%]">
+            <strong className="font-serif-title text-[19px] font-normal text-[#2C2418]">Été 2027 : la Côte d’Azur.</strong>{' '}
+            Nous recherchons des appartements et des villas à gérer pour la saison 2027.
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {COTE_AZUR.map(([nom, href]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-[#FBF6EC] px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
+                >
+                  {nom}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
