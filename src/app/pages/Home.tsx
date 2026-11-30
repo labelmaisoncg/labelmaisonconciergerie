@@ -816,14 +816,15 @@ function LecteurVideos() {
 
   const v = LIFESTYLE_VIDEOS[active];
 
-  const vignette = (i: number) => {
+  // `repere` : seules les vignettes des colonnes (ordinateur) servent de repère au curseur.
+  const vignette = (i: number, repere = true) => {
     const x = LIFESTYLE_VIDEOS[i];
     const estActive = i === active;
     return (
       <button
-        key={x.src}
+        key={`${x.src}-${repere ? 'c' : 'm'}`}
         ref={(el) => {
-          vignettes.current[i] = el;
+          if (repere) vignettes.current[i] = el;
         }}
         type="button"
         onClick={() => choisir(i)}
@@ -893,7 +894,7 @@ function LecteurVideos() {
 
         {/* Vignettes sous la vidéo (téléphone) */}
         <div className="flex w-full gap-3 overflow-x-auto px-1 py-3 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {LIFESTYLE_VIDEOS.map((_, i) => vignette(i))}
+          {LIFESTYLE_VIDEOS.map((_, i) => vignette(i, false))}
         </div>
 
         {/* Curseur animé (ordinateur) */}
