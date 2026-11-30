@@ -153,7 +153,7 @@ const META = {
   '/proprietaires': {
     title: 'Gestion de biens immobiliers clé en main · Label Maison Conciergerie',
     description:
-      'Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme à Paris. Revenus optimisés, sérénité totale, performance prouvée.',
+      'Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme à Paris. Annonce, voyageurs, ménage, revenus : tout est géré pour vous.',
   },
   '/billetterie': {
     title: "Billetterie d'avion · Vols privés et première classe · Label Maison",
