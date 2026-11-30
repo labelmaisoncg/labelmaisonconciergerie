@@ -15,8 +15,8 @@ import seo_common as C
 
 PATH = "/qui-sommes-nous"
 TITLE = "Qui sommes-nous · Label Maison Conciergerie"
-DESC = ("Label Maison Conciergerie : une conciergerie Airbnb fondée par Abdel, basée en "
-        "Essonne, qui gère des logements en location courte durée à Paris et en Île-de-France. "
+DESC = ("Label Maison Conciergerie : une conciergerie Airbnb fondée par Abdel, qui gère des "
+        "logements en location courte durée à Paris et en Île-de-France. "
         "Notre histoire, notre équipe, nos règles.")
 
 
