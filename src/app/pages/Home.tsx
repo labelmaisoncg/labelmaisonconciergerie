@@ -1387,7 +1387,7 @@ const faqs = [
   },
   {
     q: 'Combien coûte la conciergerie ?',
-    a: "Notre commission est de 10 % des revenus de vos réservations. Il n'y a ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte rien.",
+    a: "Notre commission est de 10 % du montant de vos réservations, hors forfait ménage. Il n'y a ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte aucune commission.",
   },
   {
     q: 'Qui paie le ménage et le linge ?',
@@ -1395,11 +1395,11 @@ const faqs = [
   },
   {
     q: 'Qui encaisse l\'argent des réservations ?',
-    a: "Les voyageurs paient sur la plateforme. Sur Airbnb, Label Maison intervient comme co-hôte : la plateforme vous verse vos revenus et nous verse notre commission. Nous ne détenons pas vos fonds.",
+    a: "Les voyageurs paient sur la plateforme. Sur Airbnb, Label Maison intervient comme co-hôte : la plateforme vous verse vos revenus et nous verse notre commission, sans que vos fonds passent par nous.",
   },
   {
     q: 'Dois-je déclarer ma location ?',
-    a: "Oui. Un meublé de tourisme se déclare, et la loi généralise le numéro d'enregistrement à toutes les communes. Les règles locales varient encore d'une ville à l'autre, notamment le nombre de nuits autorisé pour une résidence principale. Nous vous indiquons les démarches de votre commune avant la mise en ligne.",
+    a: "Oui. Un meublé de tourisme se déclare, et la plupart des communes délivrent un numéro d'enregistrement à afficher sur l'annonce. Les règles varient d'une ville à l'autre, notamment le nombre de nuits autorisé pour une résidence principale. Nous vous indiquons les démarches de votre commune avant la mise en ligne.",
   },
   {
     q: 'Promettez-vous un niveau de revenus ?',
@@ -1407,7 +1407,7 @@ const faqs = [
   },
   {
     q: 'L\'annonce reste-t-elle à mon nom ?',
-    a: "Sur Airbnb, oui. Vous restez l'hôte principal de votre logement et Label Maison est ajoutée comme co-hôte pour le gérer au quotidien.",
+    a: "Sur Airbnb, l'annonce est à votre nom : vous êtes l'hôte principal et Label Maison est ajoutée comme co-hôte pour gérer le logement au quotidien.",
   },
   {
     q: 'Comment recevoir une estimation ?',
@@ -1415,7 +1415,7 @@ const faqs = [
   },
   {
     q: 'Gérez-vous des logements hors Île-de-France ?',
-    a: "Notre équipe gère en direct Paris, l'Essonne et l'Île-de-France. À Sens, dans l'Yonne, un partenaire du réseau Label Maison prend le relais. La Côte d'Azur ouvre à l'été 2027. Ailleurs, écrivez-nous : nous vous dirons franchement si nous pouvons bien vous servir.",
+    a: "Notre équipe intervient en direct à Paris, en Essonne et en Île-de-France. À Sens, dans l'Yonne, un partenaire du réseau Label Maison prend le relais. Nous préparons notre arrivée sur la Côte d'Azur pour l'été 2027. Ailleurs, écrivez-nous : nous vous dirons franchement si nous pouvons bien vous servir.",
   },
   {
     q: 'Je connais un propriétaire : puis-je vous le recommander ?',
@@ -1475,7 +1475,7 @@ const COMPRIS: { titre: string; texte: string }[] = [
   },
   {
     titre: 'La maintenance',
-    texte: 'Une ampoule, une fuite, un équipement en panne : nous vous prévenons et organisons l’intervention.',
+    texte: 'Une ampoule, une fuite, un équipement en panne : nous vous prévenons et organisons l’intervention. Le coût de la réparation n’est pas compris dans la commission.',
   },
   {
     titre: 'Le relevé mensuel',
@@ -1486,7 +1486,7 @@ const COMPRIS: { titre: string; texte: string }[] = [
 const A_PREPARER: { titre: string; texte: string }[] = [
   {
     titre: 'La déclaration du logement',
-    texte: 'Un meublé de tourisme se déclare, avec un numéro d’enregistrement à afficher sur l’annonce. Nous vous indiquons la démarche de votre commune.',
+    texte: 'Un meublé de tourisme se déclare, et la plupart des communes délivrent un numéro d’enregistrement à afficher sur l’annonce. Nous vous indiquons la démarche de la vôtre.',
   },
   {
     titre: 'Le règlement de copropriété',
@@ -1502,7 +1502,7 @@ const A_PREPARER: { titre: string; texte: string }[] = [
   },
   {
     titre: 'Les accès',
-    texte: 'Un jeu de clés par voyageur attendu, et un moyen d’entrer sans vous déranger. Nous réglons ce point ensemble avant la première arrivée.',
+    texte: 'Plusieurs jeux de clés, et un moyen d’entrer sans vous déranger. Nous réglons ce point ensemble avant la première arrivée.',
   },
 ];
 
@@ -1546,7 +1546,7 @@ function OwnerDetailsSection() {
           title={<>Ce que comprend la commission de <em className="font-serif-italic font-bold text-[#A97C30] not-italic">10&nbsp;%</em></>}
         />
         <p className="mt-4 max-w-2xl text-[15px] md:text-[16px] text-neutral-700 leading-relaxed">
-          Une seule commission, calculée sur les revenus de vos réservations. Pas de frais d’entrée,
+          Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage. Pas de frais d’entrée,
           pas d’abonnement. Voici ce qu’elle couvre, poste par poste.
         </p>
 
@@ -1596,7 +1596,7 @@ function OwnerDetailsSection() {
               ))}
             </ul>
             <h4 className="mt-8 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#7C561D]">
-              Où nous gérons des logements
+              Où nous intervenons
             </h4>
             <ul className="mt-3 flex flex-wrap gap-2">
               {ZONES.map(([nom, href]) => (
@@ -1644,7 +1644,7 @@ function OwnerDetailsSection() {
               Saint-Tropez.
             </p>
             <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
-              Un logement confié cet hiver peut être prêt avant la haute saison : annonce, photos,
+              Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos,
               prix et organisation du ménage.
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
