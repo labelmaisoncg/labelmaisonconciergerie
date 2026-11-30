@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
@@ -733,86 +733,201 @@ function ServicesCarousel() {
 // LIFESTYLE SHOWCASE — bande vidéo cinématique + galerie photos défilante
 // (vraies photos/vidéos IG @labelmaisoncg)
 // =============================================================================
-// Mosaïque fixe : une grande vidéo et quatre petites, toutes visibles d'un coup. Rien ne
-// défile ; l'affiche s'affiche d'abord, la vidéo ne se charge qu'au survol ou au toucher.
-const LIFESTYLE_VIDEOS: { src: string; poster: string; lieu: string; detail: string }[] = [
-  { src: '/videos/logement-salon.mp4', poster: '/images/real/logement-salon-poster.jpg', lieu: 'Logement', detail: 'Le salon' },
-  { src: '/videos/logement-riad.mp4', poster: '/images/real/logement-riad-poster.jpg', lieu: 'Logement', detail: 'L’intérieur' },
-  { src: '/videos/life-dubai.mp4', poster: '/images/real/life-dubai-poster.jpg', lieu: 'Dubaï', detail: 'Séjour' },
-  { src: '/videos/life-catamaran.mp4', poster: '/images/real/life-catamaran-poster.jpg', lieu: 'En mer', detail: 'Catamaran' },
-  { src: '/videos/proof-voiture-nuit.mp4', poster: '/images/real/proof-voiture-nuit-poster.jpg', lieu: 'Paris', detail: 'Transport privé' },
+// Lecteur : une vidéo au centre, les autres en vignettes sur les côtés. Un curseur
+// animé va cliquer les vignettes une à une ; la vidéo choisie s'affiche en grand.
+// Un clic du visiteur prend la main. Les fichiers ne se chargent qu'une fois la
+// section à l'écran.
+const LIFESTYLE_VIDEOS: { src: string; poster: string; label: string }[] = [
+  { src: '/videos/life-dubai.mp4', poster: '/images/real/life-dubai-poster.jpg', label: 'Dubaï' },
+  { src: '/videos/life-burj.mp4', poster: '/images/real/life-burj-poster.jpg', label: 'Burj Al Arab' },
+  { src: '/videos/life-jetski.mp4', poster: '/images/real/life-jetski-poster.jpg', label: 'Jet-ski' },
+  { src: '/videos/sejour-mer.mp4', poster: '/images/real/sejour-mer-poster.jpg', label: 'Séjours en mer' },
+  { src: '/videos/life-catamaran.mp4', poster: '/images/real/life-catamaran-poster.jpg', label: 'En mer' },
+  { src: '/videos/proof-avion.mp4', poster: '/images/real/proof-avion-poster.jpg', label: 'Vol premium' },
+  { src: '/videos/proof-voiture-nuit.mp4', poster: '/images/real/proof-voiture-nuit-poster.jpg', label: 'Transport privé' },
+  { src: '/videos/life-quad.mp4', poster: '/images/real/life-quad-poster.jpg', label: 'Quad · désert' },
+  { src: '/videos/proof-dubai-fontaines.mp4', poster: '/images/real/proof-dubai-fontaines-poster.jpg', label: 'Fontaines de Dubaï' },
 ];
 
-function TuileVideo({
-  src,
-  poster,
-  lieu,
-  detail,
-  className,
-}: {
-  src: string;
-  poster: string;
-  lieu: string;
-  detail: string;
-  className?: string;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [active, setActive] = useState(false);
-  const [lecture, setLecture] = useState(false);
-  const lancer = () => {
-    setActive(true);
-    setLecture(true);
-  };
-  const arreter = () => setLecture(false);
+const DUREE_VIDEO_MS = 6500;
+
+function LecteurVideos() {
+  const n = LIFESTYLE_VIDEOS.length;
+  const moitie = Math.ceil(n / 2);
+  const zone = useRef<HTMLDivElement>(null);
+  const vignettes = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const [cible, setCible] = useState(0);
+  const [clic, setClic] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [tour, setTour] = useState(0); // relance le minuteur après un clic du visiteur
+  const [curseur, setCurseur] = useState<{ x: number; y: number } | null>(null);
+
+  // La section est-elle à l'écran ? (chargement des vidéos et défilement automatique)
   useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    if (lecture) v.play().catch(() => {});
-    else v.pause();
-  }, [lecture, active]);
-  return (
-    <figure className={`group relative overflow-hidden rounded-2xl bg-[#ECE3D0] ${className ?? ''}`}>
+    const el = zone.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver((e) => setVisible(e.some((x) => x.isIntersecting)), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Défilement automatique : le curseur part vers la vignette suivante, clique, la vidéo change.
+  useEffect(() => {
+    if (!visible) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const minuteries: number[] = [];
+    const suivante = (active + 1) % n;
+    minuteries.push(window.setTimeout(() => setCible(suivante), DUREE_VIDEO_MS - 1300));
+    minuteries.push(window.setTimeout(() => setClic(true), DUREE_VIDEO_MS - 250));
+    minuteries.push(
+      window.setTimeout(() => {
+        setActive(suivante);
+        setClic(false);
+      }, DUREE_VIDEO_MS),
+    );
+    return () => minuteries.forEach((m) => window.clearTimeout(m));
+  }, [active, visible, n, tour]);
+
+  // Position du curseur : sur la vignette visée.
+  useEffect(() => {
+    const placer = () => {
+      const c = zone.current;
+      const v = vignettes.current[cible];
+      if (!c || !v) return;
+      const rc = c.getBoundingClientRect();
+      const rv = v.getBoundingClientRect();
+      setCurseur({ x: rv.left - rc.left + rv.width * 0.55, y: rv.top - rc.top + rv.height * 0.55 });
+    };
+    placer();
+    window.addEventListener('resize', placer);
+    return () => window.removeEventListener('resize', placer);
+  }, [cible, visible]);
+
+  const choisir = (i: number) => {
+    setCible(i);
+    setActive(i);
+    setClic(false);
+    setTour((t) => t + 1);
+  };
+
+  const v = LIFESTYLE_VIDEOS[active];
+
+  // `repere` : seules les vignettes des colonnes (ordinateur) servent de repère au curseur.
+  const vignette = (i: number, repere = true) => {
+    const x = LIFESTYLE_VIDEOS[i];
+    const estActive = i === active;
+    return (
       <button
+        key={`${x.src}-${repere ? 'c' : 'm'}`}
+        ref={(el) => {
+          if (repere) vignettes.current[i] = el;
+        }}
         type="button"
-        onPointerEnter={(e) => {
-          if (e.pointerType === 'mouse') lancer();
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === 'mouse') arreter();
-        }}
-        onClick={() => (lecture ? arreter() : lancer())}
-        aria-label={`${lecture ? 'Mettre en pause' : 'Lire'} la vidéo : ${lieu}, ${detail}`}
-        aria-pressed={lecture}
-        className="absolute inset-0 block h-full w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C30] focus-visible:ring-inset"
+        onClick={() => choisir(i)}
+        aria-label={`Voir la vidéo : ${x.label}`}
+        aria-pressed={estActive}
+        className={`group relative h-[64px] w-[64px] shrink-0 overflow-hidden rounded-2xl border-2 transition-all duration-300 md:h-[72px] md:w-[72px] ${
+          estActive
+            ? 'border-[#A97C30] scale-110 shadow-[0_10px_26px_rgba(124,86,29,0.30)]'
+            : 'border-transparent opacity-75 hover:opacity-100 hover:border-[#D5C69F]'
+        }`}
       >
-        <video
-          ref={ref}
-          src={active ? src : undefined}
-          poster={poster}
-          muted
-          loop
-          playsInline
-          preload="none"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-        />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
-        <span
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#2C2418] transition-opacity ${lecture ? 'opacity-0' : 'opacity-100'}`}
-          aria-hidden="true"
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.2v9.6L10.5 6z" /></svg>
-        </span>
+        <img src={x.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
       </button>
-      <figcaption className="pointer-events-none absolute bottom-3.5 left-4 right-4 text-left text-white">
-        <span className="block font-serif-title text-[17px] leading-tight md:text-[19px]">{lieu}</span>
-        <span className="block text-[12.5px] text-white/85">{detail}</span>
-      </figcaption>
-    </figure>
+    );
+  };
+
+  return (
+    <div className="mx-auto max-w-[1152px] px-4 py-[56px] md:py-[90px]">
+      <div ref={zone} className="relative flex flex-col items-center gap-6 md:flex-row md:justify-center md:gap-12">
+        {/* Vignettes de gauche (ordinateur) */}
+        <div className="hidden md:flex md:flex-col md:gap-4">
+          {LIFESTYLE_VIDEOS.slice(0, moitie).map((_, i) => vignette(i))}
+        </div>
+
+        {/* Vidéo en grand */}
+        <div className="relative w-full max-w-[330px] md:max-w-[350px]">
+          <div className="relative aspect-[9/16] overflow-hidden rounded-[28px] bg-[#2C2418] shadow-[0_30px_80px_rgba(64,49,24,0.25)]">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.video
+                key={v.src}
+                src={visible ? v.src : undefined}
+                poster={v.poster}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="none"
+                initial={{ opacity: 0, scale: 1.12 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </AnimatePresence>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute bottom-5 left-5 right-5 text-white">
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">
+                {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+              </span>
+              <span className="mt-1 block font-serif-title text-[24px] leading-tight">{v.label}</span>
+            </div>
+            {/* Avancement de la vidéo en cours */}
+            <motion.span
+              key={`${v.src}-${tour}`}
+              className="absolute bottom-0 left-0 h-[3px] bg-[#C39A4A]"
+              initial={{ width: '0%' }}
+              animate={{ width: visible ? '100%' : '0%' }}
+              transition={{ duration: DUREE_VIDEO_MS / 1000, ease: 'linear' }}
+            />
+          </div>
+        </div>
+
+        {/* Vignettes de droite (ordinateur) */}
+        <div className="hidden md:flex md:flex-col md:gap-4">
+          {LIFESTYLE_VIDEOS.slice(moitie).map((_, k) => vignette(moitie + k))}
+        </div>
+
+        {/* Vignettes sous la vidéo (téléphone) */}
+        <div className="flex w-full gap-3 overflow-x-auto px-1 py-3 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {LIFESTYLE_VIDEOS.map((_, i) => vignette(i, false))}
+        </div>
+
+        {/* Curseur animé (ordinateur) */}
+        {curseur && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-20 hidden md:block"
+            animate={{ x: curseur.x, y: curseur.y }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <motion.span
+              className="absolute -left-3 -top-3 h-9 w-9 rounded-full border-2 border-[#A97C30]"
+              animate={clic ? { scale: [0.4, 1.5], opacity: [0.9, 0] } : { scale: 0.4, opacity: 0 }}
+              transition={{ duration: 0.5 }}
+            />
+            <motion.svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              animate={{ scale: clic ? 0.82 : 1 }}
+              transition={{ duration: 0.15 }}
+              style={{ filter: 'drop-shadow(0 4px 8px rgba(44,36,24,.35))' }}
+            >
+              <path d="M5 3l14 7.5-6.2 1.7L10.5 19z" fill="#2C2418" stroke="#FBF9F4" strokeWidth="1.6" strokeLinejoin="round" />
+            </motion.svg>
+          </motion.div>
+        )}
+      </div>
+    </div>
   );
 }
 
 function LifestyleShowcase() {
-  const [grande, ...petites] = LIFESTYLE_VIDEOS;
   return (
     <section className="bg-[#FBF9F4]">
       {/* Bande vidéo cinématique */}
@@ -853,15 +968,7 @@ function LifestyleShowcase() {
         </motion.div>
       </div>
 
-      {/* Mosaïque : une grande vidéo, quatre petites, rien ne défile */}
-      <div className="mx-auto max-w-[1152px] px-4 py-[56px] md:py-[80px]">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4 md:h-[540px]">
-          <TuileVideo {...grande} className="col-span-2 aspect-[4/3] md:aspect-auto md:row-span-2" />
-          {petites.map((v) => (
-            <TuileVideo key={v.src} {...v} className="aspect-[4/5] md:aspect-auto" />
-          ))}
-        </div>
-      </div>
+      <LecteurVideos />
     </section>
   );
 }
@@ -1025,34 +1132,18 @@ function ResultsSection() {
             </div>
           </div>
 
-          {/* La capture, dans une fenêtre : elle se dévoile de gauche à droite. Sur
-              téléphone, elle garde une taille lisible et se fait glisser du doigt. */}
+          {/* La capture, en grand. Sur téléphone, elle garde une taille lisible et se fait glisser. */}
           <div className="px-4 pb-4 md:px-6 md:pb-6">
-            <div className="rounded-xl border border-[#ECE3D0] bg-white shadow-[0_14px_40px_rgba(64,49,24,0.12)] overflow-hidden">
-              <div className="flex items-center gap-3 border-b border-[#ECE3D0] bg-[#FBF6EC] px-4 py-2.5">
-                <span className="flex gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#D9CBAE]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#D9CBAE]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#D9CBAE]" />
-                </span>
-                <span className="truncate text-[12px] font-semibold text-[#8A7A52]">
-                  Tableau de bord de l’hôte · Revenus · {r.month}
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <motion.img
-                  key={r.img}
-                  src={r.img}
-                  alt={r.imgAlt}
-                  loading="lazy"
-                  initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0.4 }}
-                  whileInView={{ clipPath: 'inset(0 0% 0 0)', opacity: 1 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-                  className="block h-auto w-full min-w-[760px] md:min-w-0"
-                />
-              </div>
-            </div>
+            <motion.div
+              key={r.img}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-x-auto rounded-xl border border-[#ECE3D0] bg-white shadow-[0_14px_40px_rgba(64,49,24,0.12)]"
+            >
+              <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
+            </motion.div>
             <p className="mt-2.5 text-[12px] text-[#8A7A52] md:hidden">Faites glisser la capture pour la lire.</p>
           </div>
         </motion.article>
