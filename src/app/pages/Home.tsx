@@ -13,17 +13,12 @@ import {
   ChevronDown,
   Send,
   CheckCircle2,
-  Star,
   Home as HomeIcon,
   Plane,
   Bed,
   Car,
   Compass,
   ShoppingBag,
-  Sparkles,
-  Zap,
-  Cpu,
-  ClipboardCheck,
   Lock,
   Clock,
   Award,
@@ -1320,194 +1315,10 @@ const steps = [
   },
 ];
 
-function ProcessSection() {
-  return (
-    <section id="process" className="py-[80px] md:py-[140px] bg-[#F7F4EE]">
-      <div className="max-w-[1152px] mx-auto px-6">
-        <SectionHeader
-          eyebrow="Comment ça marche ?"
-          title={<>Notre <em className="font-serif-italic font-bold text-[#A97C30] not-italic">process</em></>}
-        />
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-[1fr_1.2fr] gap-10 md:gap-16 items-start">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#A97C30]/10"
-          >
-            <ImageWithFallback
-              src="/images/real/hero-logement-exception.jpg"
-              alt="Notre process"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#7C561D]/40 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white">
-              <p className="text-[12px] font-semibold uppercase tracking-[2px] opacity-80">Notre engagement</p>
-              <p className="text-[20px] md:text-[22px] font-bold leading-tight mt-1">
-                De la mise en ligne à la gestion complète, vous gardez la main, nous gérons tout.
-              </p>
-            </div>
-          </motion.div>
-
-          <ol className="relative space-y-6 md:space-y-7">
-            <span className="absolute left-[19px] top-2 bottom-2 w-px bg-[#A97C30]/30 hidden md:block" />
-            {steps.map((s, i) => (
-              <motion.li
-                key={s.n}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ delay: i * 0.06 }}
-                className="relative flex items-start gap-4 md:gap-5"
-              >
-                <span className="relative z-10 shrink-0 w-10 h-10 rounded-full bg-[#A97C30] text-white flex items-center justify-center font-bold text-[14px]">
-                  {s.n}
-                </span>
-                <div>
-                  <h3 className="text-[18px] md:text-[20px] font-bold">{s.title}</h3>
-                  <p className="text-[14px] md:text-[15px] text-neutral-700 mt-1 leading-relaxed">{s.text}</p>
-                </div>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // =============================================================================
 // CLEANING PARTNER — bnbcleaning.fr automated housekeeping
 // =============================================================================
-function CleaningPartnerSection() {
-  return (
-    <section className="py-[80px] md:py-[140px]">
-      <div className="max-w-[1152px] mx-auto px-6">
-        <div className="relative bg-[#403118] text-white rounded-[28px] overflow-hidden p-8 md:p-12 lg:p-16">
-          {/* Decorative accents */}
-          <div className="pointer-events-none absolute -top-32 -right-32 w-[400px] h-[400px] rounded-full bg-[#A97C30]/30 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full bg-[#D5C69F]/15 blur-3xl" />
-
-          <div className="relative grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-10 md:gap-14 items-center">
-            <div>
-              <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white text-[12px] font-semibold uppercase tracking-[1.5px] px-4 py-1.5 rounded-full border border-white/15">
-                <Cpu size={14} /> Partenaire technologique
-              </span>
-
-              <h2 className="mt-5 font-serif-title text-[30px] md:text-[46px] font-normal leading-[1.08]">
-                Un ménage{' '}
-                <span className="font-serif-italic font-bold text-[#D5C69F]">automatisé</span>
-                {' '}et piloté par{' '}
-                <a
-                  href="https://bnbcleaning.fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-serif-italic font-bold text-[#D5C69F] underline decoration-[#D5C69F]/40 underline-offset-4 hover:decoration-[#D5C69F]"
-                >
-                  bnbcleaning.fr
-                </a>
-              </h2>
-
-              <p className="mt-5 text-[15px] md:text-[16px] text-white/80 leading-relaxed max-w-xl">
-                Pour garantir un accueil impeccable à chaque voyageur, nous avons fait le choix
-                d'une plateforme dédiée à l'automatisation du ménage en location courte durée.
-                <strong className="font-semibold text-white"> bnbcleaning.fr</strong> connecte nos calendriers Airbnb &amp; Booking
-                à un réseau d'agents professionnels, déclenche les interventions
-                automatiquement entre chaque réservation, et trace chaque passage avec photos et checklist.
-              </p>
-
-              <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                {[
-                  { icon: Zap, label: 'Déclenchement automatique entre chaque séjour' },
-                  { icon: Sparkles, label: 'Agents professionnels formés à l\'hospitalité' },
-                  { icon: ClipboardCheck, label: 'Photos & checklist de contrôle qualité' },
-                  { icon: CheckCircle2, label: 'Linge hôtelier renouvelé à chaque rotation' },
-                ].map((f) => (
-                  <li key={f.label} className="flex items-start gap-3 text-[14px] md:text-[15px] text-white/85">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#A97C30]/30 text-[#D5C69F] shrink-0">
-                      <f.icon size={14} />
-                    </span>
-                    {f.label}
-                  </li>
-                ))}
-              </ul>
-
-              <a
-                href="https://bnbcleaning.fr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 bg-white text-gray-900 font-bold text-[14px] px-6 py-3.5 rounded-full hover:bg-[#D5C69F] transition-colors"
-              >
-                Découvrir bnbcleaning.fr <ArrowRight size={16} />
-              </a>
-            </div>
-
-            <div className="relative">
-              {/* Hero photo with floating overlay cards */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5 }}
-                className="relative aspect-[4/5] md:aspect-[5/6] rounded-2xl overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
-              >
-                <ImageWithFallback
-                  src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=85"
-                  alt="Logement préparé par bnbcleaning.fr"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-                {/* Color grade overlay matching brand */}
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 via-transparent to-gray-900/60" />
-                <div className="absolute inset-0 bg-[#A97C30]/10 mix-blend-multiply" />
-
-                {/* BOTTOM — stats glass card */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.55 }}
-                  className="absolute inset-x-4 bottom-4 bg-white/95 backdrop-blur-xl rounded-2xl p-4 md:p-5 shadow-2xl"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#A97C30]">
-                      Tableau de bord · cette semaine
-                    </span>
-                    <span className="text-[10px] text-gray-400">bnbcleaning.fr</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 md:gap-4">
-                    <div>
-                      <p className="text-[22px] md:text-[26px] font-bold text-gray-900 leading-none">12</p>
-                      <p className="text-[10px] uppercase tracking-[1px] text-gray-500 mt-1">
-                        Interventions
-                      </p>
-                    </div>
-                    <div className="border-x border-gray-200 px-3 md:px-4">
-                      <p className="text-[22px] md:text-[26px] font-bold text-gray-900 leading-none">4.9</p>
-                      <div className="flex items-center gap-0.5 mt-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={8} className="fill-[#A97C30] text-[#A97C30]" />
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-[22px] md:text-[26px] font-bold text-gray-900 leading-none flex items-baseline gap-0.5">
-                        100<span className="text-[12px] text-gray-500">%</span>
-                      </p>
-                      <p className="text-[10px] uppercase tracking-[1px] text-gray-500 mt-1">
-                        Photos validées
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // =============================================================================
 // FAQ
@@ -1712,6 +1523,57 @@ function OwnerDetailsSection() {
           ))}
         </ol>
 
+        {/* Le ménage : partenaire */}
+        <p className="mt-8 max-w-3xl rounded-2xl border border-[#E6DDC9] bg-white px-5 py-4 text-[15px] text-neutral-700 leading-relaxed">
+          Pour garantir un accueil impeccable à chaque voyageur, nous avons fait le choix d’une plateforme
+          dédiée à l’automatisation du ménage en location courte durée. Le ménage est piloté avec{' '}
+          <a
+            href="https://bnbcleaning.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
+          >
+            bnbcleaning.fr
+          </a>
+          , notre partenaire : interventions déclenchées automatiquement entre deux séjours, agents
+          professionnels, photos et checklist de contrôle, linge renouvelé à chaque rotation.
+        </p>
+
+        {/* Les étapes */}
+        <div id="process" className="mt-16 scroll-mt-28">
+          <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Comment ça se passe</h3>
+          <p className="mt-3 max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
+            Cinq étapes, du premier échange au relevé mensuel. Vous savez à tout moment où en est votre logement.
+          </p>
+          <ol className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-5 md:gap-4">
+            {steps.map((e) => (
+              <li key={e.n} className="border-t-2 border-[#A97C30] pt-4">
+                <span className="font-serif-title text-[20px] text-[#A97C30] tabular-nums">{e.n}</span>
+                <h4 className="mt-1 text-[16px] font-bold text-[#2C2418]">{e.title}</h4>
+                <p className="mt-1.5 text-[14px] text-neutral-700 leading-relaxed">{e.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Pourquoi nous choisir */}
+        <div id="valeurs" className="mt-16 scroll-mt-28">
+          <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Pourquoi nous choisir</h3>
+          <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+            {values.map((x) => (
+              <li key={x.n} className="flex gap-4">
+                <x.icon size={22} className="mt-0.5 shrink-0 text-[#A97C30]" />
+                <div>
+                  <h4 className="text-[16px] font-bold text-[#2C2418]">
+                    {x.title} · <span className="font-normal">{x.lead}</span>
+                  </h4>
+                  <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{x.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-[3fr_2fr] md:gap-16">
           <div>
             <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">
@@ -1915,53 +1777,6 @@ const values: ValueItem[] = [
   },
 ];
 
-function ValuesSection() {
-  return (
-    <section id="valeurs" className="py-[80px] md:py-[140px]">
-      <div className="max-w-[1152px] mx-auto px-6">
-        <SectionHeader
-          eyebrow="Nos valeurs"
-          title={<>Pourquoi nous <em className="font-serif-italic font-bold text-[#A97C30] not-italic">choisir&nbsp;?</em></>}
-        />
-
-        <div className="mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-          {values.map((v, i) => (
-            <motion.article
-              key={v.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative overflow-hidden bg-gradient-to-b from-white to-[#FBF8F1] rounded-[20px] border border-[#ECE3D0] p-7 md:p-8 shadow-[0_10px_36px_rgba(64,49,24,0.05)] hover:shadow-[0_22px_50px_-14px_rgba(64,49,24,0.16)] hover:-translate-y-1 hover:border-[#A97C30]/40 transition-all duration-[400ms] flex flex-col"
-            >
-              {/* Numéro filigrane serif */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -top-4 right-3 font-serif-title text-[92px] leading-none text-[#A97C30] opacity-[0.07] select-none"
-              >
-                {v.n}
-              </span>
-
-              <div className="relative flex items-center justify-center w-12 h-12 rounded-full bg-[#A97C30]/10 text-[#A97C30] ring-1 ring-[#A97C30]/20 group-hover:bg-[#A97C30]/15 transition-colors">
-                <v.icon size={20} strokeWidth={1.6} />
-              </div>
-
-              <h3 className="relative mt-5 text-[13px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                {v.title}
-              </h3>
-              <p className="relative mt-2 font-serif-title text-[21px] md:text-[23px] leading-[1.15] text-[#A97C30]">
-                {v.lead}
-              </p>
-              <p className="relative mt-3 text-[14px] md:text-[15px] leading-relaxed text-gray-600">
-                {v.text}
-              </p>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // =============================================================================
 // ABOUT
@@ -2798,12 +2613,9 @@ export function Home() {
       <ServicesCarousel />
       <LifestyleShowcase />
       <ResultsSection />
-      <ProcessSection />
       <OwnerDetailsSection />
-      <CleaningPartnerSection />
-      <ValuesSection />
-      <FaqSection />
       <ProofSection />
+      <FaqSection />
       <ContactSection />
     </div>
   );
