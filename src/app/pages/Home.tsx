@@ -1386,6 +1386,42 @@ const faqs = [
     a: "Vous touchez 90 % à la nuitée TTC sur chaque réservation, le forfait ménage / linge est à la charge du voyageur. Aucun frais d'entrée, pas d'abonnement. Nous gérons annonces, accueil, ménage, communication et reporting mensuel.",
   },
   {
+    q: 'Combien coûte la conciergerie ?',
+    a: "Notre commission est de 10 % des revenus de vos réservations. Il n'y a ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte rien.",
+  },
+  {
+    q: 'Qui paie le ménage et le linge ?',
+    a: "Le voyageur. Un forfait ménage et linge est ajouté à chaque réservation. Il ne vient pas en déduction de vos revenus.",
+  },
+  {
+    q: 'Qui encaisse l\'argent des réservations ?',
+    a: "Les voyageurs paient sur la plateforme. Sur Airbnb, Label Maison intervient comme co-hôte : la plateforme vous verse vos revenus et nous verse notre commission. Nous ne détenons pas vos fonds.",
+  },
+  {
+    q: 'Dois-je déclarer ma location ?',
+    a: "Oui. Un meublé de tourisme se déclare, et la loi généralise le numéro d'enregistrement à toutes les communes. Les règles locales varient encore d'une ville à l'autre, notamment le nombre de nuits autorisé pour une résidence principale. Nous vous indiquons les démarches de votre commune avant la mise en ligne.",
+  },
+  {
+    q: 'Promettez-vous un niveau de revenus ?',
+    a: "Non. Les revenus d'un logement dépendent de son emplacement, de la saison et de la demande. Nous nous engageons sur les moyens : une annonce soignée, un prix suivi, un logement prêt à chaque arrivée. L'estimation que nous vous remettons s'appuie sur des logements comparables, et elle reste une estimation.",
+  },
+  {
+    q: 'L\'annonce reste-t-elle à mon nom ?',
+    a: "Sur Airbnb, oui. Vous restez l'hôte principal de votre logement et Label Maison est ajoutée comme co-hôte pour le gérer au quotidien.",
+  },
+  {
+    q: 'Comment recevoir une estimation ?',
+    a: "Indiquez la ville et le nombre de chambres dans le formulaire en haut de page. Nous vous rappelons, puis nous vous remettons une estimation fondée sur des logements comparables. Elle est gratuite et ne vous engage à rien.",
+  },
+  {
+    q: 'Gérez-vous des logements hors Île-de-France ?',
+    a: "Notre équipe gère en direct Paris, l'Essonne et l'Île-de-France. À Sens, dans l'Yonne, un partenaire du réseau Label Maison prend le relais. La Côte d'Azur ouvre à l'été 2027. Ailleurs, écrivez-nous : nous vous dirons franchement si nous pouvons bien vous servir.",
+  },
+  {
+    q: 'Je connais un propriétaire : puis-je vous le recommander ?',
+    a: "Oui, avec le Cercle Label Maison. Vous recevez 150 € par propriétaire recommandé, versés dès sa première réservation. L'inscription est gratuite et sans engagement.",
+  },
+  {
     q: 'Sur quelles plateformes mettez-vous mes biens en ligne ?',
     a: 'Airbnb, Booking, Vrbo, Abritel… nous diffusons votre annonce sur toutes les principales plateformes pour maximiser votre visibilité et vos réservations.',
   },
@@ -1410,6 +1446,225 @@ const faqs = [
     a: "La confidentialité est au cœur de notre engagement. Chaque intervention est menée avec la plus grande discrétion, et l'identité de nos clients privés reste strictement confidentielle.",
   },
 ];
+
+// =============================================================================
+// PROPRIÉTAIRES — ce que couvre la commission, ce qu'on ne promet pas, Côte d'Azur
+// Faits tirés de la fiche de la marque (commission de 10 %, ménage payé par le
+// voyageur, obligation de moyens). Aucun chiffre de revenu ici.
+// =============================================================================
+const COMPRIS: { titre: string; texte: string }[] = [
+  {
+    titre: 'L’annonce',
+    texte: 'Nous rédigeons l’annonce, choisissons l’ordre des photos et tenons la description à jour. Elle est diffusée sur les plateformes où vos voyageurs réservent.',
+  },
+  {
+    titre: 'Les prix',
+    texte: 'Le prix de chaque nuit est ajusté selon la saison, le jour de la semaine et la demande. Le but : un calendrier rempli, au bon tarif.',
+  },
+  {
+    titre: 'Les voyageurs',
+    texte: 'Nous répondons aux demandes avant, pendant et après le séjour. Vous n’avez aucun message à traiter.',
+  },
+  {
+    titre: 'Les arrivées et les départs',
+    texte: 'Chaque arrivée est préparée, chaque départ est contrôlé. Les consignes d’accès sont envoyées au voyageur avant son séjour.',
+  },
+  {
+    titre: 'Le ménage et le linge',
+    texte: 'Le logement est nettoyé et le linge changé entre deux séjours. Ce forfait est payé par le voyageur : il ne vient pas en déduction de vos revenus.',
+  },
+  {
+    titre: 'La maintenance',
+    texte: 'Une ampoule, une fuite, un équipement en panne : nous vous prévenons et organisons l’intervention.',
+  },
+  {
+    titre: 'Le relevé mensuel',
+    texte: 'Chaque mois, vous recevez le détail des réservations et des revenus de votre logement.',
+  },
+];
+
+const A_PREPARER: { titre: string; texte: string }[] = [
+  {
+    titre: 'La déclaration du logement',
+    texte: 'Un meublé de tourisme se déclare, avec un numéro d’enregistrement à afficher sur l’annonce. Nous vous indiquons la démarche de votre commune.',
+  },
+  {
+    titre: 'Le règlement de copropriété',
+    texte: 'Vérifiez qu’il autorise la location de courte durée. En cas de doute, demandez-le par écrit à votre syndic.',
+  },
+  {
+    titre: 'Votre assurance',
+    texte: 'Prévenez votre assureur que le logement est loué à des voyageurs, et demandez-lui ce que couvre votre contrat.',
+  },
+  {
+    titre: 'L’équipement',
+    texte: 'Literie, linge, vaisselle, connexion internet : un logement complet se loue mieux. Nous vous remettons la liste de ce qui manque après la visite.',
+  },
+  {
+    titre: 'Les accès',
+    texte: 'Un jeu de clés par voyageur attendu, et un moyen d’entrer sans vous déranger. Nous réglons ce point ensemble avant la première arrivée.',
+  },
+];
+
+const POUR_QUI: { titre: string; texte: string }[] = [
+  {
+    titre: 'Une résidence secondaire',
+    texte: 'Votre logement est loué quand vous n’y êtes pas, et prêt quand vous revenez.',
+  },
+  {
+    titre: 'Un propriétaire à l’étranger',
+    texte: 'Vous suivez votre bien à distance. Sur place, nous sommes vos yeux et vos mains.',
+  },
+  {
+    titre: 'Un investissement locatif',
+    texte: 'Particulier, SCI ou société : vous recevez chaque mois le détail des réservations et des revenus.',
+  },
+];
+
+const ZONES: [string, string][] = [
+  ['Paris', '/conciergerie-airbnb-paris'],
+  ['Banlieue parisienne', '/conciergerie-airbnb-banlieue-parisienne'],
+  ['Essonne', '/conciergerie-airbnb-essonne'],
+  ['Île-de-France', '/conciergerie-airbnb-ile-de-france'],
+  ['Sens (Yonne)', '/conciergerie-airbnb-sens'],
+];
+
+const COTE_AZUR: [string, string][] = [
+  ['Nice', '/conciergerie-airbnb-nice'],
+  ['Cannes', '/conciergerie-airbnb-cannes'],
+  ['Antibes', '/conciergerie-airbnb-antibes'],
+  ['Saint-Tropez', '/conciergerie-airbnb-saint-tropez'],
+  ['Toute la Côte d’Azur', '/conciergerie-cote-d-azur'],
+];
+
+function OwnerDetailsSection() {
+  return (
+    <section id="proprietaires" className="py-[80px] md:py-[140px] bg-[#FBF9F4]">
+      <div className="max-w-[1152px] mx-auto px-6">
+        <SectionHeader
+          eyebrow="Pour les propriétaires"
+          title={<>Ce que comprend la commission de <em className="font-serif-italic font-bold text-[#A97C30] not-italic">10&nbsp;%</em></>}
+        />
+        <p className="mt-4 max-w-2xl text-[15px] md:text-[16px] text-neutral-700 leading-relaxed">
+          Une seule commission, calculée sur les revenus de vos réservations. Pas de frais d’entrée,
+          pas d’abonnement. Voici ce qu’elle couvre, poste par poste.
+        </p>
+
+        <ol className="mt-10 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
+          {COMPRIS.map((c, i) => (
+            <li key={c.titre} className="flex gap-4 border-t border-[#E6DDC9] pt-5">
+              <span className="font-serif-title text-[22px] leading-none text-[#A97C30] tabular-nums">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 className="text-[17px] font-bold text-[#2C2418]">{c.titre}</h3>
+                <p className="mt-1.5 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-[3fr_2fr] md:gap-16">
+          <div>
+            <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">
+              Avant de nous confier votre logement
+            </h3>
+            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
+              Cinq points à régler de votre côté. Nous les passons en revue avec vous lors de la visite.
+            </p>
+            <ul className="mt-6 space-y-5">
+              {A_PREPARER.map((c) => (
+                <li key={c.titre} className="flex gap-3">
+                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-[#A97C30]" />
+                  <div>
+                    <h4 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h4>
+                    <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Pour quels logements</h3>
+            <ul className="mt-6 space-y-5">
+              {POUR_QUI.map((c) => (
+                <li key={c.titre} className="border-t border-[#E6DDC9] pt-4">
+                  <h4 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h4>
+                  <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
+                </li>
+              ))}
+            </ul>
+            <h4 className="mt-8 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#7C561D]">
+              Où nous gérons des logements
+            </h4>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {ZONES.map(([nom, href]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-white px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
+                  >
+                    {nom}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="rounded-[22px] border border-[#E6DDC9] bg-white p-7 md:p-9">
+            <h3 className="font-serif-title text-[24px] md:text-[28px] leading-tight">
+              Pas de promesses, <span className="font-serif-italic font-bold text-[#A97C30]">des preuves</span>
+            </h3>
+            <p className="mt-4 text-[15px] text-neutral-700 leading-relaxed">
+              Nous ne promettons pas un rendement. Les revenus d’un logement dépendent de son
+              emplacement, de la saison et de la demande.
+            </p>
+            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
+              Nous nous engageons sur les moyens : une annonce soignée, un prix suivi, un logement
+              prêt à chaque arrivée. Et nous vous montrons les résultats, mois après mois.
+            </p>
+            <a
+              href="/estimation-rentabilite-airbnb"
+              className="mt-6 inline-flex items-center gap-2 text-[14px] font-bold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
+            >
+              Estimer les revenus de mon logement <ArrowRight size={14} />
+            </a>
+          </div>
+
+          <div className="rounded-[22px] border border-[#E6DDC9] bg-white p-7 md:p-9">
+            <h3 className="font-serif-title text-[24px] md:text-[28px] leading-tight">
+              Été 2027 : <span className="font-serif-italic font-bold text-[#A97C30]">la Côte d’Azur</span>
+            </h3>
+            <p className="mt-4 text-[15px] text-neutral-700 leading-relaxed">
+              Label Maison prépare son arrivée sur la Côte d’Azur pour l’été 2027. Nous recherchons
+              dès maintenant des appartements et des villas à gérer à Nice, Cannes, Antibes et
+              Saint-Tropez.
+            </p>
+            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
+              Un logement confié cet hiver peut être prêt avant la haute saison : annonce, photos,
+              prix et organisation du ménage.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {COTE_AZUR.map(([nom, href]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-[#FBF6EC] px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
+                  >
+                    {nom}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function FaqSection() {
   const [open, setOpen] = useState<number | null>(0);
@@ -1457,11 +1712,10 @@ function FaqSection() {
                     className={`shrink-0 text-[#A97C30] transition-transform ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 md:px-6 pb-5 md:pb-6 text-[15px] text-neutral-700 leading-relaxed">
-                    {f.a}
-                  </div>
-                )}
+                {/* Toutes les réponses restent dans la page (lisibles par les moteurs) ; seule l'ouverte s'affiche. */}
+                <div hidden={!isOpen} className="px-5 md:px-6 pb-5 md:pb-6 text-[15px] text-neutral-700 leading-relaxed">
+                  {f.a}
+                </div>
               </li>
             );
           })}
@@ -2478,6 +2732,7 @@ export function Home() {
       <LifestyleShowcase />
       <ResultsSection />
       <ProcessSection />
+      <OwnerDetailsSection />
       <CleaningPartnerSection />
       <ValuesSection />
       <FaqSection />
