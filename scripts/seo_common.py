@@ -631,6 +631,7 @@ SOURCING = [
 # Côte d'Azur (objectif été 2027 : signer des biens à Nice, Cannes et alentour). Liée depuis
 # le pied de page de toutes les pages statiques, comme les régions.
 COTE_AZUR = [
+    ("Propriétaires : confier mon logement", "/proprietaires-cote-d-azur"),
     ("Nice", "/conciergerie-airbnb-nice"),
     ("Cannes", "/conciergerie-airbnb-cannes"),
     ("Antibes", "/conciergerie-airbnb-antibes"),

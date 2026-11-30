@@ -1402,7 +1402,7 @@ const faqs = [
   },
   {
     q: 'Prenez-vous des logements sur la Côte d\'Azur pour l\'été 2027 ?',
-    a: "Oui. Nous recherchons des appartements et des villas à gérer à Nice, Cannes, Antibes et Saint-Tropez pour la saison 2027. Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos, prix et organisation du ménage.",
+    a: "Oui. Nous recherchons des appartements et des villas à gérer à Nice, Cannes, Antibes et Saint-Tropez, dans les Alpes-Maritimes et le Var, pour la saison 2027. Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos, prix et organisation du ménage. Une page est dédiée aux propriétaires de la Côte d'Azur, avec une estimation en trois questions : labelmaisoncg.fr/proprietaires-cote-d-azur.",
   },
   {
     q: 'Comment le ménage est-il contrôlé ?',
@@ -1468,14 +1468,6 @@ const COMPRIS: { titre: string; texte: string }[] = [
     titre: 'Le relevé mensuel',
     texte: 'Chaque mois, vous recevez le détail des réservations et des revenus de votre logement.',
   },
-];
-
-const COTE_AZUR: [string, string][] = [
-  ['Nice', '/conciergerie-airbnb-nice'],
-  ['Cannes', '/conciergerie-airbnb-cannes'],
-  ['Antibes', '/conciergerie-airbnb-antibes'],
-  ['Saint-Tropez', '/conciergerie-airbnb-saint-tropez'],
-  ['Toute la Côte d’Azur', '/conciergerie-cote-d-azur'],
 ];
 
 const ONGLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
@@ -1595,26 +1587,6 @@ function OwnerDetailsSection() {
               ))}
             </ul>
           </div>
-        </div>
-
-        {/* Côte d'Azur : une ligne */}
-        <div className="mt-6 flex flex-col gap-4 rounded-[22px] border border-[#E6DDC9] bg-white px-6 py-5 md:flex-row md:items-center md:justify-between">
-          <p className="text-[15px] text-neutral-700 leading-relaxed md:max-w-[46%]">
-            <strong className="font-serif-title text-[19px] font-normal text-[#2C2418]">Été 2027 : la Côte d’Azur.</strong>{' '}
-            Nous recherchons des appartements et des villas à gérer pour la saison 2027.
-          </p>
-          <ul className="flex flex-wrap gap-2">
-            {COTE_AZUR.map(([nom, href]) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-[#FBF6EC] px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
-                >
-                  {nom}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>
