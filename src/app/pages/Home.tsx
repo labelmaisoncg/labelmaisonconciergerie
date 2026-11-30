@@ -786,7 +786,11 @@ const LIFESTYLE_VIDEOS: { src: string; poster: string; label: string }[] = [
   { src: '/videos/proof-avion.mp4', poster: '/images/real/proof-avion-poster.jpg', label: 'Vol premium' },
   { src: '/videos/proof-voiture-nuit.mp4', poster: '/images/real/proof-voiture-nuit-poster.jpg', label: 'Transport privé' },
   { src: '/videos/life-quad.mp4', poster: '/images/real/life-quad-poster.jpg', label: 'Quad · désert' },
-  { src: '/videos/proof-dubai-fontaines.mp4', poster: '/images/real/proof-dubai-fontaines-poster.jpg', label: 'Fontaines de Dubaï' },
+  { src: '/videos/proof-dubai-fontaines.mp4', poster: '/images/real/proof-dubai-fontaines-poster.jpg', label: 'Fontaines de Dubaï' },  { src: '/videos/activite-croisiere-nuit.mp4', poster: '/images/real/activite-croisiere-nuit-poster.jpg', label: 'Croisière de nuit' },
+  { src: '/videos/activite-skyline-nuit.mp4', poster: '/images/real/activite-skyline-nuit-poster.jpg', label: 'Skyline de nuit' },
+  { src: '/videos/transport-lambo.mp4', poster: '/images/real/transport-lambo-poster.jpg', label: 'Voiture de sport' },
+  { src: '/videos/logement-salon.mp4', poster: '/images/real/logement-salon-poster.jpg', label: 'Logement' },
+  { src: '/videos/life-mer.mp4', poster: '/images/real/life-mer-poster.jpg', label: 'En mer, au large' },
 ];
 
 const DUREE_VIDEO_MS = 6500;
@@ -1559,6 +1563,9 @@ function OwnerDetailsSection() {
         {/* Pourquoi nous choisir */}
         <div id="valeurs" className="mt-16 scroll-mt-28">
           <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Pourquoi nous choisir</h3>
+          <p className="mt-3 max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
+            Quatre raisons pour lesquelles des propriétaires nous confient leur logement.
+          </p>
           <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
             {values.map((x) => (
               <li key={x.n} className="flex gap-4">
