@@ -1406,7 +1406,7 @@ const faqs = [
   },
   {
     q: 'Comment le ménage est-il contrôlé ?',
-    a: "Chaque passage est tracé avec des photos et une checklist de contrôle. Les interventions sont déclenchées automatiquement entre deux séjours, et le linge est renouvelé à chaque rotation.",
+    a: "Le ménage est piloté avec bnbcleaning.fr, notre partenaire. Chaque passage est tracé avec des photos et une checklist de contrôle. Les interventions sont déclenchées automatiquement entre deux séjours, et le linge est renouvelé à chaque rotation.",
   },
   {
     q: 'Sur quelles plateformes mettez-vous mes biens en ligne ?',
