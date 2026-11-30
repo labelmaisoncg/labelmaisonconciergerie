@@ -45,7 +45,7 @@ export function Proprietaires() {
         <title>Gestion de biens immobiliers clé en main · Label Maison Conciergerie</title>
         <meta
           name="description"
-          content="Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme à Paris. Revenus optimisés, sérénité totale, performance prouvée."
+          content="Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme à Paris. Annonce, voyageurs, ménage, revenus : tout est géré pour vous."
         />
       </Helmet>
 
