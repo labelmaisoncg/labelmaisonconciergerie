@@ -733,59 +733,86 @@ function ServicesCarousel() {
 // LIFESTYLE SHOWCASE — bande vidéo cinématique + galerie photos défilante
 // (vraies photos/vidéos IG @labelmaisoncg)
 // =============================================================================
-const LIFESTYLE_VIDEOS: { src: string; poster: string; label: string }[] = [
-  { src: '/videos/life-dubai.mp4', poster: '/images/real/life-dubai-poster.jpg', label: 'Dubaï' },
-  { src: '/videos/life-burj.mp4', poster: '/images/real/life-burj-poster.jpg', label: 'Burj Al Arab' },
-  { src: '/videos/life-jetski.mp4', poster: '/images/real/life-jetski-poster.jpg', label: 'Jet-ski' },
-  { src: '/videos/sejour-mer.mp4', poster: '/images/real/sejour-mer-poster.jpg', label: 'Séjours en mer' },
-  { src: '/videos/life-catamaran.mp4', poster: '/images/real/life-catamaran-poster.jpg', label: 'En mer' },
-  { src: '/videos/proof-avion.mp4', poster: '/images/real/proof-avion-poster.jpg', label: 'Vol premium' },
-  { src: '/videos/proof-voiture-nuit.mp4', poster: '/images/real/proof-voiture-nuit-poster.jpg', label: 'Transport privé' },
-  { src: '/videos/life-quad.mp4', poster: '/images/real/life-quad-poster.jpg', label: 'Quad · désert' },
-  { src: '/videos/proof-dubai-fontaines.mp4', poster: '/images/real/proof-dubai-fontaines-poster.jpg', label: 'Fontaines de Dubaï' },
+// Mosaïque fixe : une grande vidéo et quatre petites, toutes visibles d'un coup. Rien ne
+// défile ; l'affiche s'affiche d'abord, la vidéo ne se charge qu'au survol ou au toucher.
+const LIFESTYLE_VIDEOS: { src: string; poster: string; lieu: string; detail: string }[] = [
+  { src: '/videos/logement-salon.mp4', poster: '/images/real/logement-salon-poster.jpg', lieu: 'Logement', detail: 'Le salon' },
+  { src: '/videos/logement-riad.mp4', poster: '/images/real/logement-riad-poster.jpg', lieu: 'Logement', detail: 'L’intérieur' },
+  { src: '/videos/life-dubai.mp4', poster: '/images/real/life-dubai-poster.jpg', lieu: 'Dubaï', detail: 'Séjour' },
+  { src: '/videos/life-catamaran.mp4', poster: '/images/real/life-catamaran-poster.jpg', lieu: 'En mer', detail: 'Catamaran' },
+  { src: '/videos/proof-voiture-nuit.mp4', poster: '/images/real/proof-voiture-nuit-poster.jpg', lieu: 'Paris', detail: 'Transport privé' },
 ];
 
-function LifestyleShowcase() {
-  // Boucle infinie : on triple les items et on recentre invisiblement sur le set du milieu
-  const items = [...LIFESTYLE_VIDEOS, ...LIFESTYLE_VIDEOS, ...LIFESTYLE_VIDEOS];
-  // Défilement tactile : glisser à la souris ET au doigt (pas d'auto-scroll, pas de CTA)
-  const trackRef = useRef<HTMLDivElement>(null);
-  const drag = useRef({ down: false, startX: 0, startLeft: 0 });
-
+function TuileVideo({
+  src,
+  poster,
+  lieu,
+  detail,
+  className,
+}: {
+  src: string;
+  poster: string;
+  lieu: string;
+  detail: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [active, setActive] = useState(false);
+  const [lecture, setLecture] = useState(false);
+  const lancer = () => {
+    setActive(true);
+    setLecture(true);
+  };
+  const arreter = () => setLecture(false);
   useEffect(() => {
-    const el = trackRef.current;
-    if (el) el.scrollLeft = el.scrollWidth / 3; // démarre sur le set du milieu
-  }, []);
+    const v = ref.current;
+    if (!v) return;
+    if (lecture) v.play().catch(() => {});
+    else v.pause();
+  }, [lecture, active]);
+  return (
+    <figure className={`group relative overflow-hidden rounded-2xl bg-[#ECE3D0] ${className ?? ''}`}>
+      <button
+        type="button"
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') lancer();
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') arreter();
+        }}
+        onClick={() => (lecture ? arreter() : lancer())}
+        aria-label={`${lecture ? 'Mettre en pause' : 'Lire'} la vidéo : ${lieu}, ${detail}`}
+        aria-pressed={lecture}
+        className="absolute inset-0 block h-full w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C30] focus-visible:ring-inset"
+      >
+        <video
+          ref={ref}
+          src={active ? src : undefined}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
+        <span
+          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#2C2418] transition-opacity ${lecture ? 'opacity-0' : 'opacity-100'}`}
+          aria-hidden="true"
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.2v9.6L10.5 6z" /></svg>
+        </span>
+      </button>
+      <figcaption className="pointer-events-none absolute bottom-3.5 left-4 right-4 text-left text-white">
+        <span className="block font-serif-title text-[17px] leading-tight md:text-[19px]">{lieu}</span>
+        <span className="block text-[12.5px] text-white/85">{detail}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
-  // Recentre en boucle : dès qu'on approche d'un bord, on saute d'un set (imperceptible)
-  const onScrollLoop = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    const set = el.scrollWidth / 3;
-    if (el.scrollLeft < set * 0.5) {
-      el.scrollLeft += set;
-      drag.current.startLeft += set;
-    } else if (el.scrollLeft > set * 1.5) {
-      el.scrollLeft -= set;
-      drag.current.startLeft -= set;
-    }
-  };
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = trackRef.current;
-    if (!el) return;
-    drag.current = { down: true, startX: e.clientX, startLeft: el.scrollLeft };
-    el.setPointerCapture?.(e.pointerId);
-  };
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = trackRef.current;
-    if (!el || !drag.current.down) return;
-    el.scrollLeft = drag.current.startLeft - (e.clientX - drag.current.startX);
-  };
-  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    drag.current.down = false;
-    trackRef.current?.releasePointerCapture?.(e.pointerId);
-  };
+function LifestyleShowcase() {
+  const [grande, ...petites] = LIFESTYLE_VIDEOS;
   return (
     <section className="bg-[#FBF9F4]">
       {/* Bande vidéo cinématique */}
@@ -826,32 +853,12 @@ function LifestyleShowcase() {
         </motion.div>
       </div>
 
-      {/* Galerie vidéos — défilement tactile (swipe), sans auto-scroll */}
-      <div className="py-[56px] md:py-[80px]">
-        <div
-          ref={trackRef}
-          onScroll={onScrollLoop}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerLeave={endDrag}
-          className="flex gap-4 md:gap-5 overflow-x-auto px-6 md:px-10 pb-2 select-none touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing"
-        >
-          {items.map((p, i) => (
-            <figure
-              key={i}
-              className="relative shrink-0 snap-start w-[210px] h-[280px] md:w-[260px] md:h-[340px] rounded-2xl overflow-hidden bg-neutral-200"
-            >
-              <VideoDifferee
-                src={p.src}
-                poster={p.poster}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-              <figcaption className="absolute bottom-3.5 left-4 text-white text-[12px] font-semibold uppercase tracking-[1.5px]">
-                {p.label}
-              </figcaption>
-            </figure>
+      {/* Mosaïque : une grande vidéo, quatre petites, rien ne défile */}
+      <div className="mx-auto max-w-[1152px] px-4 py-[56px] md:py-[80px]">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4 md:h-[540px]">
+          <TuileVideo {...grande} className="col-span-2 aspect-[4/3] md:aspect-auto md:row-span-2" />
+          {petites.map((v) => (
+            <TuileVideo key={v.src} {...v} className="aspect-[4/5] md:aspect-auto" />
           ))}
         </div>
       </div>
