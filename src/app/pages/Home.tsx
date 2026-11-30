@@ -1365,10 +1365,6 @@ const faqs = [
     a: "Indiquez la ville et le nombre de chambres dans le formulaire en haut de page. Nous vous rappelons, puis nous vous remettons une estimation fondée sur des logements comparables. Elle est gratuite et ne vous engage à rien.",
   },
   {
-    q: 'Gérez-vous des logements hors Île-de-France ?',
-    a: "Notre équipe intervient en direct à Paris, en Essonne et en Île-de-France. À Sens, dans l'Yonne, un partenaire du réseau Label Maison prend le relais. Nous préparons notre arrivée sur la Côte d'Azur pour l'été 2027. Ailleurs, écrivez-nous : nous vous dirons franchement si nous pouvons bien vous servir.",
-  },
-  {
     q: 'Je connais un propriétaire : puis-je vous le recommander ?',
     a: "Oui, avec le Cercle Label Maison. Vous recevez 150 € par propriétaire recommandé, versés dès sa première réservation. L'inscription est gratuite et sans engagement.",
   },
@@ -1385,12 +1381,32 @@ const faqs = [
     a: "Oui : transferts depuis les aéroports et les gares, navette en van, panier de bienvenue, courses, ménage en cours de séjour, équipement bébé. Ces services sont facturés aux voyageurs, pas au propriétaire.",
   },
   {
+    q: 'Que faut-il préparer avant de vous confier mon logement ?',
+    a: "Cinq points, que nous passons en revue avec vous lors de la visite. La déclaration : un meublé de tourisme se déclare, et la plupart des communes délivrent un numéro d'enregistrement à afficher sur l'annonce. Le règlement de copropriété : vérifiez qu'il autorise la location de courte durée, et demandez-le par écrit à votre syndic en cas de doute. Votre assurance : prévenez votre assureur que le logement est loué à des voyageurs. L'équipement : literie, linge, vaisselle, connexion internet ; nous vous remettons la liste de ce qui manque après la visite. Les accès : plusieurs jeux de clés et un moyen d'entrer sans vous déranger.",
+  },
+  {
+    q: 'Quels logements gérez-vous ?',
+    a: "Une résidence secondaire, louée quand vous n'y êtes pas et prête quand vous revenez. Le bien d'un propriétaire qui vit à l'étranger : vous le suivez à distance, et sur place nous sommes vos yeux et vos mains. Un investissement locatif, détenu en nom propre, en SCI ou en société : vous recevez chaque mois le détail des réservations et des revenus.",
+  },
+  {
+    q: 'Intervenez-vous dans ma ville ?',
+    a: "Oui, nous intervenons partout en France. Indiquez votre ville dans le formulaire en haut de page : nous vous rappelons pour parler de votre logement.",
+  },
+  {
+    q: 'Que se passe-t-il en cas de panne dans le logement ?',
+    a: "Une ampoule, une fuite, un équipement en panne : nous vous prévenons et organisons l'intervention. Le coût de la réparation n'est pas compris dans la commission.",
+  },
+  {
+    q: 'Comment suivre les résultats de mon logement ?',
+    a: "Chaque mois, vous recevez le détail des réservations et des revenus de votre logement. Vous voyez ce qui a été loué, à quel prix, et ce qui vous revient.",
+  },
+  {
     q: 'Sur quelles plateformes mettez-vous mes biens en ligne ?',
     a: 'Airbnb, Booking, Vrbo, Abritel… nous diffusons votre annonce sur toutes les principales plateformes pour maximiser votre visibilité et vos réservations.',
   },
   {
     q: 'Où intervenez-vous géographiquement ?',
-    a: "Pour la gestion de logements, notre équipe intervient à Paris, en Essonne et en Île-de-France, et prépare son arrivée sur la Côte d'Azur pour l'été 2027. Nos services privés (voyages, transport, activités) s'organisent aussi à Dubaï, à Marrakech et vers d'autres destinations.",
+    a: "Partout en France : Paris, l'Île-de-France, la Côte d'Azur et les autres régions. Nos services privés (voyages, transport, activités) s'organisent aussi à Dubaï, à Marrakech et vers d'autres destinations.",
   },
   {
     q: 'Comment réserver un jet privé ou un vol première classe ?',
@@ -1444,52 +1460,6 @@ const COMPRIS: { titre: string; texte: string }[] = [
     titre: 'Le relevé mensuel',
     texte: 'Chaque mois, vous recevez le détail des réservations et des revenus de votre logement.',
   },
-];
-
-const A_PREPARER: { titre: string; texte: string }[] = [
-  {
-    titre: 'La déclaration du logement',
-    texte: 'Un meublé de tourisme se déclare, et la plupart des communes délivrent un numéro d’enregistrement à afficher sur l’annonce. Nous vous indiquons la démarche de la vôtre.',
-  },
-  {
-    titre: 'Le règlement de copropriété',
-    texte: 'Vérifiez qu’il autorise la location de courte durée. En cas de doute, demandez-le par écrit à votre syndic.',
-  },
-  {
-    titre: 'Votre assurance',
-    texte: 'Prévenez votre assureur que le logement est loué à des voyageurs, et demandez-lui ce que couvre votre contrat.',
-  },
-  {
-    titre: 'L’équipement',
-    texte: 'Literie, linge, vaisselle, connexion internet : un logement complet se loue mieux. Nous vous remettons la liste de ce qui manque après la visite.',
-  },
-  {
-    titre: 'Les accès',
-    texte: 'Plusieurs jeux de clés, et un moyen d’entrer sans vous déranger. Nous réglons ce point ensemble avant la première arrivée.',
-  },
-];
-
-const POUR_QUI: { titre: string; texte: string }[] = [
-  {
-    titre: 'Une résidence secondaire',
-    texte: 'Votre logement est loué quand vous n’y êtes pas, et prêt quand vous revenez.',
-  },
-  {
-    titre: 'Un propriétaire à l’étranger',
-    texte: 'Vous suivez votre bien à distance. Sur place, nous sommes vos yeux et vos mains.',
-  },
-  {
-    titre: 'Un investissement locatif',
-    texte: 'Particulier, SCI ou société : vous recevez chaque mois le détail des réservations et des revenus.',
-  },
-];
-
-const ZONES: [string, string][] = [
-  ['Paris', '/conciergerie-airbnb-paris'],
-  ['Banlieue parisienne', '/conciergerie-airbnb-banlieue-parisienne'],
-  ['Essonne', '/conciergerie-airbnb-essonne'],
-  ['Île-de-France', '/conciergerie-airbnb-ile-de-france'],
-  ['Sens (Yonne)', '/conciergerie-airbnb-sens'],
 ];
 
 const COTE_AZUR: [string, string][] = [
@@ -1581,55 +1551,6 @@ function OwnerDetailsSection() {
           </ul>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-[3fr_2fr] md:gap-16">
-          <div>
-            <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">
-              Avant de nous confier votre logement
-            </h3>
-            <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
-              Cinq points à régler de votre côté. Nous les passons en revue avec vous lors de la visite.
-            </p>
-            <ul className="mt-6 space-y-5">
-              {A_PREPARER.map((c) => (
-                <li key={c.titre} className="flex gap-3">
-                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-[#A97C30]" />
-                  <div>
-                    <h4 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h4>
-                    <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-serif-title text-[26px] md:text-[32px] leading-tight">Pour quels logements</h3>
-            <ul className="mt-6 space-y-5">
-              {POUR_QUI.map((c) => (
-                <li key={c.titre} className="border-t border-[#E6DDC9] pt-4">
-                  <h4 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h4>
-                  <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{c.texte}</p>
-                </li>
-              ))}
-            </ul>
-            <h4 className="mt-8 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#7C561D]">
-              Où nous intervenons
-            </h4>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {ZONES.map(([nom, href]) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#E6DDC9] bg-white px-4 text-[13.5px] font-semibold text-[#403118] hover:border-[#A97C30]"
-                  >
-                    {nom}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
         <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="rounded-[22px] border border-[#E6DDC9] bg-white p-7 md:p-9">
             <h3 className="font-serif-title text-[24px] md:text-[28px] leading-tight">
@@ -1656,9 +1577,8 @@ function OwnerDetailsSection() {
               Été 2027 : <span className="font-serif-italic font-bold text-[#A97C30]">la Côte d’Azur</span>
             </h3>
             <p className="mt-4 text-[15px] text-neutral-700 leading-relaxed">
-              Label Maison prépare son arrivée sur la Côte d’Azur pour l’été 2027. Nous recherchons
-              dès maintenant des appartements et des villas à gérer à Nice, Cannes, Antibes et
-              Saint-Tropez.
+              Nous recherchons des appartements et des villas à gérer à Nice, Cannes, Antibes et
+              Saint-Tropez pour la saison 2027.
             </p>
             <p className="mt-3 text-[15px] text-neutral-700 leading-relaxed">
               Un logement confié avant le printemps 2027 peut être prêt pour la haute saison : annonce, photos,
