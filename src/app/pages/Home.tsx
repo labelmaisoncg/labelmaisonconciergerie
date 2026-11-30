@@ -1474,7 +1474,7 @@ const faqs = [
   },
   {
     q: 'Comment fonctionne la gestion de biens immobiliers ?',
-    a: "Vous touchez 90 % à la nuitée TTC sur chaque réservation, le forfait ménage / linge est à la charge du voyageur. Aucun frais d'entrée, pas d'abonnement. Nous gérons annonces, accueil, ménage, communication et reporting mensuel.",
+    a: "Nous gérons l'annonce, l'accueil des voyageurs, le ménage, la communication et le relevé mensuel. Notre commission est de 10 % du montant de vos réservations ; le forfait ménage et linge est payé par le voyageur. Aucun frais d'entrée, pas d'abonnement.",
   },
   {
     q: 'Combien coûte la conciergerie ?',
@@ -1518,7 +1518,7 @@ const faqs = [
   },
   {
     q: 'Où intervenez-vous géographiquement ?',
-    a: "Notre équipe est basée à Paris mais notre réseau s'étend à la Côte d'Azur, Dubaï, Marrakech et bien d'autres destinations premium. Nous accompagnons une clientèle française et internationale.",
+    a: "Pour la gestion de logements, notre équipe intervient à Paris, en Essonne et en Île-de-France, et prépare son arrivée sur la Côte d'Azur pour l'été 2027. Nos services privés (voyages, transport, activités) s'organisent aussi à Dubaï, à Marrakech et vers d'autres destinations.",
   },
   {
     q: 'Comment réserver un jet privé ou un vol première classe ?',
@@ -1839,8 +1839,8 @@ const values: ValueItem[] = [
     icon: TrendingUp,
     n: '02',
     title: 'Rentabilité',
-    lead: '+15 à 40 % de revenus',
-    text: 'Une gestion professionnelle qui optimise le rendement de votre bien en location courte durée.',
+    lead: 'Un prix suivi chaque jour',
+    text: 'Le tarif de chaque nuit est ajusté à la saison et à la demande. Nous nous engageons sur les moyens, sans promettre un rendement.',
   },
   {
     icon: ShieldCheck,
