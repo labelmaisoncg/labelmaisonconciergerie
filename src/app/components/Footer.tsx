@@ -188,6 +188,7 @@ export function Footer() {
                   ['Investissement locatif', '/investissement-locatif-paris'],
                   ['Sourcing en Chine', '/sourcing-immobilier-chine'],
                   ['Gestion de villa Côte d’Azur', '/gestion-villa-cote-d-azur'],
+                  ['Propriétaires sur la Côte d’Azur', '/proprietaires-cote-d-azur'],
                 ].map(([label, href]) => (
                   <li key={href}>
                     <a href={href} className="hover:text-[#A97C30]">
