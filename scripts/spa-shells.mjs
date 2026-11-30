@@ -7,9 +7,9 @@
 // chaque route, c'est le système de fichiers qui répond, puis react-router prend
 // le relais côté client.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -250,11 +250,48 @@ function coquilleSeo(page, route) {
 
 const COQUILLES = { '/erp': coquilleErp, '/espace-operations': coquilleOperations };
 
+// Prérendu : l'accueil et /proprietaires reçoivent leur vrai contenu dans le HTML
+// servi (src/prerender.tsx), pour que les moteurs lisent le texte sans exécuter le
+// script. Le navigateur monte ensuite l'application par-dessus, comme avant. Si le
+// prérendu échoue, la construction continue avec la coquille vide : le site reste
+// en ligne, seul le texte lisible sans script manque.
+let prerendu = {};
+try {
+  const { build } = await import('vite');
+  const sortie = join(root, 'dist-ssr');
+  await build({
+    root,
+    logLevel: 'warn',
+    build: { ssr: 'src/prerender.tsx', outDir: sortie, copyPublicDir: false, emptyOutDir: true },
+    ssr: { noExternal: ['react-helmet-async'] },
+  });
+  const module = await import(pathToFileURL(join(sortie, 'prerender.js')).href);
+  for (const route of module.routesPrerendues) prerendu[route] = module.rendre(route);
+  rmSync(sortie, { recursive: true, force: true });
+} catch (erreur) {
+  prerendu = {};
+  console.warn(`[spa-shells] prérendu ignoré : ${erreur && erreur.message ? erreur.message : erreur}`);
+}
+
+const RACINE = '<div id="root">';
+function avecPrerendu(page, route) {
+  const contenu = prerendu[route];
+  if (!contenu) return page;
+  if (!page.includes(RACINE)) {
+    console.warn(`[spa-shells] ${route} : <div id="root"> introuvable, prérendu non inséré.`);
+    return page;
+  }
+  return page.replace(RACINE, () => RACINE + contenu);
+}
+
 for (const route of routes) {
   const dir = join(dist, route);
   mkdirSync(dir, { recursive: true });
   const base = COQUILLES[route] ? COQUILLES[route](html) : html;
-  writeFileSync(join(dir, 'index.html'), route === '/' ? base : coquilleSeo(base, route));
+  writeFileSync(join(dir, 'index.html'), avecPrerendu(route === '/' ? base : coquilleSeo(base, route), route));
 }
+
+// L'accueil : dist/index.html est produit par Vite, on y insère son prérendu.
+if (prerendu['/']) writeFileSync(shell, avecPrerendu(html, '/'));
 
 console.log(`[spa-shells] ${routes.length} routes générées : ${routes.join(', ')}`);
