@@ -54,8 +54,8 @@ FAQ = [
      "la plateforme vous verse vos revenus et nous verse notre commission, sans que vos fonds "
      "passent par nous."),
     ("Dois-je déclarer ma location ?",
-     "Oui. Un meublé de tourisme se déclare, et la plupart des communes délivrent un numéro "
-     "d'enregistrement à afficher sur l'annonce. Les règles changent d'une ville à l'autre : nous "
+     "Oui. Un meublé de tourisme se déclare, avec un numéro d'enregistrement à afficher sur "
+     "l'annonce là où la commune le délivre. Les règles changent d'une ville à l'autre : nous "
      "vérifions celles de votre commune avant la mise en ligne."),
     ("Promettez-vous un niveau de revenus ?",
      "Non. Les revenus d'un logement dépendent de son emplacement, de la saison et de la demande. "
@@ -80,13 +80,19 @@ STYLE_ETAPES = """<style>
 .etapes-form.js [data-etape]{display:none}
 .etapes-form.js [data-etape].on{display:block}
 .etapes-form .choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.etapes-form .choix button,.etapes-form .puces button{min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid #ECE3D0;background:#F4F1EA;color:#2C2418;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
-.etapes-form .choix button:hover,.etapes-form .puces button:hover{border-color:#A97C30}
-.etapes-form .choix button.on{border-color:#A97C30;background:rgba(169,124,48,.1);color:#7C561D}
+.etapes-form .choix label,.etapes-form .puces button{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid #ECE3D0;background:#F4F1EA;color:#2C2418;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
+.etapes-form .choix label:hover,.etapes-form .puces button:hover{border-color:#A97C30}
+.etapes-form .choix input{position:absolute;opacity:0;width:1px;height:1px}
+.etapes-form .choix label:has(input:checked){border-color:#A97C30;background:rgba(169,124,48,.1);color:#7C561D}
+.etapes-form .choix label:has(input:focus-visible){outline:2px solid #A97C30;outline-offset:2px}
 .etapes-form .puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.etapes-form .puces button{min-height:38px;border-radius:99px;font-size:.85rem;background:#fff}
+.etapes-form .puces button{min-height:44px;border-radius:99px;font-size:.85rem;background:#fff}
 .etapes-form .suite{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 .etapes-form .retour{background:none;border:0;font:inherit;font-weight:600;color:#55514A;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 4px}
+/* Sans script : tout s'affiche, les boutons d'étape n'ont pas lieu d'être. */
+.etapes-form:not(.js) [data-suite],.etapes-form:not(.js) [data-retour],.etapes-form:not(.js) .barre,.etapes-form:not(.js) .compte{display:none}
+.etapes-form.envoye [data-etape],.etapes-form.envoye .barre,.etapes-form.envoye .compte,.etapes-form.envoye .disc{display:none!important}
+.etapes-form .question:focus{outline:none}
 .etapes-form .alerte{color:#b00020;font-weight:600;font-size:.9rem;margin:10px 0 0;min-height:1.2em}
 </style>"""
 
@@ -96,33 +102,35 @@ SCRIPT_ETAPES = """<script>
   f.classList.add('js');
   var pas=[].slice.call(f.querySelectorAll('[data-etape]')), barres=f.querySelectorAll('.barre span');
   var compte=f.querySelector('.compte'), alerte=f.querySelector('.alerte'), n=0;
-  var ville=f.querySelector('[name=ville]'), bien=f.querySelector('[name=message]');
-  function montrer(i){
+  var ville=f.querySelector('[name=ville]');
+  function bien(){return f.querySelector('[name=type]:checked');}
+  function montrer(i,focus){
     n=i; alerte.textContent='';
     pas.forEach(function(p,k){p.classList.toggle('on',k===i);});
     [].forEach.call(barres,function(b,k){b.classList.toggle('on',k<=i);});
     compte.textContent='Étape '+(i+1)+' sur '+pas.length;
+    if(focus){var q=pas[i].querySelector('.question'); if(q) q.focus();}
   }
   function controle(){
     if(n===0 && ville.value.trim().length<2){alerte.textContent='Indiquez la ville du logement.';return false;}
-    if(n===1 && !bien.value){alerte.textContent='Choisissez le type de logement.';return false;}
+    if(n===1 && !bien()){alerte.textContent='Choisissez le type de logement.';return false;}
     return true;
   }
   f.addEventListener('click',function(e){
     var t=e.target.closest('button'); if(!t) return;
-    if(t.hasAttribute('data-ville')){ville.value=t.getAttribute('data-ville');montrer(1);}
-    else if(t.hasAttribute('data-bien')){
-      bien.value=t.getAttribute('data-bien');
-      [].forEach.call(f.querySelectorAll('[data-bien]'),function(b){b.classList.toggle('on',b===t);});
-      montrer(2);
-    }
-    else if(t.hasAttribute('data-suite')){if(controle()) montrer(n+1);}
-    else if(t.hasAttribute('data-retour')){montrer(Math.max(n-1,0));}
+    if(t.hasAttribute('data-ville')){ville.value=t.getAttribute('data-ville');montrer(1,true);}
+    else if(t.hasAttribute('data-suite')){if(controle()) montrer(n+1,true);}
+    else if(t.hasAttribute('data-retour')){montrer(Math.max(n-1,0),true);}
   });
+  f.addEventListener('change',function(e){
+    if(e.target.name==='type' && e.target.checked) montrer(2,true);
+  });
+  // Après un envoi réussi (audit-form.js vide le formulaire) : on ne laisse que le message.
+  f.addEventListener('reset',function(){f.classList.add('envoye');});
   f.addEventListener('keydown',function(e){
-    if(e.key==='Enter' && n<pas.length-1 && e.target.tagName!=='BUTTON'){e.preventDefault();if(controle()) montrer(n+1);}
+    if(e.key==='Enter' && n<pas.length-1 && e.target.tagName!=='BUTTON'){e.preventDefault();if(controle()) montrer(n+1,true);}
   });
-  montrer(0);
+  montrer(0,false);
 })();
 </script>"""
 
@@ -130,7 +138,7 @@ SCRIPT_ETAPES = """<script>
 def formulaire_etapes() -> str:
     puces = "".join(f'<button type="button" data-ville="{C.esc(v)}">{C.esc(v)}</button>'
                     for v in ("Nice", "Cannes", "Antibes", "Saint-Tropez", "Menton", "Fréjus"))
-    biens = "".join(f'<button type="button" data-bien="{C.esc(b)}">{C.esc(b)}</button>'
+    biens = "".join(f'<label><input type="radio" name="type" value="{C.esc(b)}">{C.esc(b)}</label>'
                     for b in ("Studio", "Appartement 1 chambre", "Appartement 2 chambres",
                               "Appartement 3 chambres ou plus", "Villa", "Autre logement"))
     return f"""{STYLE_ETAPES}
@@ -138,36 +146,35 @@ def formulaire_etapes() -> str:
 <div class="grid g2" style="gap:26px;align-items:center">
 <div>
 <h2>Recevez votre estimation en trois questions</h2>
-<p style="color:rgba(255,255,255,.85)">Dites-nous où se trouve votre logement. Nous vous rappelons, puis nous vous remettons une estimation fondée sur des logements comparables. Elle est gratuite et ne vous engage à rien.</p>
+<p style="color:rgba(255,255,255,.85)">Dites-nous où se trouve votre logement. Nous vous recontactons, puis nous vous remettons une estimation fondée sur des logements comparables. Elle est gratuite et ne vous engage à rien.</p>
 <p style="color:rgba(255,255,255,.85)">Vous préférez en parler ? <a href="tel:{C.TEL_URI}" style="color:#fff;font-weight:700">{C.TEL}</a></p>
-<a class="btn gold" href="{C.WA}" rel="nofollow">Discuter sur WhatsApp</a>
+<p style="color:rgba(255,255,255,.85)"><a href="{C.WA}" rel="nofollow" style="color:#fff;text-decoration:underline">Ou écrivez-nous sur WhatsApp</a></p>
 </div>
 <div class="formcard">
-<form class="auditform etapes-form" action="/api/contact" method="POST" novalidate>
+<form class="auditform etapes-form" action="/api/contact" method="POST" novalidate data-merci="Merci ! Votre demande d’estimation est bien partie. Nous vous recontactons très vite.">
 <div class="barre" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
 <p class="compte" aria-live="polite">Étape 1 sur 3</p>
 <div data-etape class="on">
-<p class="question">Où se trouve votre logement ?</p>
+<p class="question" tabindex="-1">Où se trouve votre logement ?</p>
 <label>Ville<input name="ville" autocomplete="address-level2" placeholder="Par exemple : Nice, Cannes, Antibes"></label>
 <div class="puces">{puces}</div>
 <div class="suite"><button class="btn" type="button" data-suite>Continuer</button></div>
 </div>
 <div data-etape>
-<p class="question">Quel logement ?</p>
-<input type="hidden" name="message" value="">
-<div class="choix">{biens}</div>
+<p class="question" tabindex="-1" id="q-bien">Quel logement ?</p>
+<div class="choix" role="radiogroup" aria-labelledby="q-bien">{biens}</div>
 <div class="suite"><button class="retour" type="button" data-retour>Retour</button></div>
 </div>
 <div data-etape>
-<p class="question">Où envoyer votre estimation ?</p>
+<p class="question" tabindex="-1">Où envoyer votre estimation ?</p>
 <div class="formgrid">
-<div><label>Prénom</label><input name="prenom" autocomplete="given-name"></div>
-<div><label>Téléphone</label><input name="telephone" type="tel" autocomplete="tel"></div>
-<div class="full"><label>E-mail *</label><input name="email" type="email" autocomplete="email" required></div>
+<div><label for="pe-prenom">Prénom</label><input id="pe-prenom" name="prenom" autocomplete="given-name"></div>
+<div><label for="pe-tel">Téléphone</label><input id="pe-tel" name="telephone" type="tel" autocomplete="tel"></div>
+<div class="full"><label for="pe-email">E-mail (obligatoire)</label><input id="pe-email" name="email" type="email" autocomplete="email" required></div>
 </div>
 <div class="suite"><button class="btn" type="submit">Recevoir mon estimation</button><button class="retour" type="button" data-retour>Retour</button></div>
 </div>
-<input type="hidden" name="type" value="Propriétaire · Côte d'Azur">
+<input type="hidden" name="message" value="Propriétaire · Côte d'Azur · saison 2027">
 <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <input type="hidden" name="page" value="{C.esc(TITLE)}">
 <p class="alerte" role="alert"></p>
@@ -199,7 +206,7 @@ def main() -> str:
             "Appartement ou villa à Nice, Cannes, Antibes, Saint-Tropez et alentour : nous cherchons "
             "des logements à gérer pour la saison 2027. Annonce, voyageurs, ménage, prix : tout est "
             "pris en charge.",
-            "real/gestion-villa.jpg", "Villa avec piscine gérée en location courte durée",
+            "real/gestion-villa.jpg", "Villa avec piscine",
             ["Commission de 10 %", "Ni frais d'entrée ni abonnement", "Estimation gratuite"],
             cta1="Recevoir mon estimation", cta2="Nous appeler",
         ),
@@ -234,7 +241,7 @@ def main() -> str:
                 ("Premier contact",
                  "Vous remplissez le formulaire ou vous nous appelez. Nous parlons de votre "
                  "logement et de vos dates."),
-                ("Visite et estimation",
+                ("Étude et estimation",
                  "Nous étudions le logement et des biens comparables, puis nous vous remettons une "
                  "estimation."),
                 ("Mise en ligne",
@@ -245,22 +252,12 @@ def main() -> str:
                  "votre relevé chaque mois."),
             ],
         ),
-        C.texte(
-            [
-                "Une saison d'été se prépare en hiver. Les voyageurs réservent leurs vacances des "
-                "mois à l'avance : l'annonce, les photos et les prix doivent être en place avant.",
-                "Un logement confié avant le printemps 2027 peut être prêt pour la haute saison. "
-                "<a href=\"#contact-form\"><strong>Demandez votre estimation</strong></a> : elle est "
-                "gratuite et ne vous engage à rien.",
-            ],
-            titre="Pourquoi nous contacter maintenant",
-        ),
+        C.faq("Questions de propriétaires", FAQ),
         C.zones(
             "Les villes où nous cherchons des logements",
             "De Menton à Saint-Tropez. Votre ville n'est pas dans la liste ? Écrivez-nous quand même.",
             VILLES,
         ),
-        C.faq("Questions de propriétaires", FAQ),
         C.footer(ART.FOOTER,
                  "Conciergerie Airbnb — "
                  "<span class=\"font-serif-italic\">votre bien, géré comme une maison de confiance</span>.",
