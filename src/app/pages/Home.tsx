@@ -1513,6 +1513,18 @@ const faqs = [
     a: "Oui, avec le Cercle Label Maison. Vous recevez 150 € par propriétaire recommandé, versés dès sa première réservation. L'inscription est gratuite et sans engagement.",
   },
   {
+    q: 'Comment se passe la visite du logement ?',
+    a: "Après un premier échange, nous visitons le logement, nous relevons ce qui manque et nous vous remettons une estimation. Vous décidez ensuite, sans engagement.",
+  },
+  {
+    q: 'Mon logement est ma résidence principale : puis-je le louer ?',
+    a: "Oui, dans une limite de nuits par an fixée par la loi, que certaines communes ont abaissée. Nous vérifions la règle de votre commune avant la mise en ligne.",
+  },
+  {
+    q: 'Proposez-vous des services aux voyageurs pendant leur séjour ?',
+    a: "Oui : transferts depuis les aéroports et les gares, navette en van, panier de bienvenue, courses, ménage en cours de séjour, équipement bébé. Ces services sont facturés aux voyageurs, pas au propriétaire.",
+  },
+  {
     q: 'Sur quelles plateformes mettez-vous mes biens en ligne ?',
     a: 'Airbnb, Booking, Vrbo, Abritel… nous diffusons votre annonce sur toutes les principales plateformes pour maximiser votre visibilité et vos réservations.',
   },
