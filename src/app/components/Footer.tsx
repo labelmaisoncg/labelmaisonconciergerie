@@ -162,6 +162,8 @@ export function Footer() {
                   ['Banlieue parisienne', '/conciergerie-airbnb-banlieue-parisienne'],
                   ['Essonne (91)', '/conciergerie-airbnb-essonne'],
                   ['Côte d’Azur', '/conciergerie-cote-d-azur'],
+                  ['Conciergerie Airbnb à Nice', '/conciergerie-airbnb-nice'],
+                  ['Conciergerie Airbnb à Cannes', '/conciergerie-airbnb-cannes'],
                   ['Toute la France', '/conciergerie-airbnb-france'],
                 ].map(([label, href]) => (
                   <li key={href}>

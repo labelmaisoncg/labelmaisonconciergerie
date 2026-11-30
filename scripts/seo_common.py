@@ -591,7 +591,7 @@ def footer(cols: list, tagline: str, lieu: str) -> str:
         '<div class="wrap" style="margin-top:28px;font-size:13px;color:var(--muted)">'
         "<strong>Conciergerie en France :</strong> "
         + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in REGIONS)
-        + "</div>" + ligne_sourcing()
+        + "</div>" + ligne_cote_azur() + ligne_sourcing()
         + '<div class="wrap fbot"><span>© 2026 Label Maison Conciergerie · Tous droits réservés</span>'
         "<span>Paris · France · Marrakech · Dubaï</span></div></footer>"
     )
@@ -626,6 +626,24 @@ SOURCING = [
     ("Dubaï", "/sourcing-chine-dubai"),
     ("Marrakech", "/sourcing-chine-marrakech"),
 ]
+
+
+# Côte d'Azur (objectif été 2027 : signer des biens à Nice, Cannes et alentour). Liée depuis
+# le pied de page de toutes les pages statiques, comme les régions.
+COTE_AZUR = [
+    ("Nice", "/conciergerie-airbnb-nice"),
+    ("Cannes", "/conciergerie-airbnb-cannes"),
+    ("Antibes", "/conciergerie-airbnb-antibes"),
+    ("Saint-Tropez", "/conciergerie-airbnb-saint-tropez"),
+    ("Gestion de villa", "/gestion-villa-cote-d-azur"),
+    ("Toute la Côte d'Azur", "/conciergerie-cote-d-azur"),
+]
+
+
+def ligne_cote_azur() -> str:
+    return ('<div class="wrap" style="margin-top:10px;font-size:13px;color:var(--muted)">'
+            "<strong>Conciergerie sur la Côte d'Azur :</strong> "
+            + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in COTE_AZUR) + "</div>")
 
 
 def ligne_sourcing() -> str:
