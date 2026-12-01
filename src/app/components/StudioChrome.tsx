@@ -12,7 +12,7 @@ import { BrandLogo } from './BrandLogo';
 const GOLD = '#A97C30';
 const GOLD_LIGHT = '#E6CD93';
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
-const PHONE_HREF = 'tel:+33749548355';
+const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
 
 export function StudioHeader({ cta = true }: { cta?: boolean }) {
   return (
@@ -53,7 +53,7 @@ export function StudioFooter() {
         <div className="text-[13px] leading-relaxed">
           <p>
             Paris · Dubaï · Marrakech —{' '}
-            <a href={PHONE_HREF} className="hover:underline">
+            <a href={PHONE_HREF} target="_blank" rel="noopener" className="hover:underline">
               {PHONE_DISPLAY}
             </a>{' '}
             ·{' '}

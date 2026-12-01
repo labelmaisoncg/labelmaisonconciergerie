@@ -147,7 +147,7 @@ def formulaire_etapes() -> str:
 <div>
 <h2>Recevez votre estimation en trois questions</h2>
 <p style="color:rgba(255,255,255,.85)">Dites-nous où se trouve votre logement. Nous vous recontactons, puis nous vous remettons une estimation fondée sur des logements comparables. Elle est gratuite et ne vous engage à rien.</p>
-<p style="color:rgba(255,255,255,.85)">Vous préférez en parler ? <a href="tel:{C.TEL_URI}" style="color:#fff;font-weight:700">{C.TEL}</a></p>
+<p style="color:rgba(255,255,255,.85)">Vous préférez en parler ? <a href="{C.WA}" target="_blank" rel="noopener" style="color:#fff;font-weight:700">{C.TEL}</a></p>
 <p style="color:rgba(255,255,255,.85)"><a href="{C.WA}" rel="nofollow" style="color:#fff;text-decoration:underline">Ou écrivez-nous sur WhatsApp</a></p>
 </div>
 <div class="formcard">
@@ -208,7 +208,7 @@ def main() -> str:
             "pris en charge.",
             "real/gestion-villa.jpg", "Villa avec piscine",
             ["Commission de 10 %", "Ni frais d'entrée ni abonnement", "Estimation gratuite"],
-            cta1="Recevoir mon estimation", cta2="Nous appeler",
+            cta1="Recevoir mon estimation", cta2="Nous écrire sur WhatsApp",
         ),
         formulaire_etapes(),
         C.cartes(

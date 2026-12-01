@@ -4,7 +4,7 @@ import { BrandLogo } from './BrandLogo';
 
 const EMAIL = 'contact@labelmaisoncgexperience.fr';
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
-const PHONE_HREF = 'tel:+33749548355';
+const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
 
 export function Footer() {
   // La landing /studio a son propre pied de page, réduit à l'essentiel.
@@ -31,7 +31,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Phone size={16} className="text-[#A97C30] shrink-0" />
-                <a href={PHONE_HREF} className="hover:text-[#A97C30]">
+                <a href={PHONE_HREF} target="_blank" rel="noopener" className="hover:text-[#A97C30]">
                   {PHONE_DISPLAY}
                 </a>
               </li>

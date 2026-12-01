@@ -55,7 +55,7 @@ def main() -> str:
             "terrain : arrivées, ménages, linge, incidents, et un interlocuteur qui répond.",
             "real/portrait-abdel.jpg", "Abdel, fondateur de Label Maison Conciergerie",
             ["Fondée par Abdel", "Basée en Essonne", "Paris · Essonne · Île-de-France"],
-            cta1="Estimer mes revenus", cta2="Nous appeler",
+            cta1="Estimer mes revenus", cta2="Nous écrire sur WhatsApp",
         ),
         C.texte(
             [
@@ -124,7 +124,7 @@ def main() -> str:
         ),
         C.texte(
             [
-                f"Téléphone : <a href=\"tel:{C.TEL_URI}\">{C.TEL}</a> · "
+                f"Téléphone : <a href=\"{C.WA}\" target=\"_blank\" rel=\"noopener\">{C.TEL}</a> · "
                 f"E-mail : <a href=\"mailto:{C.MAIL}\">{C.MAIL}</a> · "
                 f"<a href=\"{C.INSTA}\" rel=\"noopener\" target=\"_blank\">Instagram</a> · "
                 f"<a href=\"{C.TIKTOK}\" rel=\"noopener\" target=\"_blank\">TikTok</a>.",
