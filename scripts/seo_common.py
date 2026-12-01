@@ -427,20 +427,20 @@ def header(nav: list) -> str:
         '<header class="top"><div class="topbar">'
         f'<a class="brand" href="/" aria-label="Label Maison Conciergerie - Accueil">{LOCKUP}</a>'
         f'<nav class="topnav">{links}'
-        f'<a class="phone" href="tel:{TEL_URI}">{TEL}</a></nav></div></header>'
+        f'<a class="phone" href="{WA}" target="_blank" rel="noopener">{TEL}</a></nav></div></header>'
     )
 
 
 def hero(badge: str, h1: str, sub: str, img: str, alt: str,
          puces: list, cta1: str = "Recevoir mon estimation",
-         cta2: str = "Nous appeler") -> str:
+         cta2: str = "Nous écrire sur WhatsApp") -> str:
     b = "".join(f'<span class="badge">{p}</span>' for p in puces)
     return (
         '<section class="hero"><div class="wrap hero-grid"><div class="hero-copy">'
         f'<span class="hero-badge">{esc(badge)}</span><h1>{h1}</h1>'
         f'<p class="sub">{sub}</p>'
         f'<div class="cta"><a class="btn" href="#contact-form">{esc(cta1)}</a>'
-        f'<a class="btn ghost" href="tel:{TEL_URI}">{esc(cta2)}</a></div>'
+        f'<a class="btn ghost" href="{WA}" target="_blank" rel="noopener">{esc(cta2)}</a></div>'
         f'<div class="badges">{b}</div></div>'
         f'<div class="hero-media"><img src="/images/{img}" alt="{esc(alt)}" '
         'loading="eager" decoding="async" width="1200" height="900"></div>'
@@ -548,7 +548,7 @@ def formulaire(titre: str, texte_intro: str, ville: str, service: str,
 <div>
 <h2>{titre}</h2>
 <p style="color:rgba(255,255,255,.85)">{texte_intro}</p>
-<p style="color:rgba(255,255,255,.85)">📞 <a href="tel:{TEL_URI}" style="color:#fff;font-weight:700">{TEL}</a><br>✉️ <a href="mailto:{MAIL}" style="color:#fff">{MAIL}</a></p>
+<p style="color:rgba(255,255,255,.85)">📞 <a href="{WA}" target="_blank" rel="noopener" style="color:#fff;font-weight:700">{TEL}</a><br>✉️ <a href="mailto:{MAIL}" style="color:#fff">{MAIL}</a></p>
 <a class="btn gold" href="{WA}" rel="nofollow">Discuter sur WhatsApp</a>
 </div>
 <div class="formcard">
@@ -582,7 +582,7 @@ def footer(cols: list, tagline: str, lieu: str) -> str:
         f'<div class="fbrand">{LOCKUP}<p class="ftag">{tagline}</p>'
         '<ul style="list-style:none;padding:0;margin:14px 0 0">'
         f'<li>📧 <a href="mailto:{MAIL}">{MAIL}</a></li>'
-        f'<li>📞 <a href="tel:{TEL_URI}">{TEL}</a></li>'
+        f'<li>📞 <a href="{WA}" target="_blank" rel="noopener">{TEL}</a></li>'
         f"<li>📍 {esc(lieu)}</li></ul>"
         '<div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">'
         f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram @labelmaisoncg</a>'
@@ -654,7 +654,7 @@ def ligne_sourcing() -> str:
 
 
 def mobcta(label: str = "Faire une demande") -> str:
-    return (f'<div class="mobcta"><a class="btn ghost" href="tel:{TEL_URI}">Appeler</a>'
+    return (f'<div class="mobcta"><a class="btn ghost" href="{WA}" target="_blank" rel="noopener">WhatsApp</a>'
             f'<a class="btn" href="#contact-form">{esc(label)}</a></div>')
 
 

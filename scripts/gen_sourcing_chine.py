@@ -631,7 +631,7 @@ def entete(aller: str = "Aller au contenu") -> str:
     """Barre du haut identique à celle du site (src/app/components/Navigation.tsx)."""
     liens = "".join(f'<a href="{h}">{C.esc(l)}</a>' for h, l in NAV_SITE)
     tiroir = "".join(f'<li><a href="{h}">{C.esc(l)}</a></li>' for h, l in NAV_SITE)
-    tel = f'href="tel:{C.TEL_URI}" aria-label="Appeler {C.esc(C.TEL)}"'
+    tel = f'href="{C.WA}" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp au {C.esc(C.TEL)}"'
     return (
         f'<a class="saut" href="#contenu">{C.esc(aller)}</a>'
         '<header class="site-nav">'
@@ -995,7 +995,7 @@ def pied(P: dict) -> str:
         f'<div><h4>{t(Q["col2"])}</h4><ul>{l2}</ul>'
         f'<h4 style="margin-top:24px">{t(Q["col3"])}</h4><ul>'
         f'<li><a href="{wa_de(P, "question")}" target="_blank" rel="noopener">WhatsApp</a></li>'
-        f'<li><a href="tel:{C.TEL_URI}">{C.esc(C.TEL)}</a></li>'
+        f'<li><a href="{C.WA}" target="_blank" rel="noopener">{C.esc(C.TEL)}</a></li>'
         f'<li><a href="{C.INSTA}" target="_blank" rel="noopener">Instagram @labelmaisoncg</a></li>'
         "</ul></div></div>"
         f'<div class="pied-bas"><span>© 2026 Label Maison Conciergerie</span><span>{legal}</span></div>'

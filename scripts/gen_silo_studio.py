@@ -79,7 +79,7 @@ def bloc_cta(titre: str, texte: str, bouton: str = "Composer mon rendu gratuit")
 
 
 def mobcta_studio() -> str:
-    return (f'<div class="mobcta"><a class="btn ghost" href="tel:{C.TEL_URI}">Appeler</a>'
+    return (f'<div class="mobcta"><a class="btn ghost" href="{C.WA}" target="_blank" rel="noopener">WhatsApp</a>'
             f'<a class="btn" href="{STUDIO}">Voir ma pièce en luxe</a></div>')
 
 
@@ -115,7 +115,7 @@ def construire(p: dict) -> None:
         # Le bouton principal du hero mène au studio (et non au formulaire de
         # contact, cible par défaut du gabarit des silos).
         C.hero(p["badge"], p["h1"], p["sub"], p["photo"], p["photo_alt"], p["puces"],
-               cta1="Voir ma pièce en version luxe", cta2="Nous appeler")
+               cta1="Voir ma pièce en version luxe", cta2="Nous écrire sur WhatsApp")
         .replace('href="#contact-form"', f'href="{STUDIO}"', 1),
         ('<p class="wrap disc" style="margin-top:-8px">Image d\u2019illustration : rendu produit '
          'par Label Maison Studio \u00e0 partir de la photo d\u2019un logement que nous g\u00e9rons. '

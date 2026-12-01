@@ -13,7 +13,7 @@ const navLinks = [
 ];
 
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
-const PHONE_HREF = 'tel:+33749548355';
+const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
 
 export function Navigation() {
   const [open, setOpen] = useState(false);
@@ -62,8 +62,8 @@ export function Navigation() {
           </nav>
 
           <a
-            href={PHONE_HREF}
-            aria-label={`Appeler ${PHONE_DISPLAY}`}
+            href={PHONE_HREF} target="_blank" rel="noopener"
+            aria-label={`Écrire sur WhatsApp au ${PHONE_DISPLAY}`}
             className="inline-flex items-center gap-2 bg-[#403118] text-white font-bold text-[14px] px-5 py-3 rounded-full hover:bg-[#2C2418] transition-colors"
           >
             <Phone size={16} />
@@ -81,8 +81,8 @@ export function Navigation() {
 
           <div className="flex items-center gap-2">
             <a
-              href={PHONE_HREF}
-              aria-label={`Appeler ${PHONE_DISPLAY}`}
+              href={PHONE_HREF} target="_blank" rel="noopener"
+              aria-label={`Écrire sur WhatsApp au ${PHONE_DISPLAY}`}
               className="inline-flex items-center justify-center bg-[#403118] text-white font-bold text-[12px] sm:text-[13px] px-3.5 sm:px-4 h-11 rounded-full hover:bg-[#2C2418] whitespace-nowrap"
             >
               {PHONE_DISPLAY}

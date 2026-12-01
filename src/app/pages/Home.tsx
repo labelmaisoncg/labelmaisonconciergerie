@@ -31,7 +31,7 @@ import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { DragCarousel } from '../components/drag-carousel/DragCarousel';
 
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
-const PHONE_HREF = 'tel:+33749548355';
+const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
 const EMAIL = 'contact@labelmaisoncgexperience.fr';
 
 async function submitContactForm(
@@ -2421,7 +2421,7 @@ function ContactSection() {
                 <Phone size={20} className="text-[#A97C30] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Téléphone</p>
-                  <a href={PHONE_HREF} className="text-neutral-700 hover:text-[#A97C30]">
+                  <a href={PHONE_HREF} target="_blank" rel="noopener" className="text-neutral-700 hover:text-[#A97C30]">
                     {PHONE_DISPLAY}
                   </a>
                 </div>
