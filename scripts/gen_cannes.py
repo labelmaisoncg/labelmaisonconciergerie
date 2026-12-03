@@ -47,38 +47,210 @@ def src(url: str, label: str) -> str:
 
 
 STYLE = """<style>
-.tabwrap{overflow-x:auto;margin-top:22px;border:1px solid #ECE3D0;border-radius:14px;background:#fff}
-.tab{width:100%;border-collapse:collapse;font-size:.95rem;min-width:520px}
-.tab th,.tab td{padding:12px 16px;text-align:left;border-bottom:1px solid #ECE3D0;vertical-align:top}
-.tab th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#8A7A52;background:#F4F1EA}
-.tab tr:last-child td{border-bottom:0}
-.tab td:first-child{font-weight:600;color:#2C2418}
-.source{font-size:.82rem;color:#6B655B;margin-top:12px}
-.source a{color:#7C561D}
+.cn section{padding:56px 0}
+.cn h2.t,.cn #faq h2,.cn #zones h2{max-width:none;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;color:#2C2418;text-align:center}
+.cn .eyebrow::after{display:none}
+.cn .eyebrow{display:block;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#A97C30;margin-bottom:12px}
+.cn .chapo{max-width:38rem;margin:0 auto;text-align:center;color:#55514A;font-size:1.05rem}
+.cn .tete{padding:64px 24px 28px;text-align:center}
+.cn .tete h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.02em;margin:18px auto 16px;max-width:16ch;color:#2C2418}
+.cn .tete h1 em{font-style:italic;color:#A97C30}
+.cn .tete p{max-width:34rem;margin:0 auto 24px;color:#55514A;font-size:1.1rem}
+.cn .tete .hero-badge{align-self:auto}
+.cn .tete .badges{justify-content:center}
+.cn .chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:920px;margin:0 auto}
+.cn .chiffre{text-align:center;padding:8px 18px}
+.cn .chiffre+.chiffre{border-left:1px solid #ECE3D0}
+.cn .chiffre b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;color:#A97C30}
+.cn .chiffre span{display:block;margin-top:10px;color:#2C2418;font-weight:600}
+.cn .chiffre small{display:block;margin-top:4px;color:#8A8377;font-size:.8rem}
+.cn .chiffre small a{color:inherit}
+.cn .frise{display:grid;grid-template-columns:repeat(12,minmax(84px,1fr));gap:0;margin-top:36px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.cn .mois{scroll-snap-align:start;padding:0 6px;min-height:150px}
+.cn .mois i{display:block;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8A8377;padding-bottom:12px;border-bottom:1px solid #ECE3D0;position:relative}
+.cn .mois i:after{content:"";position:absolute;left:0;bottom:-4px;width:7px;height:7px;border-radius:50%;background:#ECE3D0}
+.cn .mois.plein i{color:#2C2418}
+.cn .mois.plein i:after{background:#A97C30}
+.cn .ev{margin-top:12px;background:#fff;border:1px solid #ECE3D0;border-radius:12px;padding:9px 10px}
+.cn .ev b{display:block;font-size:.84rem;line-height:1.2;color:#2C2418}
+.cn .ev span{display:block;font-size:.74rem;color:#8A8377;margin-top:3px;line-height:1.3}
+.cn .note{max-width:44rem;margin:18px auto 0;text-align:center;font-size:.8rem;color:#8A8377}
+.cn .note a{color:#7C561D}
+.cn .onglets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:30px auto 0;max-width:820px}
+.cn .onglets button{font:inherit;font-weight:600;font-size:.9rem;padding:10px 16px;border-radius:999px;border:1px solid #ECE3D0;background:#fff;color:#55514A;cursor:pointer;transition:.2s}
+.cn .onglets button[aria-selected=true]{background:#403118;border-color:#403118;color:#fff}
+.cn .panneaux{max-width:640px;margin:26px auto 0;text-align:center;min-height:9.5em}
+.cn .panneau h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:1.5rem;margin:0 0 10px;color:#2C2418}
+.cn .panneau p{margin:0;color:#55514A;font-size:1.02rem}
+.cn .panneaux.js .panneau{display:none}
+.cn .panneaux.js .panneau.on{display:block;animation:cnfade .35s ease}
+.cn .panneaux:not(.js) .panneau+.panneau{margin-top:26px}
+@keyframes cnfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cn .inclus{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px;max-width:940px;margin:38px auto 0}
+.cn .inclus div{border-top:1px solid #ECE3D0;padding-top:16px}
+.cn .inclus b{display:block;color:#2C2418;font-size:1rem;margin-bottom:4px}
+.cn .inclus span{color:#6B655B;font-size:.93rem;line-height:1.5}
+.cn .pas{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;max-width:1000px;margin:40px auto 0;counter-reset:pas}
+.cn .pas div{counter-increment:pas;text-align:center}
+.cn .pas div:before{content:counter(pas);display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:1px solid #A97C30;color:#A97C30;font-family:'Playfair Display',Georgia,serif;font-size:1.05rem}
+.cn .pas b{display:block;color:#2C2418;margin-bottom:4px}
+.cn .pas span{color:#6B655B;font-size:.9rem;line-height:1.45}
+.cn .guide{max-width:820px;margin:30px auto 0}
+.cn .guide .ans p{margin:0 0 12px}
+.cn .guide .ans p:last-child{margin-bottom:0}
+.cn .guide .ans a{color:#7C561D}
+.cn .tabwrap{overflow-x:auto;margin:6px 0 12px;border:1px solid #ECE3D0;border-radius:12px;background:#fff}
+.cn .tab{width:100%;border-collapse:collapse;font-size:.9rem;min-width:460px}
+.cn .tab th,.cn .tab td{padding:10px 14px;text-align:left;border-bottom:1px solid #ECE3D0;vertical-align:top}
+.cn .tab th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#8A7A52;background:#F4F1EA}
+.cn .tab tr:last-child td{border-bottom:0}
+.cn #faq{max-width:820px;margin:0 auto}
+.cn #zones{text-align:center}
+.cn #zones .zones{justify-content:center}
+.cn #zones .lead{margin:0 auto}
+.cn .doux{background:#F4F1EA}
+.cn .rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.cn .rv.vu{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.cn .rv{opacity:1;transform:none;transition:none}}
+@media(max-width:820px){
+.cn section{padding:44px 0}
+.cn .frise{grid-template-columns:repeat(12,118px)}
+.cn .chiffres{grid-template-columns:1fr;gap:26px}
+.cn .chiffre+.chiffre{border-left:0;border-top:1px solid #ECE3D0;padding-top:26px}
+.cn .inclus{grid-template-columns:1fr 1fr;gap:24px}
+.cn .pas{grid-template-columns:1fr;gap:20px;max-width:340px}
+.cn .panneaux{min-height:13em}
+.cn .onglets{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:0 4px 6px;scrollbar-width:none}
+.cn .onglets button{white-space:nowrap}
+}
+@media(max-width:480px){.cn .inclus{grid-template-columns:1fr}}
 </style>"""
 
+SCRIPT = """<script>
+(function(){
+  var racine=document.querySelector('.cn'); if(!racine) return;
+  // Apparition douce des sections.
+  var rv=[].slice.call(racine.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target);}});},{threshold:.12});
+    rv.forEach(function(el){io.observe(el);});
+  } else { rv.forEach(function(el){el.classList.add('vu');}); }
+  // Quartiers : un seul panneau visible.
+  var px=racine.querySelector('.panneaux'), bs=[].slice.call(racine.querySelectorAll('.onglets button'));
+  if(px&&bs.length){
+    var ps=[].slice.call(px.querySelectorAll('.panneau')); px.classList.add('js');
+    var montrer=function(i){ps.forEach(function(p,k){p.classList.toggle('on',k===i);});bs.forEach(function(b,k){b.setAttribute('aria-selected',k===i?'true':'false');});};
+    bs.forEach(function(b,i){b.addEventListener('click',function(){montrer(i);});});
+    montrer(0);
+  }
+  // Frise : se place sur le prochain mois chargé.
+  var fr=racine.querySelector('.frise');
+  if(fr){var m=new Date().getMonth(), c=fr.children[m>=11?0:m]; if(c&&fr.scrollWidth>fr.clientWidth) fr.scrollLeft=c.offsetLeft-fr.offsetLeft;}
+})();
+</script>"""
 
-def tableau(titre: str, lead: str, entetes: list, lignes: list, note: str, ident: str = "") -> str:
-    th = "".join(f"<th scope=\"col\">{h}</th>" for h in entetes)
+MOIS = ["Janv.", "Févr.", "Mars", "Avril", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."]
+
+
+def chiffres() -> str:
+    items = [
+        ("10 %", "de commission", "hors forfait ménage, sans frais d'entrée", ""),
+        ("168", "événements au Palais en 2025", "sur 340 jours d'activité", S_PALAIS),
+        ("44,2 %", "de résidences secondaires", "INSEE, recensement 2023", S_INSEE),
+    ]
+    blocs = "".join(
+        f'<div class="chiffre"><b>{n}</b><span>{t}</span><small>'
+        + (f'<a href="{u}" target="_blank" rel="noopener">{d}</a>' if u else d)
+        + "</small></div>" for n, t, d, u in items)
+    return ('<section class="wrap rv"><span class="eyebrow">Cannes en trois chiffres</span>'
+            '<h2 class="t">Une ville qui reçoit toute l\'année</h2>'
+            '<p class="chapo">Près d\'un logement sur deux est une résidence secondaire, et le '
+            'Palais des Festivals tourne presque toute l\'année. Vacanciers l\'été, congressistes '
+            'le reste du temps : c\'est ce double calendrier que nous gérons pour vous.</p>'
+            f'<div class="chiffres" style="margin-top:40px">{blocs}</div></section>')
+
+
+def frise() -> str:
+    cols = []
+    for m, nom in enumerate(MOIS, start=1):
+        evs = [e for e in CONGRES if e[3] == m]
+        pills = "".join(f'<div class="ev"><b>{C.esc(e[0])}</b><span>{C.esc(e[1])}</span></div>'
+                        for e in evs)
+        cols.append(f'<div class="mois{" plein" if evs else ""}"><i>{nom}</i>{pills}</div>')
+    return ('<section class="doux rv" id="congres"><div class="wrap">'
+            '<span class="eyebrow">Calendrier 2027</span>'
+            '<h2 class="t">Les congrès qui font l\'année</h2>'
+            '<p class="chapo">Ces semaines se réservent tôt, souvent plusieurs mois avant. '
+            'Le prix et la durée de séjour se préparent en amont.</p>'
+            f'<div class="frise">{"".join(cols)}</div>'
+            f'<p class="note">Dates relevées en {RELEVE} sur '
+            f'{src(S_AGENDA, "l’agenda du Palais des Festivals")} et les sites des organisateurs. '
+            'Vérifiez-les avant de bloquer votre calendrier.</p></div></section>')
+
+
+def quartiers() -> str:
+    boutons = "".join(
+        f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}">'
+        f'{C.esc(n)}</button>' for i, (n, _) in enumerate(QUARTIERS))
+    panneaux = "".join(
+        f'<div class="panneau{" on" if i == 0 else ""}" role="tabpanel"><h3>{C.esc(n)}</h3>'
+        f'<p>{d}</p></div>' for i, (n, d) in enumerate(QUARTIERS))
+    return ('<section class="wrap rv" id="quartiers"><span class="eyebrow">Quartier par quartier</span>'
+            '<h2 class="t">Où se trouve votre logement ?</h2>'
+            '<p class="chapo">Un même logement ne se loue pas de la même façon selon son adresse.</p>'
+            f'<div class="onglets" role="tablist">{boutons}</div>'
+            f'<div class="panneaux">{panneaux}</div></section>')
+
+
+def inclus() -> str:
+    blocs = "".join(f"<div><b>{t}</b><span>{d}</span></div>" for t, d in INCLUS_COURT)
+    return ('<section class="doux rv" id="commission"><div class="wrap">'
+            '<span class="eyebrow">Tout compris</span>'
+            '<h2 class="t">Une seule commission : 10 %</h2>'
+            '<p class="chapo">Calculée sur le montant de vos réservations, hors forfait ménage. '
+            'Ni frais d\'entrée, ni abonnement.</p>'
+            f'<div class="inclus">{blocs}</div></div></section>')
+
+
+def pas() -> str:
+    blocs = "".join(f"<div><b>{t}</b><span>{d}</span></div>" for t, d in PAS)
+    return ('<section class="wrap rv"><span class="eyebrow">Démarrer</span>'
+            '<h2 class="t">Cinq étapes, et c\'est lancé</h2>'
+            f'<div class="pas">{blocs}</div></section>')
+
+
+def tableau(entetes: list, lignes: list) -> str:
+    th = "".join(f'<th scope="col">{h}</th>' for h in entetes)
     tr = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in l) + "</tr>" for l in lignes)
-    i = f' id="{ident}"' if ident else ""
-    return (f'<section class="wrap"{i}><h2>{titre}</h2><p class="lead">{lead}</p>'
-            f'<div class="tabwrap"><table class="tab"><thead><tr>{th}</tr></thead>'
-            f'<tbody>{tr}</tbody></table></div><p class="source">{note}</p></section>')
+    return (f'<div class="tabwrap"><table class="tab"><thead><tr>{th}</tr></thead>'
+            f'<tbody>{tr}</tbody></table></div>')
+
+
+def guide() -> str:
+    def bloc(q: str, paras: list) -> str:
+        return (f"<details><summary>{C.esc(q)}</summary><div class=\"ans\">"
+                + "".join(x if x.startswith("<div") else f"<p>{x}</p>" for x in paras)
+                + "</div></details>")
+    d = "".join(bloc(q, p) for q, p in GUIDE())
+    return ('<section class="wrap rv" id="guide"><span class="eyebrow">Le guide du propriétaire</span>'
+            '<h2 class="t">Louer à Cannes, dans les règles</h2>'
+            '<p class="chapo">Tout ce que nous avons vérifié à la source. Ouvrez le sujet qui '
+            'vous concerne.</p>'
+            f'<div class="guide">{d}</div></section>')
 
 
 CONGRES = [
-    ("MIDEM", "19 au 21 janvier 2027", "Musique"),
-    ("Canneseries", "11 au 16 février 2027", "Séries"),
-    ("Festival International des Jeux", "26 au 28 février 2027", "Grand public"),
-    ("MIPIM", "16 au 19 mars 2027", "Immobilier"),
-    ("Festival de Cannes", "11 au 22 mai 2027", "Cinéma"),
-    ("Cannes Lions", "21 au 25 juin 2027", "Publicité"),
-    ("Cannes Yachting Festival", "Septembre 2027", "Nautisme"),
-    ("TFWA World Exhibition", "Automne 2027, dates non publiées", "Commerce hors taxes"),
-    ("MIPCOM", "18 au 21 octobre 2027", "Audiovisuel"),
-    ("MAPIC", "3 et 4 novembre 2027", "Immobilier commercial"),
-    ("ILTM", "Fin novembre ou début décembre, dates non publiées", "Voyage de luxe"),
+    ("MIDEM", "19 au 21 janvier 2027", "Musique", 1),
+    ("Canneseries", "11 au 16 février 2027", "Séries", 2),
+    ("Festival International des Jeux", "26 au 28 février 2027", "Grand public", 2),
+    ("MIPIM", "16 au 19 mars 2027", "Immobilier", 3),
+    ("Festival de Cannes", "11 au 22 mai 2027", "Cinéma", 5),
+    ("Cannes Lions", "21 au 25 juin 2027", "Publicité", 6),
+    ("Cannes Yachting Festival", "Septembre 2027", "Nautisme", 9),
+    ("TFWA World Exhibition", "Automne 2027, dates à venir", "Commerce hors taxes", 10),
+    ("MIPCOM", "18 au 21 octobre 2027", "Audiovisuel", 10),
+    ("MAPIC", "3 et 4 novembre 2027", "Immobilier commercial", 11),
+    ("ILTM", "Fin d'année, dates à venir", "Voyage de luxe", 12),
 ]
 
 TAXE = [
@@ -125,27 +297,6 @@ QUARTIERS = [
      "La colline à l'ouest du centre, autour du parc naturel. Du calme, de la verdure, des "
      "vues. Comme à la Californie, la voiture est souvent nécessaire et le stationnement doit être "
      "prévu dans l'annonce."),
-]
-
-INCLUS = [
-    ("L'annonce",
-     "Nous rédigeons l'annonce, choisissons l'ordre des photos et tenons la description à jour. "
-     "À Cannes, elle dit ce que le voyageur veut savoir tout de suite : le temps à pied "
-     "jusqu'au Palais, l'étage, l'ascenseur, le stationnement."),
-    ("Les prix",
-     "Le prix de chaque nuit est ajusté selon la saison et le calendrier du Palais. Une semaine "
-     "de salon ne se vend pas comme une semaine de novembre, et elle se prépare des mois avant."),
-    ("Les voyageurs",
-     "Nous répondons aux demandes avant, pendant et après le séjour. Vous n'avez aucun message "
-     "à traiter, y compris le soir et le week-end."),
-    ("Les arrivées et les départs",
-     "Chaque arrivée est préparée, chaque départ est contrôlé. Les consignes d'accès sont "
-     "envoyées au voyageur avant son séjour."),
-    ("Le ménage et le linge",
-     "Le logement est nettoyé et le linge changé entre deux séjours. Ce forfait est payé par "
-     "le voyageur : il ne vient pas en déduction de vos revenus."),
-    ("Le relevé mensuel",
-     "Chaque mois, vous recevez le détail des réservations et des revenus de votre logement."),
 ]
 
 FAQ = [
@@ -206,176 +357,145 @@ FAQ = [
 ]
 
 
+INCLUS_COURT = [
+    ("L'annonce", "Rédigée, illustrée et tenue à jour : étage, accès, temps à pied jusqu'au Palais."),
+    ("Les prix", "Ajustés chaque nuit selon la saison et le calendrier du Palais."),
+    ("Les voyageurs", "Nous répondons avant, pendant et après le séjour, soir et week-end compris."),
+    ("Les arrivées et les départs", "Chaque arrivée est préparée, chaque départ est contrôlé."),
+    ("Le ménage et le linge", "Entre deux séjours. Ce forfait est payé par le voyageur."),
+    ("Le relevé mensuel", "Le détail de vos réservations et de vos revenus, chaque mois."),
+]
+
+PAS = [
+    ("Premier contact", "Le formulaire ou WhatsApp. Nous parlons du logement et de vos dates."),
+    ("Estimation", "Fondée sur des logements comparables à Cannes. Elle est gratuite."),
+    ("Démarches", "Déclaration, numéro, copropriété : chaque point est vérifié avec vous."),
+    ("Mise en ligne", "Photos, annonce, prix, ménage : tout est prêt avant la première réservation."),
+    ("La saison", "Nous gérons le quotidien. Vous recevez votre relevé chaque mois."),
+]
+
+
+def GUIDE() -> list:
+    return [
+        ("La déclaration à la mairie de Cannes", [
+            "Elle est obligatoire pour tous : logement classé ou non, résidence principale ou "
+            "secondaire. Vous recevez un numéro d'enregistrement de 13 caractères, à afficher sur "
+            "chaque annonce. La mairie indique une amende pouvant aller jusqu'à 5 000 € à défaut "
+            f"de déclaration. {src(S_MAIRIE, 'Source : Ville de Cannes')}.",
+            f"À ce jour, la démarche se fait sur {src(S_TELESERVICE, 'le téléservice de la Ville')}. "
+            "Un téléservice national doit la remplacer : les numéros délivrés par la Ville devront "
+            f"être renouvelés, puis ne seront plus valables. {src(S_SP_FISC, 'Source : service-public')}.",
+        ]),
+        ("Résidence principale : 120 jours par an", [
+            "C'est le plafond indiqué par la mairie. La loi permet à une commune de l'abaisser à "
+            f"90 jours. {src(S_SP_120, 'Source : service-public')}. Nous vérifions la règle en "
+            "vigueur avant chaque mise en ligne.",
+        ]),
+        ("Quotas et changement d'usage", [
+            "À vérifier logement par logement. La Ville a annoncé en août 2025 des quotas dans les "
+            "quartiers les plus tendus (la Banane, le Suquet), pour une application prévue en 2026. "
+            f"Nous n'avons pas trouvé le texte voté à la date de rédaction ({RELEVE}). Nous "
+            "vérifions donc la situation de chaque logement auprès de la mairie avant de le prendre.",
+        ]),
+        ("La copropriété", [
+            "Les règlements établis depuis le 21 novembre 2024 doivent dire si le meublé de tourisme "
+            "est autorisé. Dans les règlements plus anciens, une clause d'habitation « exclusivement "
+            "bourgeoise » l'interdit. Vous devez aussi informer le syndic que le logement est déclaré "
+            f"en meublé de tourisme. {src(S_SP_MEUBLE, 'Source : service-public')}.",
+        ]),
+        ("La taxe de séjour à Cannes en 2026", [
+            "Elle est payée par le voyageur, par personne et par nuit. Une taxe additionnelle de "
+            "34 % s'ajoute au tarif voté par la Ville.",
+            tableau(["Catégorie", "Tarif de la Ville", "Total"], TAXE),
+            "Un meublé classé paie un tarif fixe. Pour un non classé, la taxe suit le prix de la "
+            "nuit : le classement devient intéressant dès que ce prix monte, ce qui est le cas "
+            "pendant les salons.",
+            "Même quand Airbnb ou Booking collecte la taxe, le loueur doit transmettre à la Ville, "
+            "chaque trimestre, le détail de ses locations. Les mineurs sont exonérés.",
+            f"Tarifs 2026, délibération du 27 juin 2025. {src(S_TARIFS, 'Source : portail de la taxe de séjour de la Ville de Cannes')}. "
+            "Les tarifs 2027 n'étaient pas publiés à la date de rédaction.",
+        ]),
+        ("La fiscalité depuis la loi du 19 novembre 2024", [
+            "Pour les revenus de 2026, au régime micro-BIC : un meublé non classé a droit à un "
+            "abattement de 30 %, jusqu'à 15 000 € de recettes par an ; un meublé classé, à un "
+            "abattement de 50 %, jusqu'à 83 600 €. Au-delà, c'est le régime réel. "
+            f"{src(S_SP_FISC, 'Source : service-public')}.",
+            "Nous vous signalons les points à vérifier ; votre expert-comptable tranche.",
+        ]),
+        ("Ce qu'un congrès change pour votre logement", [
+            "Avant le salon, le prix et la durée minimale de séjour se règlent des mois à l'avance. "
+            "Un logement ouvert trop tard, ou à un prix d'été, passe à côté de la semaine.",
+            "Pendant le salon, un congressiste arrive tard, repart tôt et n'a pas de temps à perdre. "
+            "Wi-Fi qui fonctionne, accès simple, réponse rapide : c'est ce qu'il note.",
+            "Entre deux salons, les semaines calmes se remplissent avec des séjours plus longs et "
+            "un prix adapté.",
+        ]),
+        ("10 %, à comparer avec ce qui se pratique à Cannes", [
+            "Nous avons relevé les pages publiques d'une dizaine de conciergeries présentes à "
+            f"Cannes ({RELEVE}). La commission affichée y est le plus souvent autour de 20 %, "
+            "parfois plus, parfois avec des frais d'entrée. La nôtre est de 10 %.",
+            "Comparez toujours à périmètre égal : ce que la commission comprend, sur quelle base "
+            "elle est calculée, et qui paie le ménage.",
+        ]),
+    ]
+
+
 def main() -> str:
     url = C.SITE + PATH
     v = next(x for x in F.V if x[1] == "cannes")
-    i = F.V.index(v)
     voisines = F.by_region(v)
     trail = [("Accueil", "/"), ("Côte d'Azur", "/conciergerie-cote-d-azur"), ("Cannes", PATH)]
+    puces = "".join(f'<span class="badge">{p}</span>' for p in
+                    ["Commission de <b>10 %</b>", "Ni frais d'entrée <b>ni abonnement</b>",
+                     "Estimation <b>gratuite</b>"])
 
     parts = [
         C.head(TITLE, DESC, PATH,
                [C.ld_service("Conciergerie Airbnb et gestion de location courte durée à Cannes",
                              "Cannes", url, DESC,
                              ["Création et tenue de l'annonce", "Tarification",
-                              "Accueil des voyageurs", "Ménage et linge",
-                              "Relevé mensuel"]),
-                C.ld_faq([(q, C.strip_tags(a)) for q, a in FAQ]), C.ld_breadcrumb(trail)],
-               image=f"{C.SITE}/images/real/gestion-villa.jpg"),
+                              "Accueil des voyageurs", "Ménage et linge", "Relevé mensuel"]),
+                C.ld_faq([(q, C.strip_tags(a)) for q, a in FAQ]), C.ld_breadcrumb(trail)]),
         C.header([("Côte d'Azur", "/conciergerie-cote-d-azur"), ("France", F.HUB),
                   ("Simulateur", "/simulateur-revenus-airbnb"),
                   ("Propriétaires", "/proprietaires-cote-d-azur")]),
         C.crumb(trail),
-        C.hero("Cannes · Alpes-Maritimes",
-               "Conciergerie Airbnb à <span class=\"font-serif-italic\">Cannes</span>",
-               "Vous avez un appartement ou une villa à Cannes. Nous nous occupons de l'annonce, "
-               "des prix, des voyageurs et du ménage, congrès après congrès. Vous gardez vos "
-               "dates, vous recevez vos revenus.",
-               "real/gestion-villa.jpg", "Villa avec piscine",
-               ["Commission de <b>10 %</b>", "Ni frais d'entrée <b>ni abonnement</b>",
-                "Estimation <b>gratuite</b>"]),
         STYLE,
+        '<main class="cn">',
+        '<section class="wrap tete">'
+        '<span class="hero-badge">Cannes · Alpes-Maritimes</span>'
+        '<h1>Conciergerie Airbnb à <em>Cannes</em></h1>'
+        '<p>Votre appartement ou votre villa, loué et géré congrès après congrès. '
+        'Vous gardez vos dates, vous recevez vos revenus.</p>'
+        f'<div class="badges">{puces}</div></section>',
         SUD.formulaire_etapes(
             villes=("Cannes", "Le Cannet", "Mandelieu-la-Napoule", "Mougins", "Antibes"),
             message="Propriétaire · Cannes", page_title=TITLE, ville_defaut="Cannes",
             exemple="Par exemple : Cannes, Le Cannet"),
-        C.texte([
-            "Cannes ne ressemble à aucune autre ville de la Côte. Selon l'INSEE, "
-            "<strong>44,2 % de ses logements sont des résidences secondaires</strong> ou des "
-            "logements occasionnels (recensement 2023). Beaucoup restent fermés une grande partie "
-            f"de l'année. {src(S_INSEE, 'Source : INSEE')}.",
-            "En face, le Palais des Festivals tourne presque toute l'année. En 2025, il a "
-            "accueilli <strong>168 événements sur 340 jours d'activité</strong>, dont 79 "
-            "professionnels, et près de 380 000 professionnels accrédités. "
-            f"{src(S_PALAIS, 'Source : Palais des Festivals')}.",
-            "Un logement à Cannes peut donc viser deux clientèles : les vacanciers l'été, les "
-            "congressistes le reste de l'année. C'est ce double calendrier que nous gérons pour "
-            "vous.",
-        ], titre="Pourquoi Cannes attire des voyageurs toute l'année"),
-        tableau(
-            "Le calendrier 2027 des congrès à Cannes",
-            "Ce sont ces semaines qui font l'année d'un logement cannois. Les voyageurs "
-            "réservent tôt, souvent plusieurs mois avant.",
-            ["Événement", "Dates 2027", "Public"], CONGRES,
-            f"Dates relevées en {RELEVE} sur {src(S_AGENDA, 'l’agenda du Palais des Festivals')} "
-            "et les sites des organisateurs. Quand le jour exact n'était pas confirmé à la "
-            "source, seul le mois est indiqué. Vérifiez toujours les dates avant de bloquer "
-            "votre calendrier.", ident="congres"),
-        C.texte([
-            "<strong>Avant le salon.</strong> Le prix et la durée minimale de séjour se règlent "
-            "des mois à l'avance. Un logement ouvert trop tard, ou à un prix d'été, passe à côté "
-            "de la semaine.",
-            "<strong>Pendant le salon.</strong> Un congressiste arrive tard, repart tôt et n'a "
-            "pas de temps à perdre. Wi-Fi qui fonctionne, accès simple, réponse rapide : c'est ce "
-            "qu'il note.",
-            "<strong>Entre deux salons.</strong> Les semaines calmes se remplissent avec des "
-            "séjours plus longs et un prix adapté, plutôt qu'en laissant le logement vide.",
-        ], titre="Ce qu'un congrès change pour votre logement"),
-        C.cartes("Cannes, quartier par quartier",
-                 "Un même logement ne se loue pas de la même façon selon son adresse. Voici ce "
-                 "que chaque secteur change pour une location courte durée.",
-                 QUARTIERS, cols="g2", ident="quartiers"),
-        C.cartes("Ce que comprend la commission de 10 %",
-                 "Une seule commission, calculée sur le montant de vos réservations, hors forfait "
-                 "ménage. Ni frais d'entrée, ni abonnement.",
-                 INCLUS, ident="commission"),
-        C.texte([
-            "Nous avons relevé les pages publiques d'une dizaine de conciergeries présentes à "
-            f"Cannes ({RELEVE}). La commission affichée y est le plus souvent autour de 20 %, "
-            "parfois plus, parfois avec des frais d'entrée.",
-            "La nôtre est de <strong>10 %</strong>. Comparez toujours à périmètre égal : ce que "
-            "la commission comprend, sur quelle base elle est calculée, et qui paie le ménage.",
-        ], titre="10 %, à comparer avec ce qui se pratique à Cannes"),
-        C.texte([
-            "<strong>La déclaration est obligatoire pour tous.</strong> Logement classé ou non, "
-            "résidence principale ou secondaire : un meublé de tourisme se déclare à la Ville de "
-            "Cannes. Vous recevez un numéro d'enregistrement de 13 caractères, à afficher sur "
-            "chaque annonce. La mairie indique une amende pouvant aller jusqu'à 5 000 € à défaut "
-            f"de déclaration. {src(S_MAIRIE, 'Source : Ville de Cannes')}. À ce jour, la démarche se fait sur "
-            f"{src(S_TELESERVICE, 'le téléservice de la Ville')}.",
-            "<strong>Résidence principale : 120 jours par an.</strong> C'est le plafond indiqué "
-            "par la mairie. La loi permet à une commune de l'abaisser à 90 jours. "
-            f"{src(S_SP_120, 'Source : service-public')}.",
-            "<strong>Changement d'usage et quotas : à vérifier logement par logement.</strong> "
-            "La Ville a annoncé en août 2025 des quotas dans les quartiers les plus tendus (la "
-            "Banane, le Suquet), pour une application prévue en 2026. Nous n'avons pas trouvé le "
-            f"texte voté à la date de rédaction ({RELEVE}). Nous vérifions donc la situation de "
-            "chaque logement auprès de la mairie avant de le prendre.",
-            "<strong>Un enregistrement national arrive.</strong> Un téléservice national doit "
-            "remplacer la déclaration en mairie. Les numéros délivrés par la Ville devront être "
-            f"renouvelés, puis ne seront plus valables. {src(S_SP_FISC, 'Source : service-public')}. "
-            "Nous suivons sa mise en service pour les logements que nous gérons.",
-            "<strong>La copropriété.</strong> Les règlements établis depuis le 21 novembre 2024 "
-            "doivent dire si le meublé de tourisme est autorisé. Dans les règlements plus "
-            "anciens, une clause d'habitation « exclusivement bourgeoise » l'interdit. Vous devez "
-            f"aussi informer le syndic que le logement est déclaré en meublé de tourisme. "
-            f"{src(S_SP_MEUBLE, 'Source : service-public')}.",
-        ], titre="Louer à Cannes : les règles de la mairie",
-            lead="Ce que nous avons vérifié à la source, et ce qui ne l'est pas encore."),
-        tableau(
-            "La taxe de séjour à Cannes en 2026",
-            "Elle est payée par le voyageur, par personne et par nuit. Une taxe additionnelle de "
-            "34 % s'ajoute au tarif voté par la Ville.",
-            ["Catégorie", "Tarif de la Ville", "Total avec la taxe additionnelle"], TAXE,
-            f"Tarifs 2026, délibération du 27 juin 2025. {src(S_TARIFS, 'Source : portail de la taxe de séjour de la Ville de Cannes')}. "
-            "Les tarifs 2027 n'étaient pas publiés à la date de rédaction.", ident="taxe"),
-        C.texte([
-            "<strong>Un meublé classé paie un tarif fixe.</strong> Pour un logement non classé, "
-            "la taxe suit le prix de la nuit et peut atteindre 6,16 € par personne et par nuit. "
-            "Pour un trois étoiles, elle reste à 2,14 €. Le classement devient donc intéressant "
-            "dès que le prix de la nuit monte, ce qui est le cas pendant les salons.",
-            "<strong>Même quand Airbnb collecte, il reste une démarche.</strong> Les plateformes "
-            "qui encaissent le séjour collectent la taxe. À Cannes, le loueur doit quand même "
-            "transmettre à la Ville, chaque trimestre, le détail de ses locations. C'est "
-            "une obligation facile à oublier.",
-            "Les mineurs sont exonérés.",
-        ]),
-        C.texte([
-            "Les règles fiscales des meublés de tourisme ont changé avec la loi du 19 novembre "
-            "2024. Pour les revenus de 2026, au régime micro-BIC :",
-            "<strong>Meublé non classé :</strong> abattement de 30 %, jusqu'à 15 000 € de "
-            "recettes par an.",
-            "<strong>Meublé classé :</strong> abattement de 50 %, jusqu'à 83 600 € de recettes "
-            "par an.",
-            f"Au-delà de ces plafonds, c'est le régime réel. {src(S_SP_FISC, 'Source : service-public')}. "
-            "Nous vous signalons les points à vérifier ; votre expert-comptable tranche.",
-        ], titre="La fiscalité, en bref"),
-        C.galerie("galcannes", [C.photo(i + k + 2) for k in range(6)]),
-        C.etapes("Comment nous démarrons à Cannes", [
-            ("1. Premier contact",
-             "Vous remplissez le formulaire ou vous nous écrivez sur WhatsApp. Nous parlons de "
-             "votre logement, de son quartier et des dates que vous gardez pour vous."),
-            ("2. Étude et estimation",
-             "Nous étudions le logement et des biens comparables à Cannes, puis nous vous "
-             "remettons une estimation. Elle est gratuite."),
-            ("3. Les démarches",
-             "Déclaration à la Ville, numéro d'enregistrement, règlement de copropriété : nous "
-             "vérifions chaque point avec vous avant la mise en ligne."),
-            ("4. Mise en ligne",
-             "Photos, annonce, prix, calendrier des congrès, organisation du ménage : tout est "
-             "prêt avant la première réservation."),
-            ("5. La saison",
-             "Nous gérons les voyageurs, les arrivées, le ménage et les imprévus. Vous recevez "
-             "votre relevé chaque mois."),
-        ]),
-        C.faq("Questions de propriétaires à Cannes", FAQ),
-        C.zones("Autour de Cannes et sur la Côte d'Azur",
-                "Nous intervenons partout sur la Côte. Votre ville n'est pas dans la liste ? "
-                "Écrivez-nous quand même.",
-                [(f"Conciergerie Airbnb {x[0]}", f"/conciergerie-airbnb-{x[1]}") for x in voisines]
-                + [("Mandelieu-la-Napoule", "/conciergerie-airbnb-mandelieu-la-napoule"),
-                   ("Juan-les-Pins", "/conciergerie-airbnb-juan-les-pins"),
-                   ("Grasse", "/conciergerie-airbnb-grasse"),
-                   ("Toute la Côte d'Azur", "/conciergerie-cote-d-azur"),
+        chiffres(),
+        frise(),
+        quartiers(),
+        inclus(),
+        pas(),
+        guide(),
+        '<div class="rv">' + C.faq("Questions de propriétaires à Cannes", FAQ) + "</div>",
+        C.zones("Autour de Cannes",
+                "Nous intervenons partout sur la Côte d'Azur et en France.",
+                [("Nice", "/conciergerie-airbnb-nice"),
+                 ("Antibes", "/conciergerie-airbnb-antibes"),
+                 ("Mandelieu-la-Napoule", "/conciergerie-airbnb-mandelieu-la-napoule"),
+                 ("Juan-les-Pins", "/conciergerie-airbnb-juan-les-pins"),
+                 ("Grasse", "/conciergerie-airbnb-grasse"),
+                 ("Saint-Tropez", "/conciergerie-airbnb-saint-tropez")]
+                + [("Toute la Côte d'Azur", "/conciergerie-cote-d-azur"),
                    ("Gestion de villa", "/gestion-villa-cote-d-azur"),
                    ("Propriétaires sur la Côte d'Azur", "/proprietaires-cote-d-azur")],
-                extra=("Pour estimer seul un ordre de grandeur, utilisez notre "
-                       "<a href=\"/simulateur-revenus-airbnb\"><strong>simulateur de revenus"
-                       "</strong></a>. Pour les séjours et services privés à Cannes, voir notre "
-                       "<a href=\"/conciergerie-luxe-cannes\">conciergerie de luxe à Cannes</a>. "
-                       "Vous connaissez un propriétaire ? Le "
-                       "<a href=\"/cerclelabelmaison\">Cercle Label Maison</a> récompense votre "
-                       "recommandation.")),
+                extra=("Voir aussi : le <a href=\"/simulateur-revenus-airbnb\"><strong>simulateur "
+                       "de revenus</strong></a>, la <a href=\"/conciergerie-luxe-cannes\">"
+                       "conciergerie de luxe à Cannes</a> et le "
+                       "<a href=\"/cerclelabelmaison\">Cercle Label Maison</a>.")),
+        "</main>",
+        SCRIPT,
         C.footer([("Côte d'Azur", [(f"Conciergerie {x[0]}", f"/conciergerie-airbnb-{x[1]}")
                                    for x in voisines] + [("Toutes nos villes", F.HUB)]),
                   ("Nos services", [("Propriétaires Côte d'Azur", "/proprietaires-cote-d-azur"),
