@@ -16,6 +16,9 @@ import seo_common as C
 
 HUB = "/conciergerie-airbnb-france"
 
+# Villes dont la page est écrite à part (générateur dédié) : ce gabarit ne les écrase pas.
+PAGES_DEDIEES = {"cannes"}  # scripts/gen_cannes.py
+
 # nom, slug, dept, region, cp, geo, quartiers, lieux, hook, demande, bien, saison, zone_tendue
 V = [
     # ---------------------------------------------------------------- Sud-Est
@@ -639,6 +642,8 @@ def page_hub() -> None:
 def main() -> list:
     page_hub()
     for i, v in enumerate(V):
+        if v[1] in PAGES_DEDIEES:
+            continue
         page_ville(v, i)
     urls = [HUB] + [f"/conciergerie-airbnb-{v[1]}" for v in V]
     print(f"France : {len(urls)} pages")
