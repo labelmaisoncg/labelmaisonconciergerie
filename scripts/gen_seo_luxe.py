@@ -770,7 +770,7 @@ PAGES = [
                   ("real/voiture-vip-interieur.jpeg", "Intérieur d'un véhicule avec chauffeur"),
                   ("real/g-wagon.jpg", "SUV de la flotte partenaire"),
                   ("real/proof-transport-poster.jpg", "Prise en charge d'un client"),
-                  ("real/proof-arrivee-poster.jpg", "Accueil à l'arrivée"),
+                  ("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
                   ("real/billetterie-avion.jpg", "Transfert vers l'aéroport")],
          steps=("Comment réserver", [
              ("1. Votre demande", "Date, heure, adresses, nombre de passagers et de bagages."),
@@ -889,7 +889,7 @@ PAGES = [
                   ("real/voiture-vip-interieur.jpeg", "Intérieur du véhicule"),
                   ("real/proof-avion-poster.jpg", "Voyage organisé par la conciergerie"),
                   ("real/proof-transport-poster.jpg", "Prise en charge d'un client"),
-                  ("real/proof-arrivee-poster.jpg", "Accueil à l'arrivée")],
+                  ("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie")],
          steps=("Réserver en quatre étapes", [
              ("1. Vos informations", "Numéro de vol, terminal, date, adresse, nombre de passagers."),
              ("2. Devis ferme", "Tarif tout compris selon le véhicule choisi."),
