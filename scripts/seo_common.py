@@ -683,6 +683,50 @@ TAIL = ('<script defer src="/js/audit-form.js"></script>'
 MARQUEUR_AUTO = "<!-- lm:auto-commune -->"
 
 
+# --------------------------------------------------------------------------- #
+#  Images retirées : aucune page ne les affiche plus
+# --------------------------------------------------------------------------- #
+IMAGES_RETIREES = frozenset(
+    l.strip() for l in (pathlib.Path(__file__).with_name("images_retirees.txt")
+                        .read_text(encoding="utf-8").splitlines())
+    if l.strip() and not l.startswith("#"))
+
+
+def nettoyer(html: str) -> str:
+    """Enlève d'une page toute image de IMAGES_RETIREES.
+
+    - vignette de galerie : la figure disparaît ; une galerie amputée qui garde
+      moins de quatre photos disparaît en entier ;
+    - photo d'en-tête : le cadre disparaît, le texte reste ;
+    - image de partage (og:image, JSON-LD) : remplacée par le logo.
+    """
+    if not any("/" + b in html for b in IMAGES_RETIREES):
+        return html
+    def retiree(src: str) -> bool:
+        return src.split("?")[0].replace(SITE, "").lstrip("/") in IMAGES_RETIREES
+    figure = r'<figure[^>]*><img[^>]*?src="([^"]+)"[^>]*>(?:(?!</figure>).)*</figure>'
+    def sans_retirees(bloc: str) -> str:
+        return re.sub(figure, lambda m: "" if retiree(m.group(1)) else m.group(0),
+                      bloc, flags=re.S)
+    def galerie_nettoyee(m):
+        bloc = sans_retirees(m.group(0))
+        # une galerie amputée qui garde moins de quatre photos n'a plus de sens
+        # (deux chambres d'Essonne sous une page Marrakech) : elle disparaît
+        return "" if bloc != m.group(0) and bloc.count("<figure") < 4 else bloc
+    html = re.sub(
+        r'<section class="wrap"><h2>[^<]*</h2>(?:<p[^>]*>[^<]*</p>)?<div class="hscroll-wrap">'
+        r'<div class="hscroll" id="[^"]*">.*?</script></section>',
+        galerie_nettoyee, html, flags=re.S)
+    html = sans_retirees(html)
+    html = re.sub(
+        r'<div class="hero-media"><img[^>]*?src="([^"]+)"[^>]*></div>',
+        lambda m: "" if retiree(m.group(1)) else m.group(0), html)
+    logo = LOGO
+    for b in IMAGES_RETIREES:
+        html = html.replace(SITE + "/" + b, logo)
+    return html
+
+
 def write(slug: str, parts: list, auto: bool = False) -> pathlib.Path:
     p = OUT / f"{slug}.html"
     # Les blocs optionnels (galerie ville…) renvoient "" quand ils n'ont rien à
@@ -690,5 +734,5 @@ def write(slug: str, parts: list, auto: bool = False) -> pathlib.Path:
     corps = "\n".join(x for x in parts if x) + "\n" + TAIL
     if auto:
         corps = MARQUEUR_AUTO + "\n" + corps
-    p.write_text(corps, encoding="utf-8")
+    p.write_text(nettoyer(corps), encoding="utf-8")
     return p

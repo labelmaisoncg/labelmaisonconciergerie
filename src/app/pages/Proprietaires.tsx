@@ -54,8 +54,8 @@ export function Proprietaires() {
         titleStart="Gestion clé en main de biens immobiliers"
         titleAccent="d'exception"
         subtitle="Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme et profitez d'un service sur mesure, discret et performant."
-        imageUrl="/images/real/gestion-villa.jpg"
-        imageAlt="Bien d'exception géré par Label Maison"
+        imageUrl="/images/logements/sejour-escalier-verriere.jpg"
+        imageAlt="Séjour d'un logement géré par Label Maison"
         ctas={[
           {
             label: 'Audit gratuit propriétaires',
@@ -238,9 +238,9 @@ export function Proprietaires() {
           { type: 'video', src: '/videos/logement-chambre2.mp4', poster: '/images/real/logement-chambre2-poster.jpg', label: 'Chambre' },
           { type: 'video', src: '/videos/logement-sdb.mp4', poster: '/images/real/logement-sdb-poster.jpg', label: 'Salle de bain' },
           { type: 'video', src: '/videos/logement-riad.mp4', poster: '/images/real/logement-riad-poster.jpg', label: 'Riad' },
-          { type: 'image', src: '/images/real/hero-logement-exception.jpg', label: "Bien d'exception" },
-          { type: 'image', src: '/images/real/gestion-villa.jpg', label: 'Villa gérée' },
-          { type: 'image', src: '/images/real/desert-pool.jpg', label: 'Piscine' },
+          { type: 'image', src: '/images/logements/sejour-cuisine-clair.jpg', label: 'Séjour' },
+          { type: 'image', src: '/images/logements/chambre-lumineuse.jpg', label: 'Chambre' },
+          { type: 'image', src: '/images/logements/cuisine-equipee.jpg', label: 'Cuisine' },
         ]}
         cta={{ label: 'Audit gratuit propriétaires', href: 'https://audit.labelmaisoncg.fr/a5ea1983', external: true }}
       />

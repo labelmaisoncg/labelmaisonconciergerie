@@ -467,17 +467,17 @@ async function fabriquerVideo(avantUrl: string, apresUrl: string, ambiance: stri
 const MUR_HAUT = [
   { src: '/images/studio/exemple-apres.jpg', alt: 'Rendu du studio — séjour contemporain chic' },
   { src: '/images/studio/rendu-chambre.jpg', alt: 'Rendu du studio — chambre contemporain chic' },
-  { src: '/images/real/hero-logement-exception.jpg', alt: 'Terrasse d’un logement géré par Label Maison' },
+  { src: '/images/logements/sejour-escalier-verriere.jpg', alt: 'Séjour d’un logement géré par Label Maison' },
   { src: '/images/studio/rendu-salle-de-bain.jpg', alt: 'Rendu du studio — salle de bain minimaliste' },
   { src: '/images/studio/rendu-haussmannien.jpg', alt: 'Rendu du studio — chambre haussmannienne' },
 ];
 
 const MUR_BAS = [
   { src: '/images/studio/rendu-suite.jpg', alt: 'Rendu du studio — chambre style hôtel' },
-  { src: '/images/real/gestion-villa.jpg', alt: 'Villa gérée par Label Maison Conciergerie' },
+  { src: '/images/logements/chambre-lumineuse.jpg', alt: 'Chambre d’un logement géré par Label Maison Conciergerie' },
   { src: '/images/studio/rendu-riad.jpg', alt: 'Rendu du studio — ambiance bohème' },
   { src: '/images/studio/rendu-chambre-claire.jpg', alt: 'Rendu du studio — chambre minimaliste lumineuse' },
-  { src: '/images/real/desert-pool.jpg', alt: 'Piscine d’un bien géré par Label Maison Conciergerie' },
+  { src: '/images/logements/salon-sous-les-toits.jpg', alt: 'Salon d’un logement géré par Label Maison Conciergerie' },
 ];
 
 function Rangee({
