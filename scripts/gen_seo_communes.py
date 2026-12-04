@@ -628,12 +628,8 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
     return path
 
 
-def main() -> dict:
-    communes, _ = D.selection()
-    couvertes = D.deja_couvertes()
-    COUVERTES.update(couvertes)
-
-    # Slugs de départements et de régions (calculés avant génération pour l'ancrage)
+def structure(communes: list) -> tuple:
+    """Départements et régions du maillage, avec leurs URL (slugs sans collision)."""
     par_dept, par_region = {}, {}
     for c in communes:
         par_dept.setdefault((c.dept, c.dept_nom, c.region), []).append(c)
@@ -643,6 +639,34 @@ def main() -> dict:
     region_slug = {r: slug_region(r, pris | set(dept_slug.values())) for r in par_region}
     dept_url = {n: "/" + s for n, s in dept_slug.items()}
     region_url = {n: "/" + s for n, s in region_slug.items()}
+    return par_dept, par_region, dept_url, region_url
+
+
+def annuaire() -> list:
+    """Régions triées, chacune avec ses départements : [(région, url, [(dépt, code, url, nb)])].
+
+    Sert au hub France : chaque département y est lié directement, ce qui met toutes
+    les communes à trois clics de l'accueil (accueil → France → département → commune).
+    """
+    communes, _ = D.selection()
+    par_dept, par_region, dept_url, region_url = structure(communes)
+    out = []
+    for region in sorted(par_region, key=lambda r: -len(par_region[r])):
+        depts = sorted(((nom, code, dept_url[nom], len(liste))
+                        for (code, nom, reg), liste in par_dept.items() if reg == region),
+                       key=lambda d: d[0])
+        out.append((region, region_url[region], depts))
+    return out
+
+
+def main() -> dict:
+    communes, _ = D.selection()
+    couvertes = D.deja_couvertes()
+    COUVERTES.update(couvertes)
+
+    par_dept, par_region, dept_url, region_url = structure(communes)
+    dept_slug = {n: u.lstrip("/") for n, u in dept_url.items()}
+    region_slug = {n: u.lstrip("/") for n, u in region_url.items()}
 
     urls, redirections = [], {}
     for c in communes:
