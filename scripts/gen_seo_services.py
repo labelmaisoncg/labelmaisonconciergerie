@@ -117,7 +117,7 @@ PAGES_IMMO = [
         sub="Faire gérer son appartement à Paris, sans y passer de temps : longue durée, bail mobilité "
             "ou courte durée, nous prenons le bien de bout en bout — locataires, loyers, travaux, états "
             "des lieux — et vous suivez vos revenus.",
-        photo=("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
+        photo=("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
         puces=["Locataires <b>sélectionnés</b>", "Loyers <b>suivis</b>",
                "Travaux <b>coordonnés</b>", "Un <b>interlocuteur</b> unique"],
         cta="Confier mon bien",
@@ -272,7 +272,7 @@ PAGES_IMMO = [
         h1="Gestion locative <span class=\"font-serif-italic\">partout en France</span>",
         sub="Vous possédez un bien loin de chez vous ? Nous le louons, le suivons et l'entretenons "
             "avec des équipes locales, et vous rendons des comptes chaque mois.",
-        photo=("real/proof-logement-poster.jpg", "Séjour d'un logement préparé avant l'arrivée des voyageurs"),
+        photo=("logements/sejour-escalier-verriere.jpg", "Séjour avec verrière d'un logement géré par Label Maison Conciergerie"),
         puces=["Équipes <b>locales</b>", "Loyers <b>suivis</b>",
                "Travaux <b>coordonnés</b>", "Reporting <b>mensuel</b>"],
         cta="Confier mon bien",
@@ -393,7 +393,7 @@ PAGES_IMMO = [
         h1="Investissement locatif <span class=\"font-serif-italic\">clé en main</span> à Paris",
         sub="De la recherche du bien à la première quittance : nous sélectionnons, chiffrons, "
             "rénovons, meublons et louons. Vous validez, nous exécutons.",
-        photo=("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
+        photo=("logements/sejour-cuisine-clair.jpg", "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie"),
         puces=["Rentabilité <b>chiffrée</b>", "Travaux <b>coordonnés</b>",
                "Ameublement <b>inclus</b>", "Mise en <b>location</b>"],
         cta="Parler de mon projet",
@@ -521,7 +521,7 @@ PAGES_IMMO = [
         h1="Combien peut rapporter <span class=\"font-serif-italic\">votre logement</span> ?",
         sub="Nous étudions votre bien, votre quartier et les logements réellement loués autour de "
             "vous, puis nous vous remettons une estimation argumentée — pas un chiffre marketing.",
-        photo=("real/logement-hero.jpg", "Logement étudié pour une estimation de revenus locatifs"),
+        photo=("logements/chambre-lumineuse.jpg", "Chambre préparée pour l'arrivée des voyageurs"),
         puces=["Étude <b>gratuite</b>", "Comparables <b>réels</b>",
                "Sans <b>engagement</b>", "Réponse <b>rapide</b>"],
         cta="Demander mon estimation",

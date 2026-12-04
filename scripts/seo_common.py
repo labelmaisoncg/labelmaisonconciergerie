@@ -50,15 +50,24 @@ ICONS = (
 # texte Instagram ou tirée d'une vidéo en basse définition. Chaque photo de cette
 # liste a été contrôlée à l'œil et mesurée (netteté, largeur ≥ 676 px). Avant d'en
 # ajouter une, la regarder en grand : une photo douteuse ne rentre pas.
-_NETTES = [
-    ("real/logement-hero.jpg", "Chambre avec vue sur la piscine, logement géré par Label Maison Conciergerie"),
-    ("real/proof-logement-poster.jpg", "Séjour d'un logement préparé avant l'arrivée des voyageurs"),
-    ("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
-    ("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
+# Photos professionnelles tirées des annonces Airbnb des logements gérés par Label Maison
+# (relevé du 4 décembre 2026). Chacune a été regardée en grand avant d'entrer ici.
+PHOTOS_LOGEMENT = [
+    ("logements/sejour-cuisine-clair.jpg", "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie"),
+    ("logements/chambre-lumineuse.jpg", "Chambre préparée pour l'arrivée des voyageurs"),
+    ("logements/sejour-escalier-verriere.jpg", "Séjour avec verrière d'un logement géré par Label Maison Conciergerie"),
+    ("logements/studio-baie-vitree.jpg", "Studio lumineux prêt à accueillir des voyageurs"),
+    ("logements/chambre-bleue.jpg", "Chambre claire avec linge hôtelier"),
+    ("logements/sejour-table-lumineux.jpg", "Séjour lumineux avec coin repas d'un appartement en gestion locative"),
+    ("logements/chambre-verte.jpg", "Chambre dressée avec serviettes et linge de lit"),
+    ("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
+    ("logements/chambre-plateau.jpg", "Chambre avec plateau d'accueil pour les voyageurs"),
+    ("logements/sejour-salle-a-manger.jpg", "Séjour avec salle à manger et cuisine équipée"),
+    ("logements/cuisine-salle-a-manger.jpg", "Cuisine équipée et table dressée d'un appartement en location courte durée"),
+    ("logements/chambre-rangements.jpg", "Chambre avec rangements d'un logement en gestion"),
+    ("logements/chambre-poutres.jpg", "Chambre sous poutres avec salle d'eau"),
+    ("logements/cuisine-equipee.jpg", "Cuisine équipée d'un appartement en location courte durée"),
 ]
-# 14 positions conservées (les générateurs tirent une photo par indice) : seules les
-# quatre photos nettes tournent.
-PHOTOS_LOGEMENT = [_NETTES[k] for k in (0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 1, 2, 2, 3)]
 
 
 # Photographies de ville sous licence libre (Wikimedia Commons), stockées dans
