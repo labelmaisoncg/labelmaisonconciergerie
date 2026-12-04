@@ -25,8 +25,9 @@ export function PageHero({
   titleAccent: string;
   titleEnd?: string;
   subtitle: string;
-  imageUrl: string;
-  imageAlt: string;
+  /** Sans image : en-tête en texte seul. */
+  imageUrl?: string;
+  imageAlt?: string;
   ctas?: Cta[];
 }) {
   return (
@@ -34,12 +35,12 @@ export function PageHero({
       className="relative overflow-hidden"
       style={{ background: 'radial-gradient(130% 90% at 50% 0%, #FDFCF9 0%, #F9F7F1 62%, #F4EFE6 100%)' }}
     >
-      <div className="max-w-[1336px] mx-auto px-6 md:px-12 pt-[120px] md:pt-[160px] pb-[280px] md:pb-0 flex flex-col md:flex-row gap-10 items-stretch">
+      <div className={`max-w-[1336px] mx-auto px-6 md:px-12 pt-[120px] md:pt-[160px] ${imageUrl ? 'pb-[280px] md:pb-0' : 'pb-[56px] md:pb-0'} flex flex-col md:flex-row gap-10 items-stretch`}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative z-20 flex flex-col items-center md:items-start text-center md:text-left gap-6 md:w-3/5 md:pr-12 md:pb-[120px]"
+          className={`relative z-20 flex flex-col items-center md:items-start text-center md:text-left gap-6 ${imageUrl ? 'md:w-3/5 md:pr-12 md:pb-[120px]' : 'md:max-w-3xl md:pb-[96px]'}`}
         >
           <span className="inline-flex items-center gap-2 bg-white border border-[#E2D7BD] text-[#403118] px-4 py-1.5 rounded-full text-[13px] font-medium">
             {badgeIcon ?? <MapPin size={14} className="text-[#A97C30]" />} {badge}
@@ -76,16 +77,18 @@ export function PageHero({
           )}
         </motion.div>
 
+        {imageUrl && (
         <div className="relative md:w-2/5 min-h-[280px] md:min-h-[600px]">
           <div className="absolute inset-x-0 -bottom-[280px] md:bottom-0 md:inset-y-0 md:-right-[40%] md:left-0 md:w-[140%] h-[400px] md:h-full overflow-hidden rounded-2xl md:rounded-none">
             <ImageWithFallback
               src={imageUrl}
-              alt={imageAlt}
+              alt={imageAlt ?? ''}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-100/40 to-transparent md:bg-none" />
           </div>
         </div>
+        )}
       </div>
     </section>
   );
@@ -552,6 +555,47 @@ export function FinalCta({
         </div>
       </div>
     </section>
+  );
+}
+
+// =============================================================================
+// COLONNES SOBRES — texte seul, séparé par un filet : ni boîte, ni ombre, ni image
+// =============================================================================
+export function ColonnesSobres({
+  items,
+  cols = 3,
+  numerotees = false,
+}: {
+  items: { label?: string; title: string; description: string }[];
+  cols?: 2 | 3 | 4;
+  numerotees?: boolean;
+}) {
+  const grille =
+    cols === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : cols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3';
+  const Liste = numerotees ? 'ol' : 'ul';
+  return (
+    <Liste className={`mt-10 md:mt-12 grid grid-cols-1 ${grille} gap-x-12 gap-y-9 list-none p-0`}>
+      {items.map((it, i) => (
+        <li key={it.title} className="border-t border-[#2C2418]/20 pt-5">
+          {numerotees && (
+            <span
+              className="block text-[30px] leading-none text-[#A97C30] mb-4"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+              aria-hidden="true"
+            >
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          )}
+          {it.label && (
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7C561D] mb-2.5">
+              {it.label}
+            </span>
+          )}
+          <h3 className="text-[18px] font-semibold text-[#2C2418] leading-snug">{it.title}</h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">{it.description}</p>
+        </li>
+      ))}
+    </Liste>
   );
 }
 
