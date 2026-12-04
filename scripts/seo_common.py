@@ -484,7 +484,9 @@ def cartes(titre: str, lead: str, items: list, cols: str = "g3", ident: str = ""
 
 
 def etapes(titre: str, items: list) -> str:
-    s = "".join(f"<div class=\"step\"><h3>{t}</h3><p>{d}</p></div>" for t, d in items)
+    # le chiffre est affiché par la feuille de style : on l'enlève du titre
+    s = "".join(f"<div class=\"step\"><h3>{re.sub(r'^\d+\.\s*', '', t)}</h3><p>{d}</p></div>"
+                for t, d in items)
     return (f'<section class="wrap"><h2>{titre}</h2>'
             f'<div class="steps" style="margin-top:34px">{s}</div></section>')
 

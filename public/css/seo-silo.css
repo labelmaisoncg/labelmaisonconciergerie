@@ -261,3 +261,45 @@ footer a:hover{color:var(--green)}
 /* Téléphone étroit : le bouton du numéro ne dépasse plus de l’écran. */
 @media(max-width:480px){.topbar{padding:10px 14px;gap:10px}.phone{font-size:12.5px;padding:10px 14px}.brand .lockup{gap:8px}.brand .lockup .lk-key{width:54px}.fbrand .lockup .lk-key{width:92px}.fbrand .lockup .lk-name{font-size:22px}.fbrand .lockup .lk-sub{font-size:9px}}
 @media(max-width:350px){.brand .lockup .lk-div,.brand .lockup .lk-tx{display:none}}
+
+/* ==========================================================================
+   Mise en page sobre (décembre 2026) : moins de boîtes, plus de blanc.
+   Demande de Kamel : « ça fait trop IA et pas assez pro ».
+   ========================================================================== */
+section.wrap{padding-top:34px;padding-bottom:34px}
+@media(min-width:768px){section.wrap{padding-top:52px;padding-bottom:52px}}
+h2{font-weight:600;letter-spacing:-.02em;margin-bottom:1rem}
+@media(min-width:768px){h2{font-size:34px}}
+.lead{font-size:17px;color:var(--muted)}
+
+/* Étapes : une ligne, un chiffre en serif, pas de pastille */
+.steps{gap:28px 40px}
+.step{background:none;border:0;border-top:1px solid rgba(40,34,22,.22);border-radius:0;box-shadow:none;padding:18px 0 0}
+.step::before{position:static;display:block;width:auto;height:auto;background:none;box-shadow:none;border-radius:0;
+  content:counter(s,decimal-leading-zero);font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:30px;line-height:1;color:var(--green)}
+.step h3{font-size:17px;font-weight:600;margin:.9rem 0 .35rem}
+.step p{font-size:15px;margin:0}
+
+/* Galerie : mosaïque fixe, sans défilement ni flèches */
+.hscroll{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;overflow:visible;padding:0;cursor:default;scroll-snap-type:none}
+.hscroll figure{width:auto;height:auto;aspect-ratio:4/3;border-radius:4px;box-shadow:none}
+.hscroll figure:nth-child(n+6){display:none}
+.hscroll:has(figure:nth-child(5)) figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.hscroll-nav{display:none}
+@media(max-width:640px){
+  .hscroll{grid-template-columns:repeat(2,1fr);gap:8px}
+  .hscroll figure{width:auto;height:auto}
+  .hscroll:has(figure:nth-child(5)) figure:first-child{grid-row:auto;aspect-ratio:3/2}
+}
+
+/* Questions : une liste, pas des boîtes */
+details{border:0;border-bottom:1px solid rgba(40,34,22,.16);border-radius:0;background:none;margin:0}
+details[open]{border-color:rgba(40,34,22,.16)}
+details summary{padding:20px 0}
+details .ans{padding:0 0 22px;max-width:52rem}
+.zones a{box-shadow:none}
+/* Cartes : colonnes de texte séparées par un filet */
+.grid{gap:34px 48px}
+.card,.card:hover{background:none;border:0;border-top:1px solid rgba(40,34,22,.22);border-radius:0;box-shadow:none;transform:none;padding:20px 0 0}
+.card h3{font-size:18px;color:var(--ink)}
+.card p{font-size:15.5px;margin:0}
