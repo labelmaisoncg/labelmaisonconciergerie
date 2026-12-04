@@ -46,22 +46,19 @@ ICONS = (
 )
 
 # Photos réelles réutilisables (rotation par index pour éviter la répétition).
-PHOTOS_LOGEMENT = [
-    ("real/logement-hero.jpg", "Séjour d'un logement géré par Label Maison Conciergerie"),
-    ("real/residence-chambre.jpg", "Chambre préparée pour une arrivée voyageur"),
-    ("real/logement-suite.jpg", "Suite meublée gérée en location courte durée"),
-    ("real/residence-penthouse.jpg", "Penthouse géré par notre conciergerie"),
-    ("real/logement-salon-poster.jpg", "Salon d'un appartement en gestion locative"),
-    ("real/residence-villa.jpg", "Villa gérée par Label Maison Conciergerie"),
-    ("real/logement-chambre2-poster.jpg", "Chambre dressée avec linge hôtelier"),
-    ("real/gestion-villa.jpg", "Préparation d'un bien avant l'arrivée des voyageurs"),
-    ("real/logement-sdb-poster.jpg", "Salle de bain préparée avec produits d'accueil"),
-    ("real/suite-hotel.jpg", "Intérieur d'exception géré par Label Maison Conciergerie"),
-    ("real/proof-logement-poster.jpg", "Logement remis en état après un séjour"),
-    ("real/jacuzzi.jpg", "Bien d'exception avec espace bien-être"),
-    ("real/hero-logement-exception.jpg", "Logement d'exception en gestion clé en main"),
-    ("real/proof-arrivee-poster.jpg", "Arrivée voyageur préparée par la conciergerie"),
+# Règle de l'équipe (3 et 4 décembre 2026) : aucune image floue, sombre, portant du
+# texte Instagram ou tirée d'une vidéo en basse définition. Chaque photo de cette
+# liste a été contrôlée à l'œil et mesurée (netteté, largeur ≥ 676 px). Avant d'en
+# ajouter une, la regarder en grand : une photo douteuse ne rentre pas.
+_NETTES = [
+    ("real/logement-hero.jpg", "Chambre avec vue sur la piscine, logement géré par Label Maison Conciergerie"),
+    ("real/proof-logement-poster.jpg", "Séjour d'un logement préparé avant l'arrivée des voyageurs"),
+    ("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
+    ("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
 ]
+# 14 positions conservées (les générateurs tirent une photo par indice) : seules les
+# quatre photos nettes tournent.
+PHOTOS_LOGEMENT = [_NETTES[k] for k in (0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 1, 2, 2, 3)]
 
 
 # Photographies de ville sous licence libre (Wikimedia Commons), stockées dans
@@ -188,6 +185,9 @@ def slugify(s: str) -> str:
     )
     s = re.sub(r"[^a-z0-9]+", "-", s)
     return s.strip("-")
+
+
+_PHOTO_EN_TETE = ""
 
 
 def photo(i: int) -> tuple[str, str]:
@@ -434,6 +434,8 @@ def header(nav: list) -> str:
 def hero(badge: str, h1: str, sub: str, img: str, alt: str,
          puces: list, cta1: str = "Recevoir mon estimation",
          cta2: str = "Nous écrire sur WhatsApp") -> str:
+    global _PHOTO_EN_TETE
+    _PHOTO_EN_TETE = img  # la galerie de la même page ne la remontre pas
     b = "".join(f'<span class="badge">{p}</span>' for p in puces)
     return (
         '<section class="hero"><div class="wrap hero-grid"><div class="hero-copy">'
@@ -479,6 +481,8 @@ def etapes(titre: str, items: list) -> str:
 
 
 def galerie(idg: str, photos: list) -> str:
+    # jamais deux fois la même photo, ni celle déjà montrée en tête de page
+    photos = [p for p in dict.fromkeys(photos) if p[0] != _PHOTO_EN_TETE]
     figs = "".join(
         f'<figure><img src="/images/{f}" alt="{esc(a)}" loading="lazy" '
         'decoding="async" width="900" height="675"></figure>' for f, a in photos)
@@ -591,7 +595,7 @@ def footer(cols: list, tagline: str, lieu: str) -> str:
         '<div class="wrap" style="margin-top:28px;font-size:13px;color:var(--muted)">'
         "<strong>Conciergerie en France :</strong> "
         + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in REGIONS)
-        + "</div>" + ligne_cote_azur() + ligne_sourcing()
+        + "</div>" + ligne_sourcing() + ligne_cote_azur()
         + '<div class="wrap fbot"><span>© 2026 Label Maison Conciergerie · Tous droits réservés</span>'
         "<span>Paris · France · Marrakech · Dubaï</span></div></footer>"
     )
