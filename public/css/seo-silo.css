@@ -257,3 +257,7 @@ footer a:hover{color:var(--green)}
 .ico svg{width:22px;height:22px;display:block}
 .card{transition:box-shadow .3s,transform .3s,border-color .3s}
 .card:hover{transform:translateY(-3px);border-color:rgba(169,124,48,.30)}
+
+/* Téléphone étroit : le bouton du numéro ne dépasse plus de l’écran. */
+@media(max-width:480px){.topbar{padding:10px 14px;gap:10px}.phone{font-size:12.5px;padding:10px 14px}.brand .lockup{gap:8px}.brand .lockup .lk-key{width:54px}.fbrand .lockup .lk-key{width:92px}.fbrand .lockup .lk-name{font-size:22px}.fbrand .lockup .lk-sub{font-size:9px}}
+@media(max-width:350px){.brand .lockup .lk-div,.brand .lockup .lk-tx{display:none}}

@@ -135,9 +135,14 @@ SCRIPT_ETAPES = """<script>
 </script>"""
 
 
-def formulaire_etapes() -> str:
+def formulaire_etapes(villes: tuple = ("Nice", "Cannes", "Antibes", "Saint-Tropez", "Menton", "Fréjus"),
+                      message: str = "Propriétaire · Côte d'Azur · saison 2027",
+                      page_title: str = TITLE, ville_defaut: str = "",
+                      exemple: str = "Par exemple : Nice, Cannes, Antibes") -> str:
+    """Formulaire d'estimation en trois étapes. Réutilisé par les pages de ville du Sud."""
     puces = "".join(f'<button type="button" data-ville="{C.esc(v)}">{C.esc(v)}</button>'
-                    for v in ("Nice", "Cannes", "Antibes", "Saint-Tropez", "Menton", "Fréjus"))
+                    for v in villes)
+    valeur = f' value="{C.esc(ville_defaut)}"' if ville_defaut else ""
     biens = "".join(f'<label><input type="radio" name="type" value="{C.esc(b)}">{C.esc(b)}</label>'
                     for b in ("Studio", "Appartement 1 chambre", "Appartement 2 chambres",
                               "Appartement 3 chambres ou plus", "Villa", "Autre logement"))
@@ -156,7 +161,7 @@ def formulaire_etapes() -> str:
 <p class="compte" aria-live="polite">Étape 1 sur 3</p>
 <div data-etape class="on">
 <p class="question" tabindex="-1">Où se trouve votre logement ?</p>
-<label>Ville<input name="ville" autocomplete="address-level2" placeholder="Par exemple : Nice, Cannes, Antibes"></label>
+<label>Ville<input name="ville" autocomplete="address-level2" placeholder="{C.esc(exemple)}"{valeur}></label>
 <div class="puces">{puces}</div>
 <div class="suite"><button class="btn" type="button" data-suite>Continuer</button></div>
 </div>
@@ -174,9 +179,9 @@ def formulaire_etapes() -> str:
 </div>
 <div class="suite"><button class="btn" type="submit">Recevoir mon estimation</button><button class="retour" type="button" data-retour>Retour</button></div>
 </div>
-<input type="hidden" name="message" value="Propriétaire · Côte d'Azur · saison 2027">
+<input type="hidden" name="message" value="{C.esc(message)}">
 <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-<input type="hidden" name="page" value="{C.esc(TITLE)}">
+<input type="hidden" name="page" value="{C.esc(page_title)}">
 <p class="alerte" role="alert"></p>
 <p class="disc" style="margin-top:10px">En envoyant ce formulaire, vous acceptez d'être recontacté par Label Maison Conciergerie. Vos données ne sont jamais revendues.</p>
 </form>
