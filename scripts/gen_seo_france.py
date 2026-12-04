@@ -13,6 +13,7 @@ créer de pages jumelles entre les deux silos.
 from __future__ import annotations
 
 import seo_common as C
+import gen_seo_communes as GC
 
 HUB = "/conciergerie-airbnb-france"
 
@@ -532,6 +533,23 @@ def page_ville(v, i: int) -> None:
     C.write(slug, parts)
 
 
+def annuaire_departements() -> str:
+    """Tous les départements, repliés par région : le lien direct qui manquait vers
+    les pages communes (elles étaient à quatre clics, l'outre-mer n'était relié nulle part)."""
+    blocs = []
+    for region, url, depts in GC.annuaire():
+        liens = "".join(f'<a href="{u}">{C.esc(nom)} ({code})</a>' for nom, code, u, _ in depts)
+        n = sum(d[3] for d in depts)
+        blocs.append(
+            f'<details><summary>{C.esc(region)} <span style="font-weight:400;color:var(--muted);'
+            f'font-size:14px;margin-left:auto;white-space:nowrap">{n} communes</span></summary><div class="ans">'
+            f'<div class="zones">{liens}'
+            f'<a href="{url}">Toute la région</a></div></div></details>')
+    return ('<section class="wrap" id="departements"><h2>Tous les départements</h2>'
+            '<p class="lead">Ouvrez votre région, puis votre département : chaque commune '
+            'y a sa page.</p>' + "".join(blocs) + "</section>")
+
+
 def page_hub() -> None:
     path = HUB
     url = C.SITE + path
@@ -612,6 +630,7 @@ def page_hub() -> None:
                        "<a href=\"/conciergerie-airbnb-ile-de-france\">l'Île-de-France</a>, "
                        "<a href=\"/conciergerie-airbnb-essonne\">l'Essonne</a> et "
                        "<a href=\"/conciergerie-airbnb-sens\">l'Yonne</a>.")),
+        annuaire_departements(),
         C.galerie("galfr", [C.photo(k + 4) for k in range(8)]),
         C.etapes("Notre méthode, partout la même", [
             ("1. Étude locale", "Analyse du quartier, des comparables réellement loués et de la réglementation communale."),
