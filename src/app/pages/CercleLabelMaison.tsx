@@ -71,7 +71,7 @@ function Hero() {
       {/* fond photo réel */}
       <div className="absolute inset-0 z-0">
         <ImageWithFallback
-          src="/images/real/hero-logement-exception.jpg"
+          src="/images/logements/sejour-cuisine-clair.jpg"
           alt="Intérieur d'un logement géré par LabelMaison Conciergerie"
           className="w-full h-full object-cover"
         />
@@ -165,9 +165,9 @@ const STEPS = [
 ];
 
 const STEP_PHOTOS = [
-  '/images/real/logement-salon-poster.jpg',
-  '/images/real/residence-penthouse.jpg',
-  '/images/real/gestion-villa.jpg',
+  '/images/logements/chambre-lumineuse.jpg',
+  '/images/logements/sejour-table-lumineux.jpg',
+  '/images/logements/cuisine-equipee.jpg',
 ];
 
 function CommentCaMarche() {
@@ -587,7 +587,7 @@ export function CercleLabelMaison() {
         <meta property="og:title" content="Le Cercle LabelMaison — Recommandez un propriétaire, gagnez 150 €" />
         <meta property="og:description" content="Recommandez un propriétaire. Gagnez 150 €. Rejoignez le Cercle." />
         <meta property="og:url" content="https://labelmaisoncg.fr/cerclelabelmaison" />
-        <meta property="og:image" content="https://labelmaisoncg.fr/images/real/hero-logement-exception.jpg" />
+        <meta property="og:image" content="https://labelmaisoncg.fr/images/logements/sejour-cuisine-clair.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
