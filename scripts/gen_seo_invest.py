@@ -110,9 +110,9 @@ PAGES = [
              ]),
          ],
          gallery=[("real/logement-riad-poster.jpg", "Riad à Marrakech"),
-                  ("real/logement-hero.jpg", "Chambre avec vue sur la piscine, logement géré par Label Maison Conciergerie"),
-                  ("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
-                  ("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
+                  ("logements/chambre-lumineuse.jpg", "Chambre préparée pour l'arrivée des voyageurs"),
+                  ("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
+                  ("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
                   ("real/marrakech-menara.jpg", "Jardin de la Ménara"),
                   ("real/desert-pool.jpg", "Environs de Marrakech")],
          steps=("Le déroulé d'un projet", [
@@ -251,8 +251,8 @@ PAGES = [
          gallery=[("real/dubai-skyline.jpg", "Skyline de Dubaï"),
                   ("real/dubai-marina.jpg", "Dubaï Marina"),
                   ("real/dubai-palace.jpg", "Résidence de luxe à Dubaï"),
-                  ("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
-                  ("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
+                  ("logements/sejour-cuisine-clair.jpg", "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie"),
+                  ("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
                   ("real/golf-dubai.jpg", "Golf à Dubaï")],
          steps=("Le déroulé d'un projet", [
              ("1. Cadrage", "Objectif, budget, résidence fiscale, horizon de détention."),

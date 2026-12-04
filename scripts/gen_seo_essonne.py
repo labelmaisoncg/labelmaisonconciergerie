@@ -441,7 +441,7 @@ POLES = [
          sub="Chercheurs invités, doctorants, ingénieurs en mission, colloques : sur le plateau, la "
              "demande est longue, régulière et solvable. Elle appelle une gestion différente de "
              "celle du tourisme.",
-         photo=("real/logement-hero.jpg", "Chambre avec vue sur la piscine, logement géré par Label Maison Conciergerie"),
+         photo=("logements/chambre-lumineuse.jpg", "Chambre préparée pour l'arrivée des voyageurs"),
          puces=["Bail <b>mobilité</b>", "Séjours <b>longs</b>",
                 "Demande <b>toute l'année</b>", "Peu de <b>rotations</b>"],
          cta="Estimer mes revenus",

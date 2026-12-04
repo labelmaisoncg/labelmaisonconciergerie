@@ -30,7 +30,7 @@ PAGES = [
          sub="Festival, MIPIM, MIPCOM, saison estivale : à Cannes, tout se réserve avant tout le "
              "monde. Villa, chauffeur, bateau, table, plage privée — nous ouvrons les portes qui "
              "sont censées être fermées.",
-         photo=("real/proof-logement-poster.jpg", "Séjour d'un logement préparé avant l'arrivée des voyageurs"),
+         photo=("logements/sejour-escalier-verriere.jpg", "Séjour avec verrière d'un logement géré par Label Maison Conciergerie"),
          puces=["Pendant le <b>Festival</b>", "Villas & <b>Croisette</b>",
                 "Chauffeur & <b>yacht</b>", "Discrétion <b>absolue</b>"],
          intro=[
@@ -151,7 +151,7 @@ PAGES = [
          h1="Conciergerie privée à <span class=\"font-serif-italic\">Nice</span>",
          sub="De l'aéroport à la villa, du Cap-Ferrat au Vieux-Nice : nous organisons votre séjour "
              "sur la Riviera et restons joignables du premier au dernier jour.",
-         photo=("real/gestion-villa.jpg", "Villa avec piscine gérée par Label Maison Conciergerie"),
+         photo=("logements/sejour-cuisine-clair.jpg", "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie"),
          puces=["Transferts <b>aéroport</b>", "Villas & <b>Cap-Ferrat</b>",
                 "Réservations <b>premium</b>", "Assistance <b>7j/7</b>"],
          intro=[
@@ -262,7 +262,7 @@ PAGES = [
          h1="Conciergerie de villa à <span class=\"font-serif-italic\">Saint-Tropez</span>",
          sub="Dans le golfe, tout se joue sur l'exécution : la villa, l'équipe, la table de 21 h, le "
              "bateau du lendemain. Nous orchestrons l'ensemble, de Pampelonne à Port-Grimaud.",
-         photo=("real/hero-logement-exception.jpg", "Terrasse et piscine d'un logement en gestion clé en main"),
+         photo=("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
          puces=["Villas & <b>Pampelonne</b>", "Chef & <b>personnel</b>",
                 "Bateau & <b>plages</b>", "Discrétion <b>absolue</b>"],
          intro=[
@@ -494,7 +494,7 @@ PAGES = [
          h1="Location de <span class=\"font-serif-italic\">villa</span> sur la Côte d'Azur",
          sub="Nous cherchons la maison qui correspond réellement à votre séjour, nous vérifions ce "
              "qu'elle vaut, et nous vous accompagnons du premier jour au dernier.",
-         photo=("real/hero-logement-exception.jpg", "Villa d'exception sur la Côte d'Azur"),
+         photo=("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
          puces=["Villas <b>vérifiées</b>", "Avec <b>piscine</b>",
                 "Personnel <b>à la carte</b>", "Conciergerie <b>incluse</b>"],
          intro=[

@@ -56,17 +56,17 @@ PHOTOS_LOGEMENT = [
     ("logements/sejour-cuisine-clair.jpg", "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie"),
     ("logements/chambre-lumineuse.jpg", "Chambre préparée pour l'arrivée des voyageurs"),
     ("logements/sejour-escalier-verriere.jpg", "Séjour avec verrière d'un logement géré par Label Maison Conciergerie"),
-    ("logements/salon-bibliotheque.jpg", "Salon d'un appartement en location courte durée"),
+    ("logements/studio-baie-vitree.jpg", "Studio lumineux prêt à accueillir des voyageurs"),
     ("logements/chambre-bleue.jpg", "Chambre claire avec linge hôtelier"),
-    ("logements/salon-balcon.jpg", "Salon avec balcon d'un appartement en gestion locative"),
+    ("logements/sejour-table-lumineux.jpg", "Séjour lumineux avec coin repas d'un appartement en gestion locative"),
     ("logements/chambre-verte.jpg", "Chambre dressée avec serviettes et linge de lit"),
     ("logements/salon-sous-les-toits.jpg", "Salon sous les toits d'un logement géré par Label Maison Conciergerie"),
-    ("logements/studio-lit-salon.jpg", "Studio avec coin salon prêt à accueillir des voyageurs"),
+    ("logements/chambre-plateau.jpg", "Chambre avec plateau d'accueil pour les voyageurs"),
     ("logements/sejour-salle-a-manger.jpg", "Séjour avec salle à manger et cuisine équipée"),
-    ("logements/salon-canape.jpg", "Salon meublé et décoré pour la location courte durée"),
+    ("logements/cuisine-salle-a-manger.jpg", "Cuisine équipée et table dressée d'un appartement en location courte durée"),
     ("logements/chambre-rangements.jpg", "Chambre avec rangements d'un logement en gestion"),
-    ("logements/terrasse-salon-exterieur.jpg", "Terrasse aménagée avec salon extérieur"),
-    ("logements/chambre-tete-de-lit-noire.jpg", "Chambre décorée d'un appartement en location courte durée"),
+    ("logements/chambre-poutres.jpg", "Chambre sous poutres avec salle d'eau"),
+    ("logements/cuisine-equipee.jpg", "Cuisine équipée d'un appartement en location courte durée"),
 ]
 
 
