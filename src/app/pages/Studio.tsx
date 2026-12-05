@@ -1508,7 +1508,7 @@ function BulleDuFil({
 }
 
 // -----------------------------------------------------------------------------
-// PREUVE — chiffres réels de gestion (capture d'écran propriétaire)
+// PREUVE — revenus Airbnb du même mois, à un an d'écart
 // -----------------------------------------------------------------------------
 function Preuve() {
   return (
@@ -1521,7 +1521,7 @@ function Preuve() {
       />
       <div className="max-w-[1100px] mx-auto px-6 relative z-10">
         <motion.div {...fadeUp} className="flex flex-col items-center text-center gap-4">
-          <Eyebrow tone="dark">Preuve réelle · Décembre 2025</Eyebrow>
+          <Eyebrow tone="dark">Relevé Airbnb · Novembre</Eyebrow>
           <h2
             className="font-serif-title text-[32px] md:text-[48px] font-normal leading-[1.1]"
             style={{ color: '#F2ECD9' }}
@@ -1543,14 +1543,13 @@ function Preuve() {
               className="text-[12px] font-semibold uppercase"
               style={{ color: GOLD_LIGHT, letterSpacing: '0.2em' }}
             >
-              Décembre 2025
+              Novembre 2025 → novembre 2026
             </p>
-            <p className="mt-3 font-serif-title text-[46px] md:text-[64px] leading-none" style={{ color: GOLD_LIGHT }}>
-              6 359,32 €
+            <p className="mt-3 font-serif-title text-[64px] md:text-[96px] leading-none" style={{ color: GOLD_LIGHT }}>
+              +97 %
             </p>
             <p className="mt-3 text-[16px] md:text-[18px]" style={{ color: '#E8E0CB' }}>
-              de revenus nets sur un seul bien géré, en un seul mois — capture réelle du tableau de
-              bord propriétaire.
+              de revenus Airbnb sur le même mois, à un an d’écart.
             </p>
             <Link
               to="/proprietaires"
@@ -1561,19 +1560,19 @@ function Preuve() {
             </Link>
           </motion.div>
 
-          <motion.div {...fadeUp} className="relative">
-            <div
-              className="rounded-2xl overflow-hidden bg-white"
-              style={{ border: '1px solid rgba(230,205,147,0.28)', boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}
-            >
-              <img
-                src="/images/img-proprietaire-decembre.png"
-                alt="Revenus Airbnb décembre 2025 : 6 359,32 € — capture réelle"
-                className="w-full h-auto"
-                loading="lazy"
-              />
+          <motion.dl {...fadeUp} className="font-serif-title text-[22px] md:text-[28px]" style={{ color: '#F2ECD9' }}>
+            <div className="flex items-baseline justify-between gap-6 py-3" style={{ borderTop: '1px solid rgba(230,205,147,0.28)' }}>
+              <dt>Novembre 2025</dt>
+              <dd className="tabular-nums">1 243 €</dd>
             </div>
-          </motion.div>
+            <div
+              className="flex items-baseline justify-between gap-6 py-3"
+              style={{ borderTop: '1px solid rgba(230,205,147,0.28)', borderBottom: '1px solid rgba(230,205,147,0.28)' }}
+            >
+              <dt>Novembre 2026</dt>
+              <dd className="tabular-nums" style={{ color: GOLD_LIGHT }}>2 452 €</dd>
+            </div>
+          </motion.dl>
         </div>
       </div>
     </section>
