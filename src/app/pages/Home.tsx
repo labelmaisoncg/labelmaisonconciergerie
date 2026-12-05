@@ -1088,6 +1088,15 @@ const RETARD_TRACE = 0.7; // secondes avant que la courbe parte
 const DUREE_TRACE = 1.7;
 const PAUSE_BOUCLE = 6500; // la lecture reprend toute seule
 
+// Le logement dont on lit les revenus ci-dessus (photos transmises par Kamel le
+// 5 décembre 2026, contrôlées une par une). Ni adresse ni nom de propriétaire.
+const photosLogement = [
+  { src: '/images/resultats/sejour-cuisine.jpg', alt: 'Séjour avec cuisine ouverte du logement', legende: 'Le séjour' },
+  { src: '/images/resultats/sejour-table.jpg', alt: 'Table à manger et salon du logement', legende: 'La table' },
+  { src: '/images/resultats/chambre-double.jpg', alt: 'Chambre avec lit double du logement', legende: 'La chambre' },
+  { src: '/images/resultats/chambre-deux-lits.jpg', alt: 'Chambre à deux lits du logement', legende: 'La seconde chambre' },
+];
+
 function ResultsSection() {
   // 0 : pas encore vu (ou animations réduites) ; ensuite, un numéro par lecture.
   const [lecture, setLecture] = useState(0);
@@ -1119,7 +1128,7 @@ function ResultsSection() {
         />
         <p className="mt-4 max-w-2xl text-[15px] md:text-[16px] text-neutral-700">
           Nos chiffres ne sont pas des promesses, ce sont des preuves. Voici les revenus
-          Airbnb du même mois, à un an d'écart.
+          Airbnb d'un même logement, sur le même mois, à un an d'écart.
         </p>
 
         <motion.div
@@ -1235,6 +1244,41 @@ function ResultsSection() {
             </div>
           </div>
         </motion.div>
+
+        {/* Le logement en question */}
+        <div className="mt-16 md:mt-24 border-t border-[#2C2418]/20 pt-8 md:pt-10">
+          <p className="text-[12px] md:text-[13px] uppercase tracking-[1.4px] text-[#2C2418]/55">
+            Le logement en question
+          </p>
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+            {photosLogement.map((photo, i) => (
+              <motion.li
+                key={photo.src}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="overflow-hidden rounded-[3px] bg-[#EDE7DB]">
+                  <motion.img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={900}
+                    height={1200}
+                    loading="lazy"
+                    decoding="async"
+                    initial={{ scale: 1.12 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 1.4, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    className="block aspect-[3/4] h-auto w-full object-cover"
+                  />
+                </div>
+                <p style={serif} className="mt-3 text-[15px] md:text-[17px] text-[#2C2418]">{photo.legende}</p>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
