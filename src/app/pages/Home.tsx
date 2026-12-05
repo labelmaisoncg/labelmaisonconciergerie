@@ -1088,20 +1088,48 @@ const RETARD_TRACE = 0.7; // secondes avant que la courbe parte
 const DUREE_TRACE = 1.7;
 const PAUSE_BOUCLE = 6500; // la lecture reprend toute seule
 
-// Le logement dont on lit les revenus ci-dessus (photos transmises par Kamel le
-// 5 décembre 2026, contrôlées une par une). Ni adresse ni nom de propriétaire.
+// Le logement dont on lit les revenus (photos transmises par Kamel le 5 décembre 2026,
+// contrôlées une par une). Ni adresse ni nom de propriétaire. Les vignettes sont posées
+// dans le diagramme, sous la courbe, et apparaissent au passage du tracé.
+const LARGEUR_VIGNETTE = 15; // en % de la largeur du diagramme
+const pointCourbe = (t: number) => {
+  const u = 1 - t;
+  return {
+    x: u * u * u * X_AVANT + 3 * u * t * MILIEU + t * t * t * X_APRES,
+    y: (u * u * u + 3 * u * u * t) * Y_AVANT + (3 * u * t * t + t * t * t) * Y_APRES,
+  };
+};
+// Point le plus bas de la courbe au-dessus d'une vignette : elle se place juste dessous.
+const sousLaCourbe = (centre: number) => {
+  let bas = 0;
+  for (let i = 0; i <= 200; i++) {
+    const pt = pointCourbe(i / 200);
+    if (Math.abs(pt.x - centre) <= LARGEUR_VIGNETTE / 2) bas = Math.max(bas, pt.y);
+  }
+  return bas + 5;
+};
 const photosLogement = [
   { src: '/images/resultats/sejour-cuisine.jpg', alt: 'Séjour avec cuisine ouverte du logement', legende: 'Le séjour' },
   { src: '/images/resultats/sejour-table.jpg', alt: 'Table à manger et salon du logement', legende: 'La table' },
   { src: '/images/resultats/chambre-double.jpg', alt: 'Chambre avec lit double du logement', legende: 'La chambre' },
   { src: '/images/resultats/chambre-deux-lits.jpg', alt: 'Chambre à deux lits du logement', legende: 'La seconde chambre' },
-];
+].map((photo, i) => {
+  const centre = 23 + i * 18.5;
+  return {
+    ...photo,
+    gauche: centre - LARGEUR_VIGNETTE / 2,
+    haut: sousLaCourbe(centre),
+    // Le tracé avance à vitesse constante de gauche à droite : la vignette sort à son passage.
+    retard: RETARD_TRACE + (DUREE_TRACE * (centre - X_AVANT)) / (X_APRES - X_AVANT),
+  };
+});
 
 function ResultsSection() {
   // 0 : pas encore vu (ou animations réduites) ; ensuite, un numéro par lecture.
   const [lecture, setLecture] = useState(0);
   const [visible, setVisible] = useState(false);
   const [calme, setCalme] = useState(false);
+  const [agrandie, setAgrandie] = useState<number | null>(null);
   const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
 
   useEffect(() => {
@@ -1115,6 +1143,13 @@ function ResultsSection() {
     const boucle = window.setInterval(() => setLecture((n) => n + 1), (RETARD_TRACE + DUREE_TRACE) * 1000 + PAUSE_BOUCLE);
     return () => window.clearInterval(boucle);
   }, [visible, calme]);
+
+  useEffect(() => {
+    if (agrandie === null) return;
+    const fermer = (e: KeyboardEvent) => { if (e.key === 'Escape') setAgrandie(null); };
+    window.addEventListener('keydown', fermer);
+    return () => window.removeEventListener('keydown', fermer);
+  }, [agrandie]);
 
   const anime = lecture > 0;
   const fin = RETARD_TRACE + DUREE_TRACE;
@@ -1182,7 +1217,7 @@ function ResultsSection() {
 
           {/* Le diagramme : la courbe monte d'une année à l'autre */}
           <div>
-            <div className="relative h-[240px] md:h-[360px] border-b border-[#2C2418]/25">
+            <div className="relative h-[290px] md:h-[420px] border-b border-[#2C2418]/25">
               {[1000, 2000, 3000].map((g) => (
                 <div key={g} aria-hidden="true" style={{ top: `${posY(g)}%` }} className="absolute inset-x-0 border-t border-dashed border-[#2C2418]/10" />
               ))}
@@ -1206,6 +1241,32 @@ function ResultsSection() {
                 <path d={AIRE} fill="url(#aire-resultats)" />
                 <path d={COURBE} fill="none" stroke="#A97C30" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               </motion.svg>
+
+              {/* Les photos du logement, une à une, au passage de la courbe */}
+              {photosLogement.map((photo, i) => (
+                <motion.button
+                  key={`${photo.src}-${lecture}`}
+                  type="button"
+                  onClick={() => setAgrandie(i)}
+                  aria-label={`Agrandir la photo : ${photo.legende}`}
+                  initial={anime ? { opacity: 0, y: 26, scale: 0.7 } : false}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  whileHover={{ scale: 1.06 }}
+                  transition={{ delay: anime ? photo.retard : 0, type: 'spring', stiffness: 170, damping: 15 }}
+                  style={{ left: `${photo.gauche}%`, top: `${photo.haut}%`, width: `${LARGEUR_VIGNETTE}%` }}
+                  className="absolute z-10 block cursor-zoom-in overflow-hidden rounded-[3px] bg-[#EDE7DB] ring-1 ring-[#2C2418]/15"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={900}
+                    height={1200}
+                    loading="lazy"
+                    decoding="async"
+                    className="block aspect-[3/4] h-auto w-full object-cover"
+                  />
+                </motion.button>
+              ))}
 
               {/* Point de départ */}
               <motion.div
@@ -1244,42 +1305,35 @@ function ResultsSection() {
             </div>
           </div>
         </motion.div>
-
-        {/* Le logement en question */}
-        <div className="mt-16 md:mt-24 border-t border-[#2C2418]/20 pt-8 md:pt-10">
-          <p className="text-[12px] md:text-[13px] uppercase tracking-[1.4px] text-[#2C2418]/55">
-            Le logement en question
-          </p>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-            {photosLogement.map((photo, i) => (
-              <motion.li
-                key={photo.src}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="overflow-hidden rounded-[3px] bg-[#EDE7DB]">
-                  <motion.img
-                    src={photo.src}
-                    alt={photo.alt}
-                    width={900}
-                    height={1200}
-                    loading="lazy"
-                    decoding="async"
-                    initial={{ scale: 1.12 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 1.4, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                    className="block aspect-[3/4] h-auto w-full object-cover"
-                  />
-                </div>
-                <p style={serif} className="mt-3 text-[15px] md:text-[17px] text-[#2C2418]">{photo.legende}</p>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
       </div>
+
+      <AnimatePresence>
+        {agrandie !== null ? (
+          <motion.div
+            key="photo-agrandie"
+            role="dialog"
+            aria-modal="true"
+            aria-label={photosLogement[agrandie].legende}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setAgrandie(null)}
+            className="fixed inset-0 z-[80] flex cursor-zoom-out flex-col items-center justify-center bg-[#1A140C]/85 p-6"
+          >
+            <motion.img
+              src={photosLogement[agrandie].src}
+              alt={photosLogement[agrandie].alt}
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+              className="max-h-[80vh] w-auto max-w-full rounded-[3px]"
+            />
+            <p style={serif} className="mt-4 text-[17px] text-white">{photosLogement[agrandie].legende}</p>
+            <button type="button" className="mt-2 text-[12px] uppercase tracking-[1.4px] text-white/70">Fermer</button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
