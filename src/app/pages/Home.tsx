@@ -1058,9 +1058,9 @@ const results: Resultat[] = [
   {
     court: 'Nov. 2025',
     month: 'Novembre 2025',
-    valeur: 2451.88,
+    valeur: 1243.16,
     decimales: 2,
-    text: 'Le premier mois du relevé.',
+    text: 'Le point de départ du relevé.',
   },
   {
     court: 'Déc. 2025',
@@ -1083,6 +1083,13 @@ const results: Resultat[] = [
     imgAlt: 'Revenus Airbnb janvier 2026 : 8 782 € prévus — capture réelle',
   },
 ];
+
+// Le même mois, un an plus tard.
+const comparaison = {
+  avant: { label: 'Novembre 2025', valeur: 1243.16 },
+  apres: { label: 'Novembre 2026', valeur: 2451.88 },
+};
+const PROGRESSION = Math.round((comparaison.apres.valeur / comparaison.avant.valeur - 1) * 100);
 
 const euros = (v: number, decimales = 0) =>
   `${v.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} €`;
@@ -1114,6 +1121,32 @@ function MontantAnime({ valeur, decimales, anime }: { valeur: number; decimales:
   return <span className="tabular-nums">{euros(affiche, decimales)}</span>;
 }
 
+// Nombre qui se compte de `de` à `a` une fois à l'écran. Le HTML servi (prérendu)
+// et les visiteurs qui réduisent les animations voient la valeur finale.
+function Compteur({ de = 0, a, actif, retard = 0, duree = 1400, rendu }: {
+  de?: number; a: number; actif: boolean; retard?: number; duree?: number; rendu: (v: number) => string;
+}) {
+  const [affiche, setAffiche] = useState(a);
+  useEffect(() => {
+    if (!actif) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setAffiche(a);
+      return;
+    }
+    let image = 0;
+    const debut = performance.now() + retard;
+    const pas = (t: number) => {
+      const x = Math.min(Math.max((t - debut) / duree, 0), 1);
+      setAffiche(de + (a - de) * (1 - Math.pow(1 - x, 3)));
+      if (x < 1) image = requestAnimationFrame(pas);
+    };
+    setAffiche(de);
+    image = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(image);
+  }, [actif, de, a, retard, duree]);
+  return <span className="tabular-nums">{rendu(affiche)}</span>;
+}
+
 // Géométrie de la courbe, en pourcentages de la zone du diagramme.
 const ECHELLE = 11000;
 const GRADUATIONS = [3000, 6000, 9000];
@@ -1139,6 +1172,7 @@ function ResultsSection() {
   const [auto, setAuto] = useState(true);
   const [calme, setCalme] = useState(false);
   const [capture, setCapture] = useState(false);
+  const [vuAn, setVuAn] = useState(false);
   const r = results[mois];
   const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
   const courbe = traceCourbe();
@@ -1168,7 +1202,13 @@ function ResultsSection() {
     };
   }, [vu, auto, calme]);
 
+  // Un clic sur un point affiche son mois, et sa capture Airbnb s'il en a une.
   const choisir = (i: number) => {
+    setAuto(false);
+    setCapture(i === mois && capture ? false : Boolean(results[i].img));
+    setMois(i);
+  };
+  const choisirMois = (i: number) => {
     setAuto(false);
     setMois(i);
     setCapture(false);
@@ -1292,6 +1332,16 @@ function ResultsSection() {
                   >
                     {euros(x.valeur)}
                   </span>
+                  {x.img ? (
+                    <span
+                      className={`absolute top-[38px] block w-[64px] md:w-[92px] overflow-hidden border bg-white shadow-[0_6px_18px_rgba(44,36,24,0.14)] transition-transform duration-300 hover:scale-110 ${bord.replace(/text-\w+/, '')} ${choisi && capture ? 'border-[#A97C30]' : 'border-[#2C2418]/20'}`}
+                    >
+                      <img src={x.img} alt="" loading="lazy" className="block h-[40px] md:h-[56px] w-full object-cover object-left-top" />
+                      <span className="block bg-[#2C2418] py-[3px] text-center text-[9px] md:text-[10px] font-semibold uppercase tracking-[1px] text-white">
+                        Capture
+                      </span>
+                    </span>
+                  ) : null}
                 </motion.button>
               );
             })}
@@ -1304,7 +1354,7 @@ function ResultsSection() {
               key={x.month}
               type="button"
               tabIndex={-1}
-              onClick={() => choisir(i)}
+              onClick={() => choisirMois(i)}
               style={i === 0 ? { left: 0 } : i === dernier ? { right: 0 } : { left: `${posX(i)}%`, transform: 'translateX(-50%)' }}
               className={`absolute whitespace-nowrap text-[12px] md:text-[13px] uppercase tracking-[1.4px] transition-colors ${i === mois ? 'font-semibold text-[#2C2418]' : 'text-[#2C2418]/55'}`}
             >
@@ -1313,37 +1363,66 @@ function ResultsSection() {
           ))}
         </div>
 
-        {/* La capture reste disponible, mais ne s'impose plus. */}
-        <div className="mt-8 min-h-[44px]">
-          {r.img ? (
-            <>
-              <button
-                type="button"
-                aria-expanded={capture}
-                onClick={() => { setAuto(false); setCapture((c) => !c); }}
-                className="min-h-[44px] text-[14px] font-semibold text-[#2C2418] underline decoration-[#A97C30] underline-offset-4"
-              >
-                {capture ? 'Masquer la capture Airbnb' : `Voir la capture Airbnb de ${r.month.toLowerCase()}`}
-              </button>
-              <AnimatePresence initial={false}>
-                {capture ? (
-                  <motion.div
-                    key={r.img}
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-4 overflow-x-auto border border-[#2C2418]/15 bg-white">
-                      <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </>
+        {/* La capture du mois, ouverte par sa vignette */}
+        <AnimatePresence initial={false}>
+          {capture && r.img ? (
+            <motion.div
+              key={r.img}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="mt-8 flex items-center justify-between gap-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#A97C30]">Capture Airbnb · {r.month}</p>
+                <button
+                  type="button"
+                  onClick={() => setCapture(false)}
+                  className="min-h-[44px] text-[14px] font-semibold text-[#2C2418] underline decoration-[#A97C30] underline-offset-4"
+                >
+                  Fermer
+                </button>
+              </div>
+              <div className="overflow-x-auto border border-[#2C2418]/15 bg-white">
+                <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
+              </div>
+            </motion.div>
           ) : null}
-        </div>
+        </AnimatePresence>
+
+        {/* Le même mois, un an plus tard */}
+        <motion.div
+          onViewportEnter={() => setVuAn(true)}
+          viewport={{ once: true, amount: 0.5 }}
+          className="mt-16 md:mt-24 grid gap-8 border-t border-[#2C2418]/15 pt-10 md:grid-cols-2 md:items-center md:gap-16 md:pt-14"
+        >
+          <dl style={serif} className="text-[22px] md:text-[28px] text-[#2C2418]">
+            <div className="flex items-baseline justify-between gap-6 py-2.5">
+              <dt>{comparaison.avant.label}</dt>
+              <dd className="font-semibold">
+                <Compteur a={comparaison.avant.valeur} actif={vuAn} duree={800} rendu={(v) => euros(v)} />
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-6 border-b border-[#2C2418]/20 pb-4 pt-2.5">
+              <dt>{comparaison.apres.label}</dt>
+              <dd className="font-semibold text-[#A97C30]">
+                <Compteur de={comparaison.avant.valeur} a={comparaison.apres.valeur} actif={vuAn} retard={600} rendu={(v) => euros(v)} />
+              </dd>
+            </div>
+          </dl>
+          <div className="md:text-center">
+            <motion.p
+              initial={false}
+              animate={vuAn && !calme ? { scale: [1, 1, 1.07, 1] } : { scale: 1 }}
+              transition={{ duration: 2.6, times: [0, 0.77, 0.9, 1] }}
+              className="origin-left md:origin-center font-serif-italic text-[88px] md:text-[132px] leading-[0.95] text-[#A97C30]"
+            >
+              <Compteur a={PROGRESSION} actif={vuAn} retard={600} rendu={(v) => `+${Math.round(v)} %`} />
+            </motion.p>
+            <p className="mt-2 font-serif-italic text-[18px] md:text-[20px] text-[#2C2418]/75">de revenus, sur le même mois</p>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
