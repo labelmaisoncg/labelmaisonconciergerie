@@ -842,8 +842,7 @@ PAGES = [
             "La photographie fait partie de notre prestation de gestion : nous préparons le "
             "logement, nous le photographions et nous rédigeons l'annonce.",
             "Le reste suit : tarification dynamique, réponses aux voyageurs, ménage piloté et "
-            "reporting mensuel. Un seul bien géré en décembre 2025 a rapporté 6 359,32 € nets "
-            "à son propriétaire — la capture d'écran figure sur notre page propriétaires.",
+            "reporting mensuel.",
             "Décrivez-nous votre bien dans le formulaire ci-dessous : nous revenons vers vous "
             "avec une estimation de revenus.",
         ],

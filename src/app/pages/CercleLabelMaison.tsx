@@ -228,8 +228,8 @@ function PreuveRevenus() {
           </h2>
           <p className="mt-4 text-[16px] md:text-[17px] leading-relaxed" style={{ color: INK_2 }}>
             Votre prime dépend d'une vraie réservation — et c'est justement là que nous sommes bons.
-            Un seul bien géré en courte durée a généré{' '}
-            <span className="font-semibold" style={{ color: GOLD_DARK }}>plus de 6 000 € en un mois</span>.
+            Entre novembre 2025 et novembre 2026, nos revenus Airbnb du même mois ont progressé de{' '}
+            <span className="font-semibold" style={{ color: GOLD_DARK }}>97 %</span>.
             Quand vous recommandez, la première réservation arrive vite. Votre 150 € aussi.
           </p>
           <ul className="mt-6 space-y-3">
@@ -246,19 +246,14 @@ function PreuveRevenus() {
           </ul>
         </motion.div>
 
-        <motion.div {...fadeUp} className="relative">
-          <div className="absolute -inset-4 blur-2xl" style={{ background: 'linear-gradient(135deg, rgba(169,124,48,0.16), transparent)' }} />
-          <div className="relative bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(64,49,24,0.12)]" style={{ border: '1px solid #ECE3D0' }}>
-            <ImageWithFallback
-              src="/images/img-proprietaire-decembre.png"
-              alt="Revenus réels d'un logement géré en location courte durée"
-              className="w-full h-auto"
-            />
-          </div>
-          <div className="absolute -bottom-3 -right-3 px-5 py-3 rounded-xl shadow-xl" style={{ background: GOLD, color: '#fff' }}>
-            <p className="text-[10px] tracking-widest uppercase opacity-90">Un seul bien</p>
-            <p className="text-[18px] font-bold">6 359,32 €</p>
-          </div>
+        <motion.div {...fadeUp} className="lg:text-center">
+          <p className="font-serif-italic text-[88px] md:text-[128px] leading-[0.95]" style={{ color: GOLD }}>+97 %</p>
+          <p className="mt-2 font-serif-italic text-[18px] md:text-[20px]" style={{ color: INK_2 }}>
+            de revenus, sur le même mois
+          </p>
+          <p className="mt-4 text-[14px]" style={{ color: INK_2 }}>
+            Novembre 2025 : 1 243 € · Novembre 2026 : 2 452 €
+          </p>
         </motion.div>
       </div>
     </section>
