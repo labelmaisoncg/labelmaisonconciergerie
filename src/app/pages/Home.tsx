@@ -1039,42 +1039,57 @@ const benefits: { icon: LucideIcon; title: string; text: string }[] = [
 ];
 
 // =============================================================================
-// RESULTS — proof of performance with proprietor screenshots
+// RESULTS — l'évolution des revenus d'un logement, mois par mois, en diagramme
 // =============================================================================
-const results = [
+type Resultat = {
+  court: string;
+  month: string;
+  valeur: number;
+  decimales: number;
+  text: string;
+  /** Mois relevé en cours de route : part déjà versée et part réservée. */
+  encaisse?: number;
+  confirme?: number;
+  img?: string;
+  imgAlt?: string;
+};
+
+const results: Resultat[] = [
   {
+    court: 'Nov. 2025',
+    month: 'Novembre 2025',
+    valeur: 2451.88,
+    decimales: 2,
+    text: 'Le premier mois du relevé.',
+  },
+  {
+    court: 'Déc. 2025',
     month: 'Décembre 2025',
-    amount: '6 359,32 €',
     valeur: 6359.32,
     decimales: 2,
-    label: 'en un seul mois',
     text: 'Un seul bien géré en location courte durée : plus de 6 000 € de revenus nets, générés en un mois.',
-    stats: [
-      { k: 'Revenus nets', v: '6 359 €' },
-      { k: 'Bien géré', v: '1 seul' },
-    ],
     img: '/images/img-proprietaire-decembre.png',
     imgAlt: 'Revenus Airbnb décembre 2025 : 6 359,32 € — capture réelle',
   },
   {
+    court: 'Janv. 2026',
     month: 'Janvier 2026',
-    amount: '8 782 €',
     valeur: 8782,
     decimales: 0,
-    label: 'prévus ce mois-ci',
-    text: 'La performance se confirme dans la durée, avec des réservations déjà sécurisées.',
-    stats: [
-      { k: 'Déjà encaissé', v: '1 456 €' },
-      { k: 'Confirmé', v: '7 326 €' },
-    ],
+    text: 'Relevé en cours de mois : une part déjà encaissée, le reste en réservations confirmées.',
+    encaisse: 1456,
+    confirme: 7326,
     img: '/images/img-proprietaire-janvier.png',
     imgAlt: 'Revenus Airbnb janvier 2026 : 8 782 € prévus — capture réelle',
   },
 ];
 
-// Montant qui se compte à l'écran quand la carte devient visible. Le HTML servi
+const euros = (v: number, decimales = 0) =>
+  `${v.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} €`;
+
+// Montant qui se compte à l'écran quand le diagramme devient visible. Le HTML servi
 // (prérendu) et les visiteurs qui réduisent les animations voient le montant final.
-function MontantAnime({ valeur, decimales, actif }: { valeur: number; decimales: number; actif: boolean }) {
+function MontantAnime({ valeur, decimales, actif, retard = 0 }: { valeur: number; decimales: number; actif: boolean; retard?: number }) {
   const [affiche, setAffiche] = useState(valeur);
   useEffect(() => {
     if (!actif) return;
@@ -1083,31 +1098,32 @@ function MontantAnime({ valeur, decimales, actif }: { valeur: number; decimales:
       return;
     }
     let image = 0;
-    const debut = performance.now();
-    const duree = 1400;
+    const debut = performance.now() + retard;
+    const duree = 1100;
     const pas = (t: number) => {
-      const x = Math.min((t - debut) / duree, 1);
+      const x = Math.min(Math.max((t - debut) / duree, 0), 1);
       setAffiche(valeur * (1 - Math.pow(1 - x, 3)));
       if (x < 1) image = requestAnimationFrame(pas);
     };
     setAffiche(0);
     image = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(image);
-  }, [actif, valeur]);
-  return (
-    <span className="tabular-nums">
-      {affiche.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} €
-    </span>
-  );
+  }, [actif, valeur, retard]);
+  return <span className="tabular-nums">{euros(affiche, decimales)}</span>;
 }
 
+const HACHURES = 'repeating-linear-gradient(135deg, #A97C30 0 2px, transparent 2px 7px)';
+
 function ResultsSection() {
-  const [mois, setMois] = useState(0);
+  const [mois, setMois] = useState(results.length - 1);
   const [vu, setVu] = useState(false);
+  const [capture, setCapture] = useState(false);
   const r = results[mois];
+  const max = Math.max(...results.map((x) => x.valeur));
+  const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
+
   return (
     <section className="relative py-[80px] md:py-[140px] bg-[#F7F4EE] overflow-hidden">
-      <div className="pointer-events-none absolute -top-28 -right-20 w-[440px] h-[440px] rounded-full bg-[#A97C30]/10 blur-3xl" />
       <div className="relative max-w-[1152px] mx-auto px-6">
         <SectionHeader
           eyebrow="Performance mesurée"
@@ -1118,79 +1134,120 @@ function ResultsSection() {
           générés par un seul logement géré par notre conciergerie.
         </p>
 
-        {/* Choix du mois */}
-        <div role="tablist" aria-label="Mois" className="mt-8 inline-flex rounded-full border border-[#ECE3D0] bg-white p-1">
-          {results.map((x, i) => (
-            <button
-              key={x.month}
-              type="button"
-              role="tab"
-              aria-selected={i === mois}
-              onClick={() => setMois(i)}
-              className={`min-h-[44px] rounded-full px-5 text-[14px] font-semibold transition-colors ${
-                i === mois ? 'bg-[#403118] text-white' : 'text-[#403118] hover:bg-[#FBF6EC]'
-              }`}
-            >
-              {x.month}
-            </button>
-          ))}
+        {/* Le diagramme : une barre par mois, qui monte quand la section arrive à l'écran. */}
+        <motion.div
+          onViewportEnter={() => setVu(true)}
+          viewport={{ once: true, amount: 0.35 }}
+          className="mt-12 md:mt-16"
+        >
+          <div role="tablist" aria-label="Revenus par mois" className="grid grid-cols-3 items-end gap-3 md:gap-10 border-b border-[#2C2418]/25">
+            {results.map((x, i) => {
+              const choisi = i === mois;
+              const hauteur = `${Math.max((x.valeur / max) * 100, 4)}%`;
+              const partEncaissee = x.encaisse ? (x.encaisse / x.valeur) * 100 : 100;
+              return (
+                <button
+                  key={x.month}
+                  type="button"
+                  role="tab"
+                  aria-selected={choisi}
+                  aria-label={`${x.month} : ${euros(x.valeur, x.decimales)}`}
+                  onClick={() => { setMois(i); setCapture(false); }}
+                  className="group flex h-[230px] md:h-[340px] flex-col justify-end text-left"
+                >
+                  <span
+                    style={serif}
+                    className={`block pb-2.5 text-[19px] md:text-[34px] leading-none transition-colors ${choisi ? 'text-[#A97C30]' : 'text-[#2C2418]/55 group-hover:text-[#2C2418]'}`}
+                  >
+                    <MontantAnime valeur={x.valeur} decimales={0} actif={vu} retard={i * 260} />
+                  </span>
+                  <motion.span
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: vu ? 1 : 0 }}
+                    transition={{ duration: 1.1, delay: i * 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ height: hauteur, transformOrigin: 'bottom' }}
+                    className="flex w-full max-w-[150px] flex-col justify-end"
+                  >
+                    {x.encaisse ? (
+                      <span
+                        style={{ flex: `${100 - partEncaissee} 0 0`, backgroundImage: HACHURES }}
+                        className={`block w-full transition-opacity ${choisi ? 'opacity-100' : 'opacity-40'}`}
+                      />
+                    ) : null}
+                    <span
+                      style={{ flex: `${partEncaissee} 0 0` }}
+                      className={`block w-full transition-colors ${choisi ? 'bg-[#A97C30]' : 'bg-[#2C2418]/15 group-hover:bg-[#2C2418]/25'}`}
+                    />
+                  </motion.span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-3 gap-3 md:gap-10 pt-3">
+            {results.map((x, i) => (
+              <span key={x.month} className={`text-[12px] md:text-[13px] uppercase tracking-[1.4px] ${i === mois ? 'font-semibold text-[#2C2418]' : 'text-[#2C2418]/55'}`}>
+                {x.court}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Le détail du mois choisi */}
+        <div className="mt-10 md:mt-14 grid gap-6 md:grid-cols-[1fr_auto] md:items-end border-t border-[#2C2418]/15 pt-7">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[1.6px] text-[#A97C30]">{r.month}</p>
+            <p style={serif} className="mt-2 text-[34px] md:text-[44px] leading-none text-[#2C2418] tabular-nums">
+              {euros(r.valeur, r.decimales)}
+            </p>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-600">{r.text}</p>
+          </div>
+          {r.encaisse && r.confirme ? (
+            <dl className="flex gap-8 text-[14px] text-[#2C2418]">
+              <div>
+                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[1.2px] text-[#2C2418]/60">
+                  <span className="inline-block h-2.5 w-2.5 bg-[#A97C30]" /> Déjà encaissé
+                </dt>
+                <dd style={serif} className="mt-1 text-[22px] tabular-nums">{euros(r.encaisse)}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[1.2px] text-[#2C2418]/60">
+                  <span className="inline-block h-2.5 w-2.5" style={{ backgroundImage: HACHURES }} /> Confirmé
+                </dt>
+                <dd style={serif} className="mt-1 text-[22px] tabular-nums">{euros(r.confirme)}</dd>
+              </div>
+            </dl>
+          ) : null}
         </div>
 
-        <motion.article
-          onViewportEnter={() => setVu(true)}
-          viewport={{ once: true, amount: 0.25 }}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative mt-6 bg-white rounded-[22px] border border-[#ECE3D0] shadow-[0_18px_54px_rgba(64,49,24,0.07)] overflow-hidden"
-        >
-          <div className="h-1 w-full bg-gradient-to-r from-[#C39A4A] via-[#A97C30] to-[#7C561D]" />
-
-          <div className="p-6 md:p-9 flex flex-col md:flex-row md:items-center gap-5 md:gap-10">
-            <div className="md:w-[44%] md:shrink-0">
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-[12px] font-semibold uppercase tracking-[1.6px] text-[#A97C30]">{r.month}</span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7C561D] bg-[#A97C30]/10 px-2.5 py-1 rounded-full">
-                  <CheckCircle2 size={13} /> Preuve réelle
-                </span>
-              </div>
-              <div className="mt-3 flex items-end gap-3">
-                <span className="font-serif-italic font-bold text-[#A97C30] text-[46px] md:text-[60px] leading-[0.92]">
-                  <MontantAnime key={r.month} valeur={r.valeur} decimales={r.decimales} actif={vu} />
-                </span>
-                <TrendingUp className="text-[#A97C30] mb-2.5 shrink-0" size={30} strokeWidth={2} />
-              </div>
-              <p className="mt-1.5 text-[20px] md:text-[24px] font-bold text-[#2C2418]">{r.label}</p>
-            </div>
-
-            <div className="md:flex-1">
-              <p className="text-[14px] md:text-[15px] text-neutral-600 leading-relaxed max-w-md">{r.text}</p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {r.stats.map((x) => (
-                  <div key={x.k} className="flex flex-col px-4 py-2.5 rounded-xl bg-[#FBF6EC] border border-[#ECE3D0]">
-                    <span className="text-[10.5px] uppercase tracking-[0.5px] text-[#8A7A52]">{x.k}</span>
-                    <span className="text-[16px] font-bold text-[#403118]">{x.v}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* La capture, en grand. Sur téléphone, elle garde une taille lisible et se fait glisser. */}
-          <div className="px-4 pb-4 md:px-6 md:pb-6">
-            <motion.div
-              key={r.img}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-x-auto rounded-xl border border-[#ECE3D0] bg-white shadow-[0_14px_40px_rgba(64,49,24,0.12)]"
+        {/* La capture reste disponible, mais ne s'impose plus. */}
+        {r.img ? (
+          <div className="mt-6">
+            <button
+              type="button"
+              aria-expanded={capture}
+              onClick={() => setCapture((c) => !c)}
+              className="min-h-[44px] text-[14px] font-semibold text-[#2C2418] underline decoration-[#A97C30] underline-offset-4"
             >
-              <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
-            </motion.div>
-            <p className="mt-2.5 text-[12px] text-[#8A7A52] md:hidden">Faites glisser la capture pour la lire.</p>
+              {capture ? 'Masquer la capture Airbnb' : 'Voir la capture Airbnb'}
+            </button>
+            <AnimatePresence initial={false}>
+              {capture ? (
+                <motion.div
+                  key={r.img}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-4 overflow-x-auto border border-[#2C2418]/15 bg-white">
+                    <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
           </div>
-        </motion.article>
+        ) : null}
       </div>
     </section>
   );
