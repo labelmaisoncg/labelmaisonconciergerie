@@ -1087,40 +1087,93 @@ const results: Resultat[] = [
 const euros = (v: number, decimales = 0) =>
   `${v.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} €`;
 
-// Montant qui se compte à l'écran quand le diagramme devient visible. Le HTML servi
-// (prérendu) et les visiteurs qui réduisent les animations voient le montant final.
-function MontantAnime({ valeur, decimales, actif, retard = 0 }: { valeur: number; decimales: number; actif: boolean; retard?: number }) {
+// Montant qui glisse d'une valeur à l'autre quand on change de mois.
+function MontantAnime({ valeur, decimales, anime }: { valeur: number; decimales: number; anime: boolean }) {
   const [affiche, setAffiche] = useState(valeur);
+  const depuis = useRef(valeur);
   useEffect(() => {
-    if (!actif) return;
-    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!anime) {
+      depuis.current = valeur;
       setAffiche(valeur);
       return;
     }
     let image = 0;
-    const debut = performance.now() + retard;
-    const duree = 1100;
+    const depart = depuis.current;
+    const debut = performance.now();
+    const duree = 900;
     const pas = (t: number) => {
-      const x = Math.min(Math.max((t - debut) / duree, 0), 1);
-      setAffiche(valeur * (1 - Math.pow(1 - x, 3)));
+      const x = Math.min((t - debut) / duree, 1);
+      const v = depart + (valeur - depart) * (1 - Math.pow(1 - x, 3));
+      depuis.current = v;
+      setAffiche(v);
       if (x < 1) image = requestAnimationFrame(pas);
     };
-    setAffiche(0);
     image = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(image);
-  }, [actif, valeur, retard]);
+  }, [valeur, anime]);
   return <span className="tabular-nums">{euros(affiche, decimales)}</span>;
 }
 
-const HACHURES = 'repeating-linear-gradient(135deg, #A97C30 0 2px, transparent 2px 7px)';
+// Géométrie de la courbe, en pourcentages de la zone du diagramme.
+const ECHELLE = 11000;
+const GRADUATIONS = [3000, 6000, 9000];
+const posY = (v: number) => 100 - (v / ECHELLE) * 100;
+const posX = (i: number) => 6 + (i * 88) / (results.length - 1);
+const DUREE_TRACE = 2.2; // secondes pour dessiner la courbe de gauche à droite
+
+function traceCourbe() {
+  let d = `M${posX(0)},${posY(results[0].valeur)}`;
+  for (let i = 1; i < results.length; i++) {
+    const x0 = posX(i - 1), y0 = posY(results[i - 1].valeur);
+    const x1 = posX(i), y1 = posY(results[i].valeur);
+    const m = (x0 + x1) / 2;
+    d += ` C${m},${y0} ${m},${y1} ${x1},${y1}`;
+  }
+  return d;
+}
 
 function ResultsSection() {
-  const [mois, setMois] = useState(results.length - 1);
+  const dernier = results.length - 1;
+  const [mois, setMois] = useState(dernier);
   const [vu, setVu] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const [calme, setCalme] = useState(false);
   const [capture, setCapture] = useState(false);
   const r = results[mois];
-  const max = Math.max(...results.map((x) => x.valeur));
   const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
+  const courbe = traceCourbe();
+  const aire = `${courbe} L${posX(dernier)},100 L${posX(0)},100 Z`;
+
+  useEffect(() => {
+    const reduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    setCalme(reduit);
+    // Avec les animations, la lecture démarre au premier mois ; sinon on garde le dernier.
+    if (!reduit) setMois(0);
+  }, []);
+
+  // À l'arrivée à l'écran : le curseur suit le tracé, puis passe d'un mois à l'autre tout seul.
+  useEffect(() => {
+    if (!vu || !auto || calme) return;
+    const minuteries: number[] = [];
+    results.forEach((_, i) => {
+      minuteries.push(window.setTimeout(() => setMois(i), (posX(i) / 100) * DUREE_TRACE * 1000));
+    });
+    let boucle = 0;
+    minuteries.push(window.setTimeout(() => {
+      boucle = window.setInterval(() => setMois((m) => (m + 1) % results.length), 3200);
+    }, DUREE_TRACE * 1000 + 2400));
+    return () => {
+      minuteries.forEach((m) => window.clearTimeout(m));
+      window.clearInterval(boucle);
+    };
+  }, [vu, auto, calme]);
+
+  const choisir = (i: number) => {
+    setAuto(false);
+    setMois(i);
+    setCapture(false);
+  };
+  const trace = vu || calme;
 
   return (
     <section className="relative py-[80px] md:py-[140px] bg-[#F7F4EE] overflow-hidden">
@@ -1134,120 +1187,163 @@ function ResultsSection() {
           générés par un seul logement géré par notre conciergerie.
         </p>
 
-        {/* Le diagramme : une barre par mois, qui monte quand la section arrive à l'écran. */}
+        {/* Le montant du mois, qui grimpe avec la courbe */}
+        <div className="mt-10 md:mt-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[1.6px] text-[#A97C30]">{r.month}</p>
+            <p style={serif} className="mt-2 text-[52px] md:text-[84px] leading-[0.95] text-[#2C2418]">
+              <MontantAnime valeur={r.valeur} decimales={0} anime={trace && !calme} />
+            </p>
+          </div>
+          <div className="min-h-[58px] max-w-md">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={r.month}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3 }}
+              >
+                <p className="text-[15px] leading-relaxed text-neutral-600">{r.text}</p>
+                {r.encaisse && r.confirme ? (
+                  <div className="mt-3">
+                    <div className="flex h-1.5 w-full overflow-hidden bg-[#2C2418]/10">
+                      <motion.span
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(r.encaisse / r.valeur) * 100}%` }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                        className="block h-full bg-[#A97C30]"
+                      />
+                    </div>
+                    <p className="mt-2 text-[13px] text-[#2C2418]/70">
+                      <span className="font-semibold text-[#2C2418]">{euros(r.encaisse)}</span> déjà encaissés ·{' '}
+                      <span className="font-semibold text-[#2C2418]">{euros(r.confirme)}</span> confirmés
+                    </p>
+                  </div>
+                ) : null}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* La courbe : elle se trace à l'arrivée à l'écran, puis le curseur passe d'un mois à l'autre. */}
         <motion.div
           onViewportEnter={() => setVu(true)}
-          viewport={{ once: true, amount: 0.35 }}
-          className="mt-12 md:mt-16"
+          viewport={{ once: true, amount: 0.4 }}
+          className="relative mt-8 md:mt-10 h-[250px] md:h-[380px] border-b border-[#2C2418]/25"
         >
-          <div role="tablist" aria-label="Revenus par mois" className="grid grid-cols-3 items-end gap-3 md:gap-10 border-b border-[#2C2418]/25">
+          {GRADUATIONS.map((g) => (
+            <div key={g} aria-hidden="true" style={{ top: `${posY(g)}%` }} className="absolute inset-x-0 border-t border-dashed border-[#2C2418]/10" />
+          ))}
+
+          <motion.svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full overflow-visible"
+            initial={false}
+            animate={{ clipPath: trace ? 'inset(-10% -5% 0% 0%)' : 'inset(-10% 100% 0% 0%)' }}
+            transition={{ duration: calme ? 0 : DUREE_TRACE, ease: 'linear' }}
+          >
+            <defs>
+              <linearGradient id="aire-resultats" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#A97C30" stopOpacity="0.30" />
+                <stop offset="1" stopColor="#A97C30" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={aire} fill="url(#aire-resultats)" />
+            <path d={courbe} fill="none" stroke="#A97C30" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </motion.svg>
+
+          {/* Curseur vertical qui glisse jusqu'au mois affiché */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ left: `${posX(mois)}%`, opacity: trace ? 1 : 0 }}
+            transition={{ type: 'spring', stiffness: 90, damping: 18 }}
+            className="absolute bottom-0 top-0 w-px bg-gradient-to-b from-transparent via-[#A97C30]/50 to-[#A97C30]/60"
+          />
+
+          <div role="tablist" aria-label="Revenus par mois">
             {results.map((x, i) => {
               const choisi = i === mois;
-              const hauteur = `${Math.max((x.valeur / max) * 100, 4)}%`;
-              const partEncaissee = x.encaisse ? (x.encaisse / x.valeur) * 100 : 100;
+              const bord = i === 0 ? 'left-0 text-left' : i === dernier ? 'right-0 text-right' : 'left-1/2 -translate-x-1/2 text-center';
               return (
-                <button
+                <motion.button
                   key={x.month}
                   type="button"
                   role="tab"
                   aria-selected={choisi}
                   aria-label={`${x.month} : ${euros(x.valeur, x.decimales)}`}
-                  onClick={() => { setMois(i); setCapture(false); }}
-                  className="group flex h-[230px] md:h-[340px] flex-col justify-end text-left"
+                  onClick={() => choisir(i)}
+                  style={{ left: `${posX(i)}%`, top: `${posY(x.valeur)}%` }}
+                  initial={false}
+                  animate={{ opacity: trace ? 1 : 0, scale: trace ? 1 : 0.4 }}
+                  transition={{ delay: calme || !vu ? 0 : (posX(i) / 100) * DUREE_TRACE, type: 'spring', stiffness: 260, damping: 16 }}
+                  className="absolute -ml-[22px] -mt-[22px] flex h-[44px] w-[44px] items-center justify-center"
                 >
+                  {choisi && !calme ? (
+                    <span className="absolute h-5 w-5 animate-ping rounded-full bg-[#A97C30]/40" />
+                  ) : null}
+                  <span className={`relative block rounded-full border-2 border-[#A97C30] transition-all duration-300 ${choisi ? 'h-4 w-4 bg-[#A97C30]' : 'h-3 w-3 bg-[#F7F4EE]'}`} />
                   <span
                     style={serif}
-                    className={`block pb-2.5 text-[19px] md:text-[34px] leading-none transition-colors ${choisi ? 'text-[#A97C30]' : 'text-[#2C2418]/55 group-hover:text-[#2C2418]'}`}
+                    className={`pointer-events-none absolute bottom-[40px] whitespace-nowrap text-[15px] md:text-[20px] leading-none transition-colors duration-300 ${bord} ${choisi ? 'text-[#A97C30]' : 'text-[#2C2418]/55'}`}
                   >
-                    <MontantAnime valeur={x.valeur} decimales={0} actif={vu} retard={i * 260} />
+                    {euros(x.valeur)}
                   </span>
-                  <motion.span
-                    initial={{ scaleY: 0 }}
-                    animate={{ scaleY: vu ? 1 : 0 }}
-                    transition={{ duration: 1.1, delay: i * 0.26, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ height: hauteur, transformOrigin: 'bottom' }}
-                    className="flex w-full max-w-[150px] flex-col justify-end"
-                  >
-                    {x.encaisse ? (
-                      <span
-                        style={{ flex: `${100 - partEncaissee} 0 0`, backgroundImage: HACHURES }}
-                        className={`block w-full transition-opacity ${choisi ? 'opacity-100' : 'opacity-40'}`}
-                      />
-                    ) : null}
-                    <span
-                      style={{ flex: `${partEncaissee} 0 0` }}
-                      className={`block w-full transition-colors ${choisi ? 'bg-[#A97C30]' : 'bg-[#2C2418]/15 group-hover:bg-[#2C2418]/25'}`}
-                    />
-                  </motion.span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
-          <div className="grid grid-cols-3 gap-3 md:gap-10 pt-3">
-            {results.map((x, i) => (
-              <span key={x.month} className={`text-[12px] md:text-[13px] uppercase tracking-[1.4px] ${i === mois ? 'font-semibold text-[#2C2418]' : 'text-[#2C2418]/55'}`}>
-                {x.court}
-              </span>
-            ))}
-          </div>
         </motion.div>
 
-        {/* Le détail du mois choisi */}
-        <div className="mt-10 md:mt-14 grid gap-6 md:grid-cols-[1fr_auto] md:items-end border-t border-[#2C2418]/15 pt-7">
-          <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[1.6px] text-[#A97C30]">{r.month}</p>
-            <p style={serif} className="mt-2 text-[34px] md:text-[44px] leading-none text-[#2C2418] tabular-nums">
-              {euros(r.valeur, r.decimales)}
-            </p>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-600">{r.text}</p>
-          </div>
-          {r.encaisse && r.confirme ? (
-            <dl className="flex gap-8 text-[14px] text-[#2C2418]">
-              <div>
-                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[1.2px] text-[#2C2418]/60">
-                  <span className="inline-block h-2.5 w-2.5 bg-[#A97C30]" /> Déjà encaissé
-                </dt>
-                <dd style={serif} className="mt-1 text-[22px] tabular-nums">{euros(r.encaisse)}</dd>
-              </div>
-              <div>
-                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[1.2px] text-[#2C2418]/60">
-                  <span className="inline-block h-2.5 w-2.5" style={{ backgroundImage: HACHURES }} /> Confirmé
-                </dt>
-                <dd style={serif} className="mt-1 text-[22px] tabular-nums">{euros(r.confirme)}</dd>
-              </div>
-            </dl>
-          ) : null}
+        <div className="relative mt-3 h-5">
+          {results.map((x, i) => (
+            <button
+              key={x.month}
+              type="button"
+              tabIndex={-1}
+              onClick={() => choisir(i)}
+              style={i === 0 ? { left: 0 } : i === dernier ? { right: 0 } : { left: `${posX(i)}%`, transform: 'translateX(-50%)' }}
+              className={`absolute whitespace-nowrap text-[12px] md:text-[13px] uppercase tracking-[1.4px] transition-colors ${i === mois ? 'font-semibold text-[#2C2418]' : 'text-[#2C2418]/55'}`}
+            >
+              {x.court}
+            </button>
+          ))}
         </div>
 
         {/* La capture reste disponible, mais ne s'impose plus. */}
-        {r.img ? (
-          <div className="mt-6">
-            <button
-              type="button"
-              aria-expanded={capture}
-              onClick={() => setCapture((c) => !c)}
-              className="min-h-[44px] text-[14px] font-semibold text-[#2C2418] underline decoration-[#A97C30] underline-offset-4"
-            >
-              {capture ? 'Masquer la capture Airbnb' : 'Voir la capture Airbnb'}
-            </button>
-            <AnimatePresence initial={false}>
-              {capture ? (
-                <motion.div
-                  key={r.img}
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="mt-4 overflow-x-auto border border-[#2C2418]/15 bg-white">
-                    <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
-                  </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        ) : null}
+        <div className="mt-8 min-h-[44px]">
+          {r.img ? (
+            <>
+              <button
+                type="button"
+                aria-expanded={capture}
+                onClick={() => { setAuto(false); setCapture((c) => !c); }}
+                className="min-h-[44px] text-[14px] font-semibold text-[#2C2418] underline decoration-[#A97C30] underline-offset-4"
+              >
+                {capture ? 'Masquer la capture Airbnb' : `Voir la capture Airbnb de ${r.month.toLowerCase()}`}
+              </button>
+              <AnimatePresence initial={false}>
+                {capture ? (
+                  <motion.div
+                    key={r.img}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-4 overflow-x-auto border border-[#2C2418]/15 bg-white">
+                      <img src={r.img} alt={r.imgAlt} loading="lazy" className="block h-auto w-full min-w-[760px] md:min-w-0" />
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </>
+          ) : null}
+        </div>
       </div>
     </section>
   );
