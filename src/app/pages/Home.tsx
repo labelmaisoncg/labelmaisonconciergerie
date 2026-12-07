@@ -1612,6 +1612,52 @@ const COMPRIS: { titre: string; texte: string }[] = [
   },
 ];
 
+// Un fil continu, toujours affiché, qui relie la première étape à la dernière.
+// Toujours à l'horizontale : sur une ligne dès la tablette, sur deux lignes sur téléphone.
+function FilEtapes({ titres, icones }: { titres: string[]; icones?: LucideIcon[] }) {
+  const dernier = titres.length - 1;
+  const colonnes = {
+    '--fil-tel': titres.length <= 4 ? titres.length : Math.ceil(titres.length / 2),
+    '--fil-large': titres.length,
+  } as React.CSSProperties;
+  return (
+    <ol
+      style={colonnes}
+      className="mt-8 grid gap-y-7 grid-cols-[repeat(var(--fil-tel),minmax(0,1fr))] sm:grid-cols-[repeat(var(--fil-large),minmax(0,1fr))] lg:mt-10"
+    >
+      {titres.map((titre, n) => (
+        <li key={titre} className={`relative pr-3 lg:pr-4 ${icones ? 'pt-10' : 'pt-6 lg:pt-7'}`}>
+          {n < dernier && (
+            <span
+              aria-hidden="true"
+              className={`absolute left-[5px] h-px w-full bg-[#A97C30]/55 ${icones ? 'top-[12px]' : 'top-[5px]'}`}
+            />
+          )}
+          {icones ? (
+            // L'icône remplace le point : son fond coupe le fil derrière elle.
+            <span aria-hidden="true" className="absolute left-0 top-0 bg-[#FBF9F4] pr-2.5 text-[#A97C30]">
+              {(() => {
+                const Icone = icones[n];
+                return <Icone size={24} strokeWidth={1.6} />;
+              })()}
+            </span>
+          ) : (
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 top-0 h-[11px] w-[11px] rounded-full border border-[#A97C30] ${
+                n === 0 || n === dernier ? 'bg-[#A97C30]' : 'bg-[#FBF9F4]'
+              }`}
+            />
+          )}
+          <span className="block text-[13.5px] font-semibold leading-snug text-[#2C2418] md:text-[14.5px] lg:text-[15.5px]">
+            {titre}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 const VOLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
 const DUREE_VOLET = 6000;
 
@@ -1667,8 +1713,6 @@ function OwnerDetailsSection() {
   };
 
   const titreVolet = 'pr-[68px] font-serif-title text-[24px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
-  const numero = 'font-serif-title text-[22px] md:text-[26px] leading-none text-[#A97C30] tabular-nums';
-  const grandTitre = 'text-[17px] md:text-[20px] font-semibold text-[#2C2418]';
 
   return (
     <section id="proprietaires" className="relative py-[72px] md:py-[110px] bg-[#FBF9F4]">
@@ -1714,40 +1758,19 @@ function OwnerDetailsSection() {
             {/* 1. Ce qui est compris */}
             <div className="w-full shrink-0 snap-start" aria-label={`1 sur 3 : ${VOLETS_PROPRIO[0]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[0]}</h3>
-              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {COMPRIS.map((c, n) => (
-                  <li key={c.titre} className="flex items-baseline gap-4">
-                    <span className={numero}>{String(n + 1).padStart(2, '0')}</span>
-                    <span className={grandTitre}>{c.titre}</span>
-                  </li>
-                ))}
-              </ol>
+              <FilEtapes titres={COMPRIS.map((c) => c.titre)} />
             </div>
 
             {/* 2. Comment ça se passe */}
             <div className="w-full shrink-0 snap-start" aria-label={`2 sur 3 : ${VOLETS_PROPRIO[1]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[1]}</h3>
-              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {steps.map((e) => (
-                  <li key={e.n} className="flex items-baseline gap-4">
-                    <span className={numero}>{e.n}</span>
-                    <span className={grandTitre}>{e.title}</span>
-                  </li>
-                ))}
-              </ol>
+              <FilEtapes titres={steps.map((e) => e.title)} />
             </div>
 
             {/* 3. Pourquoi nous choisir */}
             <div className="w-full shrink-0 snap-start" aria-label={`3 sur 3 : ${VOLETS_PROPRIO[2]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[2]}</h3>
-              <ul className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {values.map((x) => (
-                  <li key={x.n} className="flex items-center gap-4">
-                    <x.icon size={22} className="shrink-0 text-[#A97C30]" />
-                    <span className={grandTitre}>{x.title}</span>
-                  </li>
-                ))}
-              </ul>
+              <FilEtapes titres={values.map((x) => x.title)} icones={values.map((x) => x.icon)} />
             </div>
           </div>
 
