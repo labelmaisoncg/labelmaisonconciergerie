@@ -1612,6 +1612,38 @@ const COMPRIS: { titre: string; texte: string }[] = [
   },
 ];
 
+// Un fil continu, toujours affiché, qui relie la première étape à la dernière :
+// à l'horizontale sur ordinateur, à la verticale sur téléphone.
+function FilEtapes({ titres }: { titres: string[] }) {
+  const dernier = titres.length - 1;
+  return (
+    <ol
+      className="mt-8 flex flex-col lg:mt-10 lg:grid"
+      style={{ gridTemplateColumns: `repeat(${titres.length}, minmax(0, 1fr))` }}
+    >
+      {titres.map((titre, n) => (
+        <li key={titre} className="relative pb-5 pl-7 last:pb-0 lg:pb-0 lg:pl-0 lg:pr-4 lg:pt-7">
+          {n < dernier && (
+            <span
+              aria-hidden="true"
+              className="absolute left-[5px] top-[8px] h-full w-px bg-[#A97C30]/55 lg:top-[5px] lg:h-px lg:w-full"
+            />
+          )}
+          <span
+            aria-hidden="true"
+            className={`absolute left-0 top-[8px] h-[11px] w-[11px] rounded-full border border-[#A97C30] lg:top-0 ${
+              n === 0 || n === dernier ? 'bg-[#A97C30]' : 'bg-[#FBF9F4]'
+            }`}
+          />
+          <span className="block text-[16px] font-semibold leading-snug text-[#2C2418] lg:text-[15.5px]">
+            {titre}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 const VOLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
 const DUREE_VOLET = 6000;
 
@@ -1667,7 +1699,6 @@ function OwnerDetailsSection() {
   };
 
   const titreVolet = 'pr-[68px] font-serif-title text-[24px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
-  const numero = 'font-serif-title text-[22px] md:text-[26px] leading-none text-[#A97C30] tabular-nums';
   const grandTitre = 'text-[17px] md:text-[20px] font-semibold text-[#2C2418]';
 
   return (
@@ -1714,27 +1745,13 @@ function OwnerDetailsSection() {
             {/* 1. Ce qui est compris */}
             <div className="w-full shrink-0 snap-start" aria-label={`1 sur 3 : ${VOLETS_PROPRIO[0]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[0]}</h3>
-              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {COMPRIS.map((c, n) => (
-                  <li key={c.titre} className="flex items-baseline gap-4">
-                    <span className={numero}>{String(n + 1).padStart(2, '0')}</span>
-                    <span className={grandTitre}>{c.titre}</span>
-                  </li>
-                ))}
-              </ol>
+              <FilEtapes titres={COMPRIS.map((c) => c.titre)} />
             </div>
 
             {/* 2. Comment ça se passe */}
             <div className="w-full shrink-0 snap-start" aria-label={`2 sur 3 : ${VOLETS_PROPRIO[1]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[1]}</h3>
-              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {steps.map((e) => (
-                  <li key={e.n} className="flex items-baseline gap-4">
-                    <span className={numero}>{e.n}</span>
-                    <span className={grandTitre}>{e.title}</span>
-                  </li>
-                ))}
-              </ol>
+              <FilEtapes titres={steps.map((e) => e.title)} />
             </div>
 
             {/* 3. Pourquoi nous choisir */}
