@@ -1612,22 +1612,63 @@ const COMPRIS: { titre: string; texte: string }[] = [
   },
 ];
 
-const ONGLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
+const VOLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
+const DUREE_VOLET = 6000;
 
-// Section courte : un titre, trois onglets, un seul panneau visible à la fois. Les
-// panneaux masqués restent dans la page (lisibles par les moteurs). Les ancres du
-// menu (#process, #valeurs) ouvrent le bon onglet.
+// Section courte : un titre et un carrousel de trois volets qui défilent seuls. Chaque
+// volet ne montre que ses grands titres. On peut aussi glisser au doigt ou toucher un
+// des trois filets. Les ancres du menu (#process, #valeurs) amènent au bon volet.
 function OwnerDetailsSection() {
-  const [onglet, setOnglet] = useState(0);
+  const piste = useRef<HTMLDivElement>(null);
+  const [volet, setVolet] = useState(0);
+  const [pause, setPause] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  const aller = (n: number, doux = true) => {
+    const el = piste.current;
+    if (!el) return;
+    el.scrollTo({ left: n * el.clientWidth, behavior: doux ? 'smooth' : 'auto' });
+  };
+
   useEffect(() => {
     const selon = () => {
-      if (window.location.hash === '#process') setOnglet(1);
-      if (window.location.hash === '#valeurs') setOnglet(2);
+      if (window.location.hash === '#process') aller(1, false);
+      if (window.location.hash === '#valeurs') aller(2, false);
     };
     selon();
     window.addEventListener('hashchange', selon);
     return () => window.removeEventListener('hashchange', selon);
   }, []);
+
+  // Le défilement ne tourne que lorsque la section est à l'écran.
+  useEffect(() => {
+    const el = piste.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.4 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const calme =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const auto = visible && !pause && !calme;
+
+  useEffect(() => {
+    if (!auto) return;
+    const t = window.setTimeout(() => aller((volet + 1) % VOLETS_PROPRIO.length), DUREE_VOLET);
+    return () => window.clearTimeout(t);
+  }, [auto, volet]);
+
+  const surDefilement = () => {
+    const el = piste.current;
+    if (!el) return;
+    const n = Math.round(el.scrollLeft / el.clientWidth);
+    if (n !== volet) setVolet(n);
+  };
+
+  const titreVolet = 'font-serif-title text-[26px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
+  const numero = 'font-serif-title text-[22px] md:text-[26px] leading-none text-[#A97C30] tabular-nums';
+  const grandTitre = 'text-[17px] md:text-[20px] font-semibold text-[#2C2418]';
 
   return (
     <section id="proprietaires" className="relative py-[72px] md:py-[110px] bg-[#FBF9F4]">
@@ -1638,97 +1679,99 @@ function OwnerDetailsSection() {
           eyebrow="Pour les propriétaires"
           title={<>Ce que comprend la commission de <em className="font-serif-italic font-bold text-[#A97C30] not-italic">10&nbsp;%</em></>}
         />
-        <p className="mt-4 max-w-2xl text-[15px] md:text-[16px] text-neutral-700 leading-relaxed">
-          Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage.
-          Pas de frais d’entrée, pas d’abonnement.
-        </p>
 
-        <div role="tablist" aria-label="Pour les propriétaires" className="mt-8 flex flex-wrap gap-2">
-          {ONGLETS_PROPRIO.map((nom, n) => (
-            <button
-              key={nom}
-              type="button"
-              role="tab"
-              aria-selected={n === onglet}
-              onClick={() => setOnglet(n)}
-              className={`min-h-[44px] rounded-full border px-5 text-[14px] font-semibold transition-colors ${
-                n === onglet
-                  ? 'border-[#403118] bg-[#403118] text-white'
-                  : 'border-[#E6DDC9] bg-white text-[#403118] hover:border-[#A97C30]'
-              }`}
-            >
-              {nom}
-            </button>
-          ))}
-        </div>
+        <div
+          role="group"
+          aria-roledescription="carrousel"
+          aria-label="Pour les propriétaires"
+          onPointerEnter={() => setPause(true)}
+          onPointerLeave={() => setPause(false)}
+          onTouchStart={() => setPause(true)}
+          onFocusCapture={() => setPause(true)}
+          onBlurCapture={() => setPause(false)}
+          className="mt-10 border-t border-[#E6DDC9] pt-8 md:pt-10"
+        >
+          <div
+            ref={piste}
+            onScroll={surDefilement}
+            style={{ scrollbarWidth: 'none' }}
+            className="flex snap-x snap-mandatory overflow-x-auto [&::-webkit-scrollbar]:hidden"
+          >
+            {/* 1. Ce qui est compris */}
+            <div className="w-full shrink-0 snap-start" aria-label={`1 sur 3 : ${VOLETS_PROPRIO[0]}`}>
+              <h3 className={titreVolet}>{VOLETS_PROPRIO[0]}</h3>
+              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
+                {COMPRIS.map((c, n) => (
+                  <li key={c.titre} className="flex items-baseline gap-4">
+                    <span className={numero}>{String(n + 1).padStart(2, '0')}</span>
+                    <span className={grandTitre}>{c.titre}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
 
-        <div className="mt-8 rounded-[22px] border border-[#E6DDC9] bg-white p-6 md:p-9">
-          {/* 1. Ce qui est compris */}
-          <div role="tabpanel" hidden={onglet !== 0}>
-            <ol className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
-              {COMPRIS.map((c, n) => (
-                <li key={c.titre} className="flex gap-4">
-                  <span className="font-serif-title text-[20px] leading-none text-[#A97C30] tabular-nums">
-                    {String(n + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <h3 className="text-[16px] font-bold text-[#2C2418]">{c.titre}</h3>
-                    <p className="mt-1 text-[14.5px] text-neutral-700 leading-relaxed">{c.texte}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 border-t border-[#E6DDC9] pt-4 text-[14px] text-neutral-600 leading-relaxed">
-              Pour garantir un accueil impeccable à chaque voyageur, le ménage est piloté avec{' '}
-              <a
-                href="https://bnbcleaning.fr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#7C561D] underline underline-offset-4 hover:text-[#403118]"
+            {/* 2. Comment ça se passe */}
+            <div className="w-full shrink-0 snap-start" aria-label={`2 sur 3 : ${VOLETS_PROPRIO[1]}`}>
+              <h3 className={titreVolet}>{VOLETS_PROPRIO[1]}</h3>
+              <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
+                {steps.map((e) => (
+                  <li key={e.n} className="flex items-baseline gap-4">
+                    <span className={numero}>{e.n}</span>
+                    <span className={grandTitre}>{e.title}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* 3. Pourquoi nous choisir */}
+            <div className="w-full shrink-0 snap-start" aria-label={`3 sur 3 : ${VOLETS_PROPRIO[2]}`}>
+              <h3 className={titreVolet}>{VOLETS_PROPRIO[2]}</h3>
+              <ul className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
+                {values.map((x) => (
+                  <li key={x.n} className="flex items-center gap-4">
+                    <x.icon size={22} className="shrink-0 text-[#A97C30]" />
+                    <span className={grandTitre}>{x.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Trois filets : celui du volet affiché se remplit le temps de sa lecture. */}
+          <div className="mt-9 flex gap-3">
+            {VOLETS_PROPRIO.map((nom, n) => (
+              <button
+                key={nom}
+                type="button"
+                onClick={() => aller(n)}
+                aria-label={`Afficher : ${nom}`}
+                aria-current={n === volet}
+                className="group flex-1 py-3 text-left"
               >
-                bnbcleaning.fr
-              </a>
-              , une plateforme dédiée à l’automatisation du ménage en location courte durée :
-              interventions déclenchées automatiquement entre deux séjours, agents professionnels,
-              photos et checklist de contrôle, linge renouvelé à chaque rotation.
-            </p>
+                <span className="block h-px w-full overflow-hidden bg-[#D9CFB8]">
+                  <span
+                    key={`${n}-${volet}-${auto}`}
+                    className="block h-full origin-left bg-[#A97C30]"
+                    style={
+                      n === volet
+                        ? auto
+                          ? { animation: `voletProprio ${DUREE_VOLET}ms linear forwards` }
+                          : undefined
+                        : { transform: 'scaleX(0)' }
+                    }
+                  />
+                </span>
+                <span
+                  className={`mt-3 block text-[12.5px] md:text-[13px] transition-colors ${
+                    n === volet ? 'text-[#2C2418]' : 'text-neutral-500 group-hover:text-[#2C2418]'
+                  }`}
+                >
+                  {nom}
+                </span>
+              </button>
+            ))}
           </div>
-
-          {/* 2. Comment ça se passe */}
-          <div role="tabpanel" hidden={onglet !== 1}>
-            <p className="max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
-              Cinq étapes, du premier échange au relevé mensuel. Vous savez à tout moment où en est votre logement.
-            </p>
-            <ol className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-5 md:gap-4">
-              {steps.map((e) => (
-                <li key={e.n} className="border-t-2 border-[#A97C30] pt-4">
-                  <span className="font-serif-title text-[20px] text-[#A97C30] tabular-nums">{e.n}</span>
-                  <h3 className="mt-1 text-[16px] font-bold text-[#2C2418]">{e.title}</h3>
-                  <p className="mt-1.5 text-[14px] text-neutral-700 leading-relaxed">{e.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* 3. Pourquoi nous choisir */}
-          <div role="tabpanel" hidden={onglet !== 2}>
-            <p className="max-w-2xl text-[15px] text-neutral-700 leading-relaxed">
-              Quatre raisons pour lesquelles des propriétaires nous confient leur logement.
-            </p>
-            <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-              {values.map((x) => (
-                <li key={x.n} className="flex gap-4">
-                  <x.icon size={22} className="mt-0.5 shrink-0 text-[#A97C30]" />
-                  <div>
-                    <h3 className="text-[16px] font-bold text-[#2C2418]">
-                      {x.title} · <span className="font-normal">{x.lead}</span>
-                    </h3>
-                    <p className="mt-1 text-[15px] text-neutral-700 leading-relaxed">{x.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <style>{'@keyframes voletProprio{from{transform:scaleX(0)}to{transform:scaleX(1)}}'}</style>
         </div>
       </div>
     </section>

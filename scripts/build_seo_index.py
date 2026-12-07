@@ -100,6 +100,9 @@ HUBS = {"/conciergerie-airbnb-france", "/conciergerie-airbnb-paris",
         "/idee-deco-chambre-luxe"}
 
 
+HORS_SITEMAP = {"/linge"}
+
+
 def inventaire() -> tuple:
     """Retourne (pages curées, pages auto-générées) sous forme d'URL absolues."""
     cures, autos = [], []
@@ -107,6 +110,9 @@ def inventaire() -> tuple:
         rel = p.relative_to(C.OUT)
         url = "/" + (str(rel.parent) if rel.name == "index.html" else str(rel)[:-5])
         url = url.replace("/.", "").rstrip("/") or "/"
+        # Hors sitemap : fichier de validation Google et outil interne de l'équipe.
+        if rel.name.startswith("google") or url in HORS_SITEMAP:
+            continue
         auto = C.MARQUEUR_AUTO in p.read_text(encoding="utf-8")[:200]
         (autos if auto else cures).append(url)
     return cures, autos
