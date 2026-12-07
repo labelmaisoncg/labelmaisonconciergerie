@@ -248,9 +248,6 @@ function PreuveRevenus() {
 
         <motion.div {...fadeUp} className="lg:text-center">
           <p className="font-serif-italic text-[88px] md:text-[128px] leading-[0.95]" style={{ color: GOLD }}>+97 %</p>
-          <p className="mt-2 font-serif-italic text-[18px] md:text-[20px]" style={{ color: INK_2 }}>
-            de revenus, sur le même mois
-          </p>
           <p className="mt-4 text-[14px]" style={{ color: INK_2 }}>
             Novembre 2025 : 1 243 € · Novembre 2026 : 2 452 €
           </p>
