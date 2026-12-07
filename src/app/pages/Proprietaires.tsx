@@ -110,7 +110,6 @@ export function Proprietaires() {
             className="md:text-center"
           >
             <p className="font-serif-italic text-[88px] md:text-[128px] leading-[0.95] text-[#A97C30]">+97 %</p>
-            <p className="mt-2 font-serif-italic text-[18px] md:text-[20px] text-[#2C2418]/75">de revenus, sur le même mois</p>
           </motion.div>
         </div>
       </Section>
