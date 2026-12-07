@@ -28,6 +28,13 @@ import {
   ShieldCheck,
   Feather,
   Play,
+  FileText,
+  Tag,
+  MessageCircle,
+  KeyRound,
+  Sparkles,
+  Wrench,
+  ClipboardList,
   type LucideIcon,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -1649,7 +1656,7 @@ function FilEtapes({ titres, icones }: { titres: string[]; icones?: LucideIcon[]
               }`}
             />
           )}
-          <span className="block text-[13.5px] font-semibold leading-snug text-[#2C2418] md:text-[14.5px] lg:text-[15.5px]">
+          <span className="block text-[13px] font-semibold leading-snug text-[#2C2418] md:text-[14.5px] lg:text-[15.5px]">
             {titre}
           </span>
         </li>
@@ -1657,6 +1664,9 @@ function FilEtapes({ titres, icones }: { titres: string[]; icones?: LucideIcon[]
     </ol>
   );
 }
+
+// Une icône par étape de « Ce qui est compris », dans l'ordre de COMPRIS.
+const ICONES_COMPRIS: LucideIcon[] = [FileText, Tag, MessageCircle, KeyRound, Sparkles, Wrench, ClipboardList];
 
 const VOLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
 const DUREE_VOLET = 6000;
@@ -1743,7 +1753,7 @@ function OwnerDetailsSection() {
                 type="button"
                 onClick={() => aller((volet + sens + VOLETS_PROPRIO.length) % VOLETS_PROPRIO.length)}
                 aria-label={sens < 0 ? 'Volet précédent' : 'Volet suivant'}
-                className="flex h-11 w-8 items-center justify-center text-[#2C2418]/35 md:w-11 transition-colors hover:text-[#A97C30]"
+                className="flex h-11 w-8 items-center justify-center text-[#2C2418]/35 outline-none focus-visible:text-[#A97C30] md:w-11 transition-colors hover:text-[#A97C30]"
               >
                 {sens < 0 ? <ChevronLeft size={26} strokeWidth={1.25} /> : <ChevronRight size={26} strokeWidth={1.25} />}
               </button>
@@ -1758,7 +1768,7 @@ function OwnerDetailsSection() {
             {/* 1. Ce qui est compris */}
             <div className="w-full shrink-0 snap-start" aria-label={`1 sur 3 : ${VOLETS_PROPRIO[0]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[0]}</h3>
-              <FilEtapes titres={COMPRIS.map((c) => c.titre)} />
+              <FilEtapes titres={COMPRIS.map((c) => c.titre)} icones={ICONES_COMPRIS} />
             </div>
 
             {/* 2. Comment ça se passe */}
