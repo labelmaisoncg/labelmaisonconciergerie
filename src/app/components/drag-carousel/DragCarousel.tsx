@@ -95,7 +95,6 @@ export function DragCarousel({
     <div className={`${styles.wrapper} ${className ?? ''}`}>
       {showIndicator && (
         <div className={styles.indicator}>
-          <span className={styles.pulseDot} />
           {String(realIdx + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
         </div>
       )}
