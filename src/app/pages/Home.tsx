@@ -35,6 +35,9 @@ import {
   Sparkles,
   Wrench,
   ClipboardList,
+  Globe,
+  CalendarCheck,
+  BarChart3,
   type LucideIcon,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -1667,6 +1670,8 @@ function FilEtapes({ titres, icones }: { titres: string[]; icones?: LucideIcon[]
 
 // Une icône par étape de « Ce qui est compris », dans l'ordre de COMPRIS.
 const ICONES_COMPRIS: LucideIcon[] = [FileText, Tag, MessageCircle, KeyRound, Sparkles, Wrench, ClipboardList];
+// Une icône par étape de « Comment ça se passe », dans l'ordre de steps.
+const ICONES_ETAPES: LucideIcon[] = [Phone, HomeIcon, Globe, CalendarCheck, BarChart3];
 
 const VOLETS_PROPRIO = ['Ce qui est compris', 'Comment ça se passe', 'Pourquoi nous choisir'];
 const DUREE_VOLET = 6000;
@@ -1774,7 +1779,7 @@ function OwnerDetailsSection() {
             {/* 2. Comment ça se passe */}
             <div className="w-full shrink-0 snap-start" aria-label={`2 sur 3 : ${VOLETS_PROPRIO[1]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[1]}</h3>
-              <FilEtapes titres={steps.map((e) => e.title)} />
+              <FilEtapes titres={steps.map((e) => e.title)} icones={ICONES_ETAPES} />
             </div>
 
             {/* 3. Pourquoi nous choisir */}
