@@ -1612,30 +1612,44 @@ const COMPRIS: { titre: string; texte: string }[] = [
   },
 ];
 
-// Un fil continu, toujours affiché, qui relie la première étape à la dernière :
-// à l'horizontale sur ordinateur, à la verticale sur téléphone.
-function FilEtapes({ titres }: { titres: string[] }) {
+// Un fil continu, toujours affiché, qui relie la première étape à la dernière.
+// Toujours à l'horizontale : sur une ligne dès la tablette, sur deux lignes sur téléphone.
+function FilEtapes({ titres, icones }: { titres: string[]; icones?: LucideIcon[] }) {
   const dernier = titres.length - 1;
+  const colonnes = {
+    '--fil-tel': titres.length <= 4 ? titres.length : Math.ceil(titres.length / 2),
+    '--fil-large': titres.length,
+  } as React.CSSProperties;
   return (
     <ol
-      className="mt-8 flex flex-col lg:mt-10 lg:grid"
-      style={{ gridTemplateColumns: `repeat(${titres.length}, minmax(0, 1fr))` }}
+      style={colonnes}
+      className="mt-8 grid gap-y-7 grid-cols-[repeat(var(--fil-tel),minmax(0,1fr))] sm:grid-cols-[repeat(var(--fil-large),minmax(0,1fr))] lg:mt-10"
     >
       {titres.map((titre, n) => (
-        <li key={titre} className="relative pb-5 pl-7 last:pb-0 lg:pb-0 lg:pl-0 lg:pr-4 lg:pt-7">
+        <li key={titre} className={`relative pr-3 lg:pr-4 ${icones ? 'pt-10' : 'pt-6 lg:pt-7'}`}>
           {n < dernier && (
             <span
               aria-hidden="true"
-              className="absolute left-[5px] top-[8px] h-full w-px bg-[#A97C30]/55 lg:top-[5px] lg:h-px lg:w-full"
+              className={`absolute left-[5px] h-px w-full bg-[#A97C30]/55 ${icones ? 'top-[12px]' : 'top-[5px]'}`}
             />
           )}
-          <span
-            aria-hidden="true"
-            className={`absolute left-0 top-[8px] h-[11px] w-[11px] rounded-full border border-[#A97C30] lg:top-0 ${
-              n === 0 || n === dernier ? 'bg-[#A97C30]' : 'bg-[#FBF9F4]'
-            }`}
-          />
-          <span className="block text-[16px] font-semibold leading-snug text-[#2C2418] lg:text-[15.5px]">
+          {icones ? (
+            // L'icône remplace le point : son fond coupe le fil derrière elle.
+            <span aria-hidden="true" className="absolute left-0 top-0 bg-[#FBF9F4] pr-2.5 text-[#A97C30]">
+              {(() => {
+                const Icone = icones[n];
+                return <Icone size={24} strokeWidth={1.6} />;
+              })()}
+            </span>
+          ) : (
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 top-0 h-[11px] w-[11px] rounded-full border border-[#A97C30] ${
+                n === 0 || n === dernier ? 'bg-[#A97C30]' : 'bg-[#FBF9F4]'
+              }`}
+            />
+          )}
+          <span className="block text-[13.5px] font-semibold leading-snug text-[#2C2418] md:text-[14.5px] lg:text-[15.5px]">
             {titre}
           </span>
         </li>
@@ -1699,7 +1713,6 @@ function OwnerDetailsSection() {
   };
 
   const titreVolet = 'pr-[68px] font-serif-title text-[24px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
-  const grandTitre = 'text-[17px] md:text-[20px] font-semibold text-[#2C2418]';
 
   return (
     <section id="proprietaires" className="relative py-[72px] md:py-[110px] bg-[#FBF9F4]">
@@ -1757,14 +1770,7 @@ function OwnerDetailsSection() {
             {/* 3. Pourquoi nous choisir */}
             <div className="w-full shrink-0 snap-start" aria-label={`3 sur 3 : ${VOLETS_PROPRIO[2]}`}>
               <h3 className={titreVolet}>{VOLETS_PROPRIO[2]}</h3>
-              <ul className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-10 lg:grid-cols-4">
-                {values.map((x) => (
-                  <li key={x.n} className="flex items-center gap-4">
-                    <x.icon size={22} className="shrink-0 text-[#A97C30]" />
-                    <span className={grandTitre}>{x.title}</span>
-                  </li>
-                ))}
-              </ul>
+              <FilEtapes titres={values.map((x) => x.title)} icones={values.map((x) => x.icon)} />
             </div>
           </div>
 
