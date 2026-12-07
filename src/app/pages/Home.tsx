@@ -11,6 +11,8 @@ import {
   Instagram,
   Music,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Send,
   CheckCircle2,
   Home as HomeIcon,
@@ -1664,7 +1666,7 @@ function OwnerDetailsSection() {
     if (n !== volet) setVolet(n);
   };
 
-  const titreVolet = 'font-serif-title text-[26px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
+  const titreVolet = 'pr-[68px] font-serif-title text-[24px] md:text-[34px] font-normal leading-tight text-[#2C2418]';
   const numero = 'font-serif-title text-[22px] md:text-[26px] leading-none text-[#A97C30] tabular-nums';
   const grandTitre = 'text-[17px] md:text-[20px] font-semibold text-[#2C2418]';
 
@@ -1687,8 +1689,22 @@ function OwnerDetailsSection() {
           onTouchStart={() => setPause(true)}
           onFocusCapture={() => setPause(true)}
           onBlurCapture={() => setPause(false)}
-          className="mt-10 border-t border-[#E6DDC9] pt-8 md:pt-10"
+          className="relative mt-10 border-t border-[#E6DDC9] pt-8 md:pt-10"
         >
+          {/* Flèches discrètes, sans fond, pour passer d'un volet à l'autre. */}
+          <div className="absolute right-0 top-6 z-10 flex md:top-8">
+            {[-1, 1].map((sens) => (
+              <button
+                key={sens}
+                type="button"
+                onClick={() => aller((volet + sens + VOLETS_PROPRIO.length) % VOLETS_PROPRIO.length)}
+                aria-label={sens < 0 ? 'Volet précédent' : 'Volet suivant'}
+                className="flex h-11 w-8 items-center justify-center text-[#2C2418]/35 md:w-11 transition-colors hover:text-[#A97C30]"
+              >
+                {sens < 0 ? <ChevronLeft size={26} strokeWidth={1.25} /> : <ChevronRight size={26} strokeWidth={1.25} />}
+              </button>
+            ))}
+          </div>
           <div
             ref={piste}
             onScroll={surDefilement}
