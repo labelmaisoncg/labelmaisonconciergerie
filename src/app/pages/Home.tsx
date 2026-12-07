@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { DragCarousel } from '../components/drag-carousel/DragCarousel';
 
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
 const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
@@ -2201,108 +2202,183 @@ function ProofLightbox({ item, onClose }: { item: ProofItem; onClose: () => void
 }
 
 // Carte compacte pour la colonne verticale (screenshots clients)
-// Preuves : les vrais messages de clients, puis quelques vidéos tournées par l'équipe.
-// Pas de cartes ni de badges : des images à filet fin, une légende, un clic pour agrandir.
+// Wrapper qui rend la carte cliquable sans déclencher après un glissement
+function ClickableCard({
+  children,
+  onClick,
+  ariaLabel,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  ariaLabel: string;
+}) {
+  const startRef = useRef({ x: 0, y: 0, dragged: false });
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      className="cursor-pointer h-full outline-none focus-visible:ring-2 focus-visible:ring-[#A97C30] focus-visible:ring-offset-2 rounded-[6px]"
+      onPointerDown={(e) => {
+        startRef.current = { x: e.clientX, y: e.clientY, dragged: false };
+      }}
+      onPointerMove={(e) => {
+        const { x, y } = startRef.current;
+        if (Math.abs(e.clientX - x) > 6 || Math.abs(e.clientY - y) > 6) {
+          startRef.current.dragged = true;
+        }
+      }}
+      onClick={() => {
+        if (!startRef.current.dragged) onClick();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Colonne des vrais messages de clients : elle défile seule, de bas en haut.
+// Chaque message est montré tel quel, sans carte ni badge.
+function VerticalProofColumn({
+  items,
+  onSelect,
+}: {
+  items: Extract<ProofItem, { kind: 'screenshot' }>[];
+  onSelect: (i: ProofItem) => void;
+}) {
+  const doubled = [...items, ...items];
+  return (
+    <div
+      className="proof-vscroll-wrap relative h-[480px] md:h-[560px] overflow-hidden mx-auto w-full max-w-[400px]"
+      style={{
+        maskImage:
+          'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+        WebkitMaskImage:
+          'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+      }}
+    >
+      <div className="proof-vscroll flex flex-col">
+        {doubled.map((item, i) => (
+          <div key={i} className="mb-4">
+            <ClickableCard
+              ariaLabel={`Agrandir le message : ${item.caption}`}
+              onClick={() => onSelect(item)}
+            >
+              <img
+                src={item.image}
+                alt={i < items.length ? item.caption : ''}
+                loading="lazy"
+                className="block w-full h-auto max-h-[380px] object-cover object-top rounded-[6px] ring-1 ring-inset ring-[#2C2418]/15"
+              />
+            </ClickableCard>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Preuves : à gauche les messages de clients qui défilent, à droite les vidéos de
+// l'équipe à faire glisser. Uniquement de vraies images : ni badge, ni vignette factice.
 function ProofSection() {
   const [active, setActive] = useState<ProofItem | null>(null);
-  const messages = proofs.filter((p) => p.kind === 'screenshot');
+  const messages = proofs.filter(
+    (p): p is Extract<ProofItem, { kind: 'screenshot' }> => p.kind === 'screenshot',
+  );
   const podcasts = proofs.filter((p) => p.kind === 'youtube');
-  const bande =
-    'mt-6 -mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden';
-  const sousTitre = 'text-[12px] font-semibold uppercase tracking-[0.24em] text-[#7C561D]';
+  const sousTitre = 'font-serif-title text-[22px] md:text-[26px] leading-tight text-[#2C2418]';
   const lien =
     'font-semibold text-[#7C561D] underline underline-offset-4 decoration-[#A97C30]/40 hover:text-[#403118]';
 
   return (
     <section className="py-[72px] md:py-[110px] bg-[#F7F4EE]">
       <div className="max-w-[1152px] mx-auto px-6">
-        <SectionHeader
-          eyebrow="Preuves et coulisses"
-          title={<>Ils adorent, <span className="font-serif-italic font-bold text-[#A97C30]">pourquoi pas vous&nbsp;?</span></>}
-        />
-
-        <div className="mt-10 border-t border-[#E6DDC9] pt-8 md:mt-12 md:pt-10">
-          <h3 className={sousTitre}>Messages de clients</h3>
-          <div className={bande} style={{ scrollbarWidth: 'none' }}>
-            {messages.map((m, n) => (
-              <motion.button
-                key={m.kind === 'screenshot' ? m.image : n}
-                type="button"
-                onClick={() => setActive(m)}
-                aria-label={`Agrandir le message : ${m.caption}`}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: n * 0.1 }}
-                className="group shrink-0 snap-start text-left"
-              >
-                {m.kind === 'screenshot' && (
-                  <img
-                    src={m.image}
-                    alt={m.caption}
-                    loading="lazy"
-                    className="h-[230px] w-auto rounded-[3px] ring-1 ring-[#2C2418]/15 transition-opacity group-hover:opacity-90 md:h-[280px]"
-                  />
-                )}
-              </motion.button>
-            ))}
-          </div>
+        <div className="text-center">
+          <span className="block text-[#7C561D] text-[12px] font-semibold uppercase tracking-[0.24em]">
+            Preuves et coulisses
+          </span>
+          <span className="mt-3 block mx-auto h-px w-16 bg-[#a8813a]" />
+          <h2 className="mt-5 font-serif-title text-[34px] md:text-[52px] font-normal leading-[1.08]">
+            Ils adorent,{' '}
+            <span className="font-serif-italic font-bold text-[#A97C30]">pourquoi pas vous&nbsp;?</span>
+          </h2>
         </div>
 
-        <div className="mt-10 border-t border-[#E6DDC9] pt-8 md:mt-12 md:pt-10">
-          <h3 className={sousTitre}>En coulisses</h3>
-          <div className={bande} style={{ scrollbarWidth: 'none' }}>
-            {proofVideos.map((v, n) => (
-              <motion.button
-                key={v.kind === 'localvideo' ? v.src : n}
-                type="button"
-                onClick={() => setActive(v)}
-                aria-label={`Lire la vidéo : ${v.label}`}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: n * 0.08 }}
-                className="group w-[150px] shrink-0 snap-start text-left md:w-[158px]"
-              >
-                <span className="relative block overflow-hidden rounded-[3px] ring-1 ring-[#2C2418]/15">
-                  {v.kind === 'localvideo' && (
-                    <img
-                      src={v.poster}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  )}
-                  <span className="absolute bottom-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#1A140C]/70 text-white">
-                    <Play size={13} className="translate-x-[1px] fill-current" />
-                  </span>
-                </span>
-                <span className="mt-3 block font-serif-title text-[15px] leading-snug text-[#2C2418]">
-                  {v.label}
-                </span>
-              </motion.button>
-            ))}
+        <div className="mt-10 md:mt-14 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-10 items-start">
+          {/* À gauche : les messages de clients */}
+          <div>
+            <VerticalProofColumn items={messages} onSelect={setActive} />
+            <h3 className={`mt-6 text-center ${sousTitre}`}>Ils nous font confiance</h3>
           </div>
 
-          <p className="mt-8 text-[14.5px] leading-relaxed text-neutral-700">
-            La suite sur{' '}
-            <a href="https://www.instagram.com/labelmaisoncg/" target="_blank" rel="noopener noreferrer" className={lien}>
-              Instagram
-            </a>
-            ,{' '}
-            <a href="https://www.tiktok.com/@labelmaisoncg" target="_blank" rel="noopener noreferrer" className={lien}>
-              TikTok
-            </a>
-            {podcasts.length > 0 && (
-              <>
-                {' '}et dans{' '}
-                <button type="button" onClick={() => setActive(podcasts[0])} className={lien}>
-                  notre podcast
-                </button>
-              </>
-            )}
-            .
-          </p>
+          {/* À droite : les vidéos de l'équipe */}
+          <div>
+            <div className="-mx-2">
+              <DragCarousel
+                count={proofVideos.length}
+                cardWidth={250}
+                loop
+                ariaLabel="Coulisses Label Maison, faites glisser pour explorer"
+                renderCard={({ index, isCenter }) => {
+                  const v = proofVideos[index];
+                  return (
+                    <ClickableCard ariaLabel={`Lire la vidéo : ${v.label}`} onClick={() => setActive(v)}>
+                      <div
+                        className="transition-all duration-500"
+                        style={{ transform: isCenter ? 'scale(1)' : 'scale(0.9)', opacity: isCenter ? 1 : 0.55 }}
+                      >
+                        <span className="relative block overflow-hidden rounded-[6px] ring-1 ring-inset ring-[#2C2418]/15">
+                          {v.kind === 'localvideo' && (
+                            <img
+                              src={v.poster}
+                              alt=""
+                              draggable={false}
+                              loading="lazy"
+                              className="aspect-[9/16] w-full object-cover"
+                            />
+                          )}
+                          <span className="absolute inset-0 bg-gradient-to-t from-[#1A140C]/65 via-transparent to-transparent" />
+                          <span className="absolute bottom-4 left-4 right-4 flex items-center gap-3 text-white">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/70">
+                              <Play size={13} className="translate-x-[1px] fill-current" />
+                            </span>
+                            <span className="font-serif-title text-[17px] leading-tight">{v.label}</span>
+                          </span>
+                        </span>
+                      </div>
+                    </ClickableCard>
+                  );
+                }}
+              />
+            </div>
+            <h3 className={`mt-6 text-center ${sousTitre}`}>Dans les coulisses</h3>
+            <p className="mt-2 text-center text-[14.5px] leading-relaxed text-neutral-700">
+              La suite sur{' '}
+              <a href="https://www.instagram.com/labelmaisoncg/" target="_blank" rel="noopener noreferrer" className={lien}>
+                Instagram
+              </a>
+              ,{' '}
+              <a href="https://www.tiktok.com/@labelmaisoncg" target="_blank" rel="noopener noreferrer" className={lien}>
+                TikTok
+              </a>
+              {podcasts.length > 0 && (
+                <>
+                  {' '}et dans{' '}
+                  <button type="button" onClick={() => setActive(podcasts[0])} className={lien}>
+                    notre podcast
+                  </button>
+                </>
+              )}
+              .
+            </p>
+          </div>
         </div>
       </div>
 
