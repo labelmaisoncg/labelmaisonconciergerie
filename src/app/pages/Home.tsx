@@ -2293,6 +2293,13 @@ function ProofSection() {
     (p): p is Extract<ProofItem, { kind: 'screenshot' }> => p.kind === 'screenshot',
   );
   const podcasts = proofs.filter((p) => p.kind === 'youtube');
+  // Trois TikTok intercalés entre les vidéos de l'équipe (une vidéo sur trois).
+  const tiktoks = proofs.filter((p) => p.kind === 'tiktok').slice(0, 3);
+  const videos: ProofItem[] = [];
+  proofVideos.forEach((v, n) => {
+    videos.push(v);
+    if (n % 2 === 1 && tiktoks[(n - 1) / 2]) videos.push(tiktoks[(n - 1) / 2]);
+  });
   const sousTitre = 'font-serif-title text-[22px] md:text-[26px] leading-tight text-[#2C2418]';
   const lien =
     'font-semibold text-[#7C561D] underline underline-offset-4 decoration-[#A97C30]/40 hover:text-[#403118]';
@@ -2314,22 +2321,24 @@ function ProofSection() {
         <div className="mt-10 md:mt-14 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-10 items-start">
           {/* À gauche : les messages de clients */}
           <div>
+            <h3 className={`mb-6 text-center ${sousTitre}`}>Ils nous font confiance</h3>
             <VerticalProofColumn items={messages} onSelect={setActive} />
-            <h3 className={`mt-6 text-center ${sousTitre}`}>Ils nous font confiance</h3>
           </div>
 
           {/* À droite : les vidéos de l'équipe */}
           <div>
+            <h3 className={`mb-6 text-center ${sousTitre}`}>Dans les coulisses</h3>
             <div className="-mx-2">
               <DragCarousel
-                count={proofVideos.length}
+                count={videos.length}
                 cardWidth={250}
                 loop
                 ariaLabel="Coulisses Label Maison, faites glisser pour explorer"
                 renderCard={({ index, isCenter }) => {
-                  const v = proofVideos[index];
+                  const v = videos[index];
+                  const titre = v.kind === 'tiktok' ? v.caption.split('· ').pop() ?? v.label : v.label;
                   return (
-                    <ClickableCard ariaLabel={`Lire la vidéo : ${v.label}`} onClick={() => setActive(v)}>
+                    <ClickableCard ariaLabel={`Lire la vidéo : ${titre}`} onClick={() => setActive(v)}>
                       <div
                         className="transition-all duration-500"
                         style={{ transform: isCenter ? 'scale(1)' : 'scale(0.9)', opacity: isCenter ? 1 : 0.55 }}
@@ -2344,12 +2353,25 @@ function ProofSection() {
                               className="aspect-[9/16] w-full object-cover"
                             />
                           )}
+                          {v.kind === 'tiktok' && (
+                            <span className="flex aspect-[9/16] w-full flex-col justify-between bg-[#1A140C] p-4 text-white">
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9BE8A]">
+                                TikTok
+                              </span>
+                              <span className="font-serif-italic text-[26px] leading-[1.1] text-[#F3EAD6]">
+                                {titre}
+                              </span>
+                              <span className="h-9" aria-hidden="true" />
+                            </span>
+                          )}
                           <span className="absolute inset-0 bg-gradient-to-t from-[#1A140C]/65 via-transparent to-transparent" />
                           <span className="absolute bottom-4 left-4 right-4 flex items-center gap-3 text-white">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/70">
                               <Play size={13} className="translate-x-[1px] fill-current" />
                             </span>
-                            <span className="font-serif-title text-[17px] leading-tight">{v.label}</span>
+                            <span className="font-serif-title text-[17px] leading-tight">
+                              {v.kind === 'tiktok' ? '@labelmaisoncg' : v.label}
+                            </span>
                           </span>
                         </span>
                       </div>
@@ -2358,8 +2380,7 @@ function ProofSection() {
                 }}
               />
             </div>
-            <h3 className={`mt-6 text-center ${sousTitre}`}>Dans les coulisses</h3>
-            <p className="mt-2 text-center text-[14.5px] leading-relaxed text-neutral-700">
+            <p className="mt-6 text-center text-[14.5px] leading-relaxed text-neutral-700">
               La suite sur{' '}
               <a href="https://www.instagram.com/labelmaisoncg/" target="_blank" rel="noopener noreferrer" className={lien}>
                 Instagram
