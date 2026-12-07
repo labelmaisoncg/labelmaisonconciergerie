@@ -25,10 +25,10 @@ import {
   TrendingUp,
   ShieldCheck,
   Feather,
+  Play,
   type LucideIcon,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { DragCarousel } from '../components/drag-carousel/DragCarousel';
 
 const PHONE_DISPLAY = '+33 7 49 54 83 55';
 const PHONE_HREF = 'https://wa.me/33749548355'; // le bouton téléphone ouvre WhatsApp
@@ -1210,9 +1210,6 @@ function ResultsSection() {
                 rendu={(v) => `+${Math.round(v)} %`}
               />
             </motion.p>
-            <p className="mt-2 font-serif-italic text-[18px] md:text-[20px] text-[#2C2418]/75">
-              de revenus, sur le même mois
-            </p>
           </div>
 
           {/* Le diagramme : la courbe monte d'une année à l'autre */}
@@ -2083,232 +2080,6 @@ const proofs: ProofItem[] = [
   },
 ];
 
-function PlatformBadge({ kind }: { kind: ProofItem['kind'] }) {
-  if (kind === 'youtube') {
-    return (
-      <span className="inline-flex items-center gap-1 bg-[#FF0000] text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md">
-        YouTube
-      </span>
-    );
-  }
-  if (kind === 'instagram') {
-    return (
-      <span
-        className="inline-flex items-center gap-1 text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md"
-        style={{
-          background:
-            'linear-gradient(45deg,#F58529 0%,#DD2A7B 50%,#8134AF 75%,#515BD4 100%)',
-        }}
-      >
-        Instagram
-      </span>
-    );
-  }
-  if (kind === 'tiktok') {
-    return (
-      <span className="inline-flex items-center gap-1 bg-black text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md">
-        TikTok
-      </span>
-    );
-  }
-  if (kind === 'localvideo') {
-    return (
-      <span className="inline-flex items-center gap-1 bg-[#403118] text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md">
-        Vidéo
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 bg-[#A97C30] text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md">
-      Avis client
-    </span>
-  );
-}
-
-function PlayOverlay() {
-  return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <div className="w-14 h-14 rounded-full bg-white/95 shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex items-center justify-center">
-        <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
-          <path d="M2 2L18 11L2 20V2Z" fill="#0A0A0A" />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-function ProofCard({ item, isCenter }: { item: ProofItem; isCenter: boolean }) {
-  const ctaLabel =
-    item.kind === 'youtube'
-      ? 'Regarder sur YouTube'
-      : item.kind === 'instagram'
-        ? 'Voir sur Instagram'
-        : item.kind === 'tiktok'
-          ? 'Voir sur TikTok'
-          : item.kind === 'localvideo'
-            ? 'Voir la vidéo'
-            : 'Avis vérifié';
-
-  return (
-    <article
-      className="relative bg-white rounded-[28px] overflow-hidden border border-black/5 transition-all duration-500 flex flex-col"
-      style={{
-        height: 520,
-        transform: isCenter ? 'scale(1)' : 'scale(0.94)',
-        boxShadow: isCenter
-          ? '0 28px 60px rgba(10,10,10,0.18)'
-          : '0 8px 24px rgba(10,10,10,0.08)',
-      }}
-    >
-      {/* Header type "BNBCleaning ✓" */}
-      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
-        <div className="w-9 h-9 rounded-full bg-[#A97C30] text-white flex items-center justify-center text-[12px] font-bold shrink-0">
-          LM
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1">
-            <span className="text-[13px] font-bold text-neutral-900 truncate">
-              Label Maison
-            </span>
-            <CheckCircle2 size={12} className="text-[#1d9bf0] shrink-0" />
-          </div>
-          <span className="text-[11px] text-neutral-500 truncate block">{item.label}</span>
-        </div>
-        <PlatformBadge kind={item.kind} />
-      </div>
-
-      {/* Visuel */}
-      <div className="relative flex-1 mx-3 rounded-2xl overflow-hidden bg-neutral-100">
-        {item.kind === 'screenshot' && (
-          <ImageWithFallback
-            src={item.image}
-            alt={item.caption}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        )}
-
-        {item.kind === 'youtube' && (
-          <>
-            <ImageWithFallback
-              src={item.poster ?? ''}
-              alt={item.caption}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black/20" />
-            <PlayOverlay />
-          </>
-        )}
-
-        {item.kind === 'localvideo' && (
-          <>
-            <ImageWithFallback
-              src={item.poster}
-              alt={item.caption}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black/20" />
-            <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-white">
-              <span className="text-[11px] font-semibold uppercase tracking-[1.5px] opacity-90">
-                Réel
-              </span>
-              <span className="text-[11px] font-semibold opacity-90">@labelmaisoncg</span>
-            </div>
-            <PlayOverlay />
-            <div className="absolute bottom-3 left-3 right-3 text-white">
-              <p className="text-[13px] font-semibold leading-tight drop-shadow-md">
-                {item.caption}
-              </p>
-            </div>
-          </>
-        )}
-
-        {(item.kind === 'instagram' || item.kind === 'tiktok') && (
-          <>
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  item.kind === 'instagram'
-                    ? 'linear-gradient(135deg,#F58529 0%,#DD2A7B 45%,#8134AF 75%,#515BD4 100%)'
-                    : 'linear-gradient(135deg,#25F4EE 0%,#000000 50%,#FE2C55 100%)',
-              }}
-            />
-            <div className="absolute inset-0 bg-black/15" />
-            <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-white">
-              <span className="text-[11px] font-semibold uppercase tracking-[1.5px] opacity-90">
-                {item.kind === 'instagram' ? 'Reel' : 'Video'}
-              </span>
-              <span className="text-[11px] font-semibold opacity-90">@labelmaisoncg</span>
-            </div>
-            <PlayOverlay />
-            <div className="absolute bottom-3 left-3 right-3 text-white">
-              <p className="text-[13px] font-semibold leading-tight drop-shadow-md">
-                {item.caption}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Footer / CTA visuel (toute la carte est cliquable) */}
-      <div className="px-4 pt-3 pb-4">
-        {item.kind === 'screenshot' ? (
-          <p className="text-[12px] text-neutral-700 leading-snug line-clamp-2">
-            {item.caption}
-          </p>
-        ) : (
-          <div className="flex items-center justify-center gap-2 w-full bg-neutral-900 text-white text-[13px] font-semibold py-2.5 rounded-full">
-            {ctaLabel} <ArrowRight size={13} />
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-// Wrapper qui rend la carte cliquable sans déclencher après un drag
-function ClickableCard({
-  children,
-  onClick,
-  ariaLabel,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-  ariaLabel: string;
-}) {
-  const startRef = useRef({ x: 0, y: 0, dragged: false });
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={ariaLabel}
-      className="cursor-pointer h-full outline-none focus-visible:ring-2 focus-visible:ring-[#A97C30] focus-visible:ring-offset-2 rounded-[28px]"
-      onPointerDown={(e) => {
-        startRef.current = { x: e.clientX, y: e.clientY, dragged: false };
-      }}
-      onPointerMove={(e) => {
-        const { x, y } = startRef.current;
-        if (Math.abs(e.clientX - x) > 6 || Math.abs(e.clientY - y) > 6) {
-          startRef.current.dragged = true;
-        }
-      }}
-      onClick={() => {
-        if (!startRef.current.dragged) onClick();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-// Extrait l'URL d'embed selon la plateforme
 function getEmbedUrl(item: ProofItem): string | null {
   if (item.kind === 'youtube') {
     const m = item.url.match(/(?:youtu\.be\/|v=)([\w-]+)/);
@@ -2430,145 +2201,108 @@ function ProofLightbox({ item, onClose }: { item: ProofItem; onClose: () => void
 }
 
 // Carte compacte pour la colonne verticale (screenshots clients)
-function CompactProofCard({ item }: { item: Extract<ProofItem, { kind: 'screenshot' }> }) {
-  return (
-    <article className="bg-white rounded-2xl border border-[#ECE3D0] overflow-hidden shadow-[0_6px_20px_rgba(10,10,10,0.06)] flex">
-      <div className="relative w-[120px] shrink-0 bg-neutral-50">
-        <ImageWithFallback
-          src={item.image}
-          alt={item.caption}
-          className="absolute inset-0 w-full h-full object-cover object-top"
-        />
-      </div>
-      <div className="flex-1 min-w-0 px-4 py-3.5 flex flex-col justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#A97C30] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
-            LM
-          </div>
-          <div className="flex-1 min-w-0 leading-tight">
-            <div className="flex items-center gap-1">
-              <span className="text-[13px] font-bold text-neutral-900 truncate">
-                Label Maison
-              </span>
-              <CheckCircle2 size={12} className="text-[#1d9bf0] shrink-0" />
-            </div>
-            <span className="text-[11px] text-neutral-500 truncate block">{item.label}</span>
-          </div>
-          <span className="bg-[#A97C30]/10 text-[#7C561D] text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md shrink-0">
-            Vérifié
-          </span>
-        </div>
-        <p className="text-[13px] text-neutral-700 italic leading-snug line-clamp-3">
-          {item.caption}
-        </p>
-      </div>
-    </article>
-  );
-}
-
-function VerticalProofColumn({
-  items,
-  onSelect,
-}: {
-  items: Extract<ProofItem, { kind: 'screenshot' }>[];
-  onSelect: (i: ProofItem) => void;
-}) {
-  const doubled = [...items, ...items];
-  return (
-    <div
-      className="proof-vscroll-wrap relative h-[520px] md:h-[600px] overflow-hidden mx-auto w-full max-w-[420px]"
-      style={{
-        maskImage:
-          'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
-      }}
-    >
-      <div className="proof-vscroll flex flex-col">
-        {doubled.map((item, i) => (
-          <div key={i} className="mb-4">
-            <ClickableCard
-              ariaLabel={`Voir le message client : ${item.caption}`}
-              onClick={() => onSelect(item)}
-            >
-              <CompactProofCard item={item} />
-            </ClickableCard>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+// Preuves : les vrais messages de clients, puis quelques vidéos tournées par l'équipe.
+// Pas de cartes ni de badges : des images à filet fin, une légende, un clic pour agrandir.
 function ProofSection() {
   const [active, setActive] = useState<ProofItem | null>(null);
-  const screenshots = proofs.filter(
-    (p): p is Extract<ProofItem, { kind: 'screenshot' }> => p.kind === 'screenshot',
-  );
-  const videos = [...proofVideos, ...proofs.filter((p) => p.kind !== 'screenshot')];
+  const messages = proofs.filter((p) => p.kind === 'screenshot');
+  const podcasts = proofs.filter((p) => p.kind === 'youtube');
+  const bande =
+    'mt-6 -mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden';
+  const sousTitre = 'text-[12px] font-semibold uppercase tracking-[0.24em] text-[#7C561D]';
+  const lien =
+    'font-semibold text-[#7C561D] underline underline-offset-4 decoration-[#A97C30]/40 hover:text-[#403118]';
 
   return (
-    <section className="py-[80px] md:py-[140px] bg-[#F7F4EE]">
+    <section className="py-[72px] md:py-[110px] bg-[#F7F4EE]">
       <div className="max-w-[1152px] mx-auto px-6">
-        <div className="text-center mb-12 md:mb-16">
-          <span className="inline-flex items-center bg-[#A97C30]/15 text-[#7C561D] text-[13px] font-semibold px-4 py-1.5 rounded-full">
-            Preuves & coulisses
-          </span>
-          <h2 className="mt-4 font-serif-title text-[34px] md:text-[52px] font-normal leading-[1.08]">
-            Ils adorent,{' '}
-            <span className="font-serif-italic font-bold text-[#A97C30]">
-              pourquoi pas vous&nbsp;?
-            </span>
-          </h2>
+        <SectionHeader
+          eyebrow="Preuves et coulisses"
+          title={<>Ils adorent, <span className="font-serif-italic font-bold text-[#A97C30]">pourquoi pas vous&nbsp;?</span></>}
+        />
+
+        <div className="mt-10 border-t border-[#E6DDC9] pt-8 md:mt-12 md:pt-10">
+          <h3 className={sousTitre}>Messages de clients</h3>
+          <div className={bande} style={{ scrollbarWidth: 'none' }}>
+            {messages.map((m, n) => (
+              <motion.button
+                key={m.kind === 'screenshot' ? m.image : n}
+                type="button"
+                onClick={() => setActive(m)}
+                aria-label={`Agrandir le message : ${m.caption}`}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: n * 0.1 }}
+                className="group shrink-0 snap-start text-left"
+              >
+                {m.kind === 'screenshot' && (
+                  <img
+                    src={m.image}
+                    alt={m.caption}
+                    loading="lazy"
+                    className="h-[230px] w-auto rounded-[3px] ring-1 ring-[#2C2418]/15 transition-opacity group-hover:opacity-90 md:h-[280px]"
+                  />
+                )}
+              </motion.button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 items-start">
-          {/* COLONNE GAUCHE — screenshots clients (auto-scroll vertical) */}
-          <div className="flex flex-col">
-            <VerticalProofColumn items={screenshots} onSelect={setActive} />
-            <div className="mt-6 md:mt-8">
-              <h3 className="text-[20px] md:text-[24px] font-bold leading-tight">
-                Ils nous font confiance
-              </h3>
-              <p className="mt-2 text-[14px] md:text-[15px] text-neutral-700 leading-relaxed">
-                Propriétaires & voyageurs nous écrivent au quotidien. Chaque message
-                provient d'un client réel pris en charge par Label Maison Conciergerie.
-              </p>
-            </div>
+        <div className="mt-10 border-t border-[#E6DDC9] pt-8 md:mt-12 md:pt-10">
+          <h3 className={sousTitre}>En coulisses</h3>
+          <div className={bande} style={{ scrollbarWidth: 'none' }}>
+            {proofVideos.map((v, n) => (
+              <motion.button
+                key={v.kind === 'localvideo' ? v.src : n}
+                type="button"
+                onClick={() => setActive(v)}
+                aria-label={`Lire la vidéo : ${v.label}`}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: n * 0.08 }}
+                className="group w-[150px] shrink-0 snap-start text-left md:w-[158px]"
+              >
+                <span className="relative block overflow-hidden rounded-[3px] ring-1 ring-[#2C2418]/15">
+                  {v.kind === 'localvideo' && (
+                    <img
+                      src={v.poster}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  )}
+                  <span className="absolute bottom-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#1A140C]/70 text-white">
+                    <Play size={13} className="translate-x-[1px] fill-current" />
+                  </span>
+                </span>
+                <span className="mt-3 block font-serif-title text-[15px] leading-snug text-[#2C2418]">
+                  {v.label}
+                </span>
+              </motion.button>
+            ))}
           </div>
 
-          {/* COLONNE DROITE — reels Instagram, TikTok, YouTube */}
-          <div className="flex flex-col">
-            <div className="-mx-2">
-              <DragCarousel
-                count={videos.length}
-                cardWidth={260}
-                loop
-                ariaLabel="Coulisses Label Maison, faites glisser pour explorer"
-                renderCard={({ index, isCenter }) => {
-                  const item = videos[index];
-                  return (
-                    <ClickableCard
-                      ariaLabel={`Lire ${item.label} : ${item.caption}`}
-                      onClick={() => setActive(item)}
-                    >
-                      <ProofCard item={item} isCenter={isCenter} />
-                    </ClickableCard>
-                  );
-                }}
-              />
-            </div>
-            <div className="mt-6 md:mt-8">
-              <h3 className="text-[20px] md:text-[24px] font-bold leading-tight">
-                Dans les coulisses de Label Maison
-              </h3>
-              <p className="mt-2 text-[14px] md:text-[15px] text-neutral-700 leading-relaxed">
-                Reels Instagram, vidéos TikTok et podcasts YouTube : le quotidien terrain
-                de l'équipe et nos conseils en gestion locative, lecture directe depuis
-                le site.
-              </p>
-            </div>
-          </div>
+          <p className="mt-8 text-[14.5px] leading-relaxed text-neutral-700">
+            La suite sur{' '}
+            <a href="https://www.instagram.com/labelmaisoncg/" target="_blank" rel="noopener noreferrer" className={lien}>
+              Instagram
+            </a>
+            ,{' '}
+            <a href="https://www.tiktok.com/@labelmaisoncg" target="_blank" rel="noopener noreferrer" className={lien}>
+              TikTok
+            </a>
+            {podcasts.length > 0 && (
+              <>
+                {' '}et dans{' '}
+                <button type="button" onClick={() => setActive(podcasts[0])} className={lien}>
+                  notre podcast
+                </button>
+              </>
+            )}
+            .
+          </p>
         </div>
       </div>
 
