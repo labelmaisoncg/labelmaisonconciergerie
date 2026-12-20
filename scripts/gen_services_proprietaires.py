@@ -32,6 +32,15 @@ STYLE = """<style>
 .cn .bnb .trio b{display:block;color:#2C2418;margin-bottom:4px}
 .cn .bnb .trio span{color:#6B655B;font-size:.93rem;line-height:1.5}
 .cn .bnb a.lien{color:#7C561D;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cn .bnb .logo{display:block;width:260px;max-width:70%;height:auto;margin:6px auto 22px}
+.cn .bnb .aller{display:inline-flex;align-items:center;gap:10px;background:#144473;color:#fff;font-weight:600;padding:15px 28px;border-radius:999px;text-decoration:none;transition:background .2s,transform .2s}
+.cn .bnb .aller:hover{background:#0E3358;transform:translateY(-1px)}
+.cn .bnb .aller span{transition:transform .2s}
+.cn .bnb .aller:hover span{transform:translateX(3px)}
+.cn .bnb .seul{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;color:#2C2418;margin:0 auto 8px}
+.cn .tete .avec{display:inline-flex;align-items:center;gap:12px;margin-top:22px;color:#6B655B;font-size:.95rem;text-decoration:none}
+.cn .tete .avec img{height:34px;width:auto;display:block}
+.cn .tete .avec:hover{color:#2C2418}
 .cn #faq .ans a{color:#7C561D}
 @media(max-width:820px){.cn .bnb .trio{grid-template-columns:1fr;gap:18px}.cn .pas.p5{grid-template-columns:1fr}}
 </style>"""
@@ -68,7 +77,14 @@ def etapes(surtitre: str, titre: str, items: list) -> str:
             f'<h2 class="t">{titre}</h2><div class="pas p5">{blocs}</div></section>')
 
 
-def bloc_bnb() -> str:
+LOGO_BNB = "/images/partenaires/bnb-cleaning.png"
+
+
+def lien_bnb(campagne: str) -> str:
+    return f"{BNB}/?utm_source=labelmaisoncg.fr&amp;utm_medium=referral&amp;utm_campaign={campagne}"
+
+
+def bloc_bnb(campagne: str, objet: str = "le ménage") -> str:
     trio = [
         ("Un seul métier", "Le ménage et le linge des locations courte durée, rien d'autre."),
         ("Des intervenantes indépendantes", "La plateforme les met en relation avec les logements."),
@@ -77,14 +93,17 @@ def bloc_bnb() -> str:
     blocs = "".join(f"<div><b>{t}</b><span>{d}</span></div>" for t, d in trio)
     return ('<section class="doux rv" id="bnb-cleaning"><div class="wrap bnb">'
             '<span class="eyebrow">Notre partenaire ménage</span>'
+            f'<img class="logo" src="{LOGO_BNB}" alt="BNB Cleaning" width="720" height="200" loading="lazy">'
             '<h2 class="t">Organisé avec BNB Cleaning</h2>'
             '<p>BNB Cleaning est une plateforme de ménage dédiée à la location courte durée, '
-            'créée par l\'équipe de Label Maison. C\'est avec elle que nous organisons le '
-            'ménage des logements que nous gérons.</p>'
+            f'créée par l\'équipe de Label Maison. C\'est avec elle que nous organisons {objet} '
+            'des logements que nous gérons.</p>'
             f'<div class="trio">{blocs}</div>'
-            '<p>Vous gérez vous-même votre logement et ne cherchez que le ménage ? '
-            f'<a class="lien" href="{BNB}" target="_blank" rel="noopener">BNB Cleaning travaille '
-            'aussi en direct avec les hôtes</a>.</p></div></section>')
+            '<p class="seul">Vous ne cherchez que le&nbsp;ménage&nbsp;?</p>'
+            '<p>Vous gérez vous-même votre logement, ou vous êtes une conciergerie : '
+            'BNB Cleaning travaille en direct avec vous.</p>'
+            f'<a class="aller" href="{lien_bnb(campagne)}" target="_blank" rel="noopener">'
+            'Aller sur bnbcleaning.fr <span aria-hidden="true">→</span></a></div></section>')
 
 
 def page(p: dict) -> str:
@@ -101,7 +120,9 @@ def page(p: dict) -> str:
         CN.STYLE, STYLE,
         '<main class="cn">',
         f'<section class="wrap tete"><span class="hero-badge">{p["badge"]}</span>'
-        f'<h1>{p["h1"]}</h1><p>{p["sub"]}</p><div class="badges">{puces}</div></section>',
+        f'<h1>{p["h1"]}</h1><p>{p["sub"]}</p><div class="badges">{puces}</div>'
+        '<a class="avec" href="#bnb-cleaning">Organisé avec '
+        f'<img src="{LOGO_BNB}" alt="BNB Cleaning" width="720" height="200"></a></section>',
         SUD.formulaire_etapes(villes=VILLES, message=p["message"], page_title=p["title"],
                               exemple="Par exemple : Paris, Évry, Cannes"),
     ]
@@ -132,7 +153,7 @@ MENAGE = dict(
     h1="Le ménage <em>Airbnb</em>, entre chaque séjour",
     sub="Après chaque départ, votre logement est nettoyé, le linge changé et le passage contrôlé "
         "en photos. Vous n'avez personne à appeler.",
-    puces=["Payé par <b>le voyageur</b>", "Contrôlé <b>en photos</b>", "Avec <b>BNB Cleaning</b>"],
+    puces=["Payé par <b>le voyageur</b>", "Contrôlé <b>en photos</b>"],
     message="Propriétaire · Ménage Airbnb",
     faq_titre="Vos questions sur le ménage",
     tagline="Ménage Airbnb — <span class=\"font-serif-italic\">un bien confié mérite le même soin "
@@ -187,7 +208,7 @@ MENAGE["blocs"] = [
             ("Ménage et linge", "Le logement est nettoyé, le linge changé."),
             ("Le contrôle", "Liste de contrôle et photos du passage."),
             ("L'arrivée", "Le voyageur suivant entre dans un logement prêt.")]),
-    bloc_bnb(),
+    bloc_bnb("menage-airbnb"),
 ]
 
 LINGE = dict(
@@ -243,7 +264,8 @@ LINGE["blocs"] = [
             ("Changé", "À chaque rotation, avant l'arrivée suivante."),
             ("Contrôlé", "Le passage est tracé en photos, à chaque départ."),
             ("Payé par le voyageur", "Le forfait ménage et linge s'ajoute à sa réservation."),
-            ("Rien à gérer", "Ni lessive, ni stock à suivre de votre côté.")], doux=True),
+            ("Rien à gérer", "Ni lessive, ni stock à suivre de votre côté.")]),
+    bloc_bnb("linge-airbnb", "le ménage et le linge"),
 ]
 
 
