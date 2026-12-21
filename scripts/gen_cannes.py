@@ -500,6 +500,8 @@ def main() -> str:
                                    for x in voisines] + [("Toutes nos villes", F.HUB)]),
                   ("Nos services", [("Propriétaires Côte d'Azur", "/proprietaires-cote-d-azur"),
                                     ("Gestion de villa", "/gestion-villa-cote-d-azur"),
+                                    ("Ménage Airbnb", "/menage-airbnb"),
+                                    ("Linge Airbnb", "/linge-airbnb"),
                                     ("Simulateur de revenus", "/simulateur-revenus-airbnb"),
                                     ("Conciergerie de luxe à Cannes", "/conciergerie-luxe-cannes"),
                                     ("Blog propriétaires", "/blog")])],
