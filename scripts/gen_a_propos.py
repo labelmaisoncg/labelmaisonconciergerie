@@ -50,8 +50,8 @@ def main() -> str:
             "Qui sommes-nous",
             "Une conciergerie qui traite votre bien "
             "<span class=\"font-serif-italic\">comme le sien</span>.",
-            "Label Maison Conciergerie gère des logements en location courte durée à Paris et dans "
-            "toute l'Île-de-France. Fondée par Abdel, l'équipe est sur le "
+            "Label Maison Conciergerie gère des logements en location courte durée à Paris et en "
+            "Île-de-France. Fondée par Abdel, l'équipe est sur le "
             "terrain : arrivées, ménages, linge, incidents, et un interlocuteur qui répond.",
             "real/portrait-abdel.jpg", "Abdel, fondateur de Label Maison Conciergerie",
             ["Fondée par Abdel", "Paris · Île-de-France"],
@@ -97,7 +97,7 @@ def main() -> str:
                  "<a href=\"/conciergerie-airbnb-paris\">Conciergerie Airbnb à Paris</a>."),
                 ("Grande couronne",
                  "L'Essonne, les Yvelines, la Seine-et-Marne et le Val-d'Oise : Évry-Courcouronnes, "
-                 "Massy, Palaiseau, Versailles et les communes voisines. "
+                 "Massy, Palaiseau et les communes voisines. "
                  "<a href=\"/conciergerie-airbnb-banlieue-parisienne\">Conciergerie Airbnb en banlieue parisienne</a>."),
                 ("Ailleurs en France",
                  "Par notre réseau de partenaires locaux, à commencer par Sens (89). Si nous ne "

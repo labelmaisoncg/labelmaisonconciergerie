@@ -560,7 +560,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
          "Nous ne gérons un logement qu'avec un relais sur place : notre équipe en Île-de-France, "
          "un partenaire local du réseau Label Maison ailleurs. Quand ce relais n'existe pas encore, "
          "nous accompagnons le propriétaire à distance (estimation, démarches, cahier des charges) "
-         "sans prétendre faire le ménage depuis Paris."),
+         "sans prétendre faire le ménage à distance."),
         ("Quel est votre modèle de rémunération ?",
          "Commission sur les revenus encaissés pour la location, forfait pour l'entretien d'une "
          "résidence secondaire. Sans abonnement."),

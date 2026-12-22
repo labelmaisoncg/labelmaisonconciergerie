@@ -230,14 +230,13 @@ SERVICES = [
      "Missions Courtabœuf, doctorants de Saclay, stagiaires : la moyenne durée remplit les mois "
      "où la nuitée touristique faiblit."),
     ("Maintenance locale",
-     "Artisans du département, mobilisables rapidement : nous gérons des logements dans toute "
-     "l'Île-de-France, Essonne comprise."),
+     "Artisans du département, mobilisables rapidement."),
 ]
 
 WHY = [
-    ("De Paris à l'Essonne, la même équipe",
-     "Nous gérons des logements à Paris et dans toute l'Île-de-France. Nos équipes de ménage et "
-     "nos artisans interviennent dans le département : les délais d'intervention s'en ressentent."),
+    ("Une équipe qui intervient dans le département",
+     "Nous intervenons à Paris et dans toute l'Île-de-France. Nos équipes de ménage et nos "
+     "artisans se déplacent en Essonne, y compris pour un départ et une arrivée le même jour."),
     ("Nous connaissons les pôles qui remplissent",
      "Orly, Courtabœuf, Paris-Saclay, Évry, Massy TGV, l'autodrome, le meeting de La Ferté-Alais : "
      "chaque commune a son moteur, et il commande la stratégie de prix."),
@@ -273,8 +272,8 @@ def extra(v):
 
 def faq_extra(v):
     return [(f"Vos équipes interviennent-elles vraiment à {v[0]} ?",
-             "Oui. Nous gérons des logements à Paris et dans toute l'Île-de-France : nos équipes de ménage "
-             "et nos artisans interviennent en Essonne, ce qui nous permet d'enchaîner un départ et une arrivée le "
+             "Oui. Nous intervenons à Paris et dans toute l'Île-de-France : nos équipes de ménage "
+             "et nos artisans se déplacent en Essonne, ce qui nous permet d'enchaîner un départ et une arrivée le "
              "même jour et de traiter une urgence dans la journée.")]
 
 
@@ -477,7 +476,7 @@ POLES = [
               "Colloques, rentrée universitaire, salons de Courtabœuf : nous ouvrons la courte durée "
               "quand elle rapporte plus, et nous revenons au bail mobilité ensuite."),
              ("Maintenance locale",
-              "Nos artisans sont dans le département : une panne de chauffage en janvier se traite "
+              "Nos artisans interviennent dans le département : une panne de chauffage en janvier se traite "
               "le jour même."),
          ]),
          sections=[
@@ -564,7 +563,7 @@ def patch_hub() -> None:
               '<a href="/conciergerie-airbnb-banlieue-parisienne">Banlieue parisienne</a>'
               '<a href="/conciergerie-airbnb-paris">Paris</a>')
     if "conciergerie-airbnb-les-ulis" in s:  # déjà patché : on remplace le bloc ajouté
-        s = re.sub(r'<div class="zones" id="zones91">.*?</div>', "", s, flags=re.S)
+        s = re.sub(r'<div class="zones" id="zones91"[^>]*>.*?</div>', "", s, flags=re.S)
     bloc = f'<div class="zones" id="zones91" style="margin-top:14px">{liens}</div>'
     s = s.replace('</div>\n<p style="margin-top', bloc + '</div>\n<p style="margin-top', 1)
     if bloc not in s:  # gabarit différent : on insère juste après le bloc zones existant
