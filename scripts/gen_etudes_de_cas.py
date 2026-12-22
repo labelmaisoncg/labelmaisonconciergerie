@@ -70,7 +70,7 @@ def page(d: dict) -> str:
                      "réellement loués autour du vôtre.", d["ville"], "Conciergerie Airbnb", titre),
         C.footer(ART.FOOTER, "Des preuves, pas des promesses — "
                  "<span class=\"font-serif-italic\">des biens réels, des chiffres mesurés</span>.",
-                 "Essonne · Paris · Île-de-France"),
+                 "Paris · Île-de-France"),
         C.mobcta("Estimer mes revenus"),
     ]
     C.write(slug, parts)

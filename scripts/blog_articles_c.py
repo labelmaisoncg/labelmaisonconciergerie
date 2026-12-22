@@ -428,13 +428,12 @@ ARTICLES = [
         sections=[
             ("1. La proximité réelle, pas l'adresse sur le site", [
                 "<p>Première question à poser : <strong>où est l'équipe de ménage, et en combien de "
-                "temps quelqu'un peut être devant ma porte ?</strong> Beaucoup de conciergeries "
-                "« Île-de-France » gèrent l'Essonne depuis Paris ou depuis une plateforme nationale, "
+                "temps quelqu'un peut être devant ma porte ?</strong> Certaines conciergeries "
+                "gèrent l'Essonne depuis une plateforme nationale, "
                 "avec des prestataires trouvés sur annonce. Entre Dourdan et Draveil, il y a une heure "
                 "de route : demandez les communes où elle a déjà des logements en gestion, et combien.</p>",
-                "<p>Label Maison est basée en Essonne. Nos logements sont dans le sud de Paris et le "
-                "département, nos équipes de ménage et de linge aussi. Nous le disons parce que c'est "
-                "vérifiable, pas parce que c'est un argument : une autre conciergerie installée à "
+                "<p>Label Maison intervient à Paris et en Île-de-France, Essonne comprise, avec ses équipes "
+                "de ménage et de linge. Posez-nous la même question : une autre conciergerie installée à "
                 "Massy sera plus proche d'un bien à Massy que nous.</p>",
             ]),
             ("2. La connaissance des flux du 91", [
@@ -496,9 +495,9 @@ ARTICLES = [
         ],
         faq=[
             ("Y a-t-il beaucoup de conciergeries Airbnb en Essonne ?",
-             "Moins qu'à Paris. Beaucoup d'acteurs couvrent le 91 depuis Paris ou via une plateforme "
-             "nationale. Les conciergeries réellement installées dans le département sont peu "
-             "nombreuses : demandez où sont les équipes et les logements gérés."),
+             "Moins qu'à Paris. Une partie des acteurs couvre le 91 via une plateforme nationale. "
+             "Demandez où sont les équipes de ménage et en combien de temps quelqu'un peut "
+             "être sur place."),
             ("Quelle commission en Essonne ?",
              "Le marché va de 10 % à 25 % du revenu des nuitées. Comparez le périmètre inclus avant le "
              "pourcentage."),
@@ -507,7 +506,7 @@ ARTICLES = [
              "d'enregistrement dans les communes qui l'ont instauré. La résidence principale est "
              "limitée à 120 nuits par an. La taxe de séjour s'applique partout."),
             ("Label Maison gère-t-elle tout le département ?",
-             "Nous gérons dans le sud de Paris et en Essonne, avec des équipes sur place. Pour un bien "
+             "Nous intervenons à Paris et en Île-de-France, Essonne comprise. Pour un bien "
              "très excentré, nous vous disons honnêtement si nous pouvons tenir le niveau de service."),
         ],
         related=[

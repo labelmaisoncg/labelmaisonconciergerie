@@ -37,7 +37,7 @@ def main() -> str:
             "email": C.MAIL,
             "telephone": C.TEL,
             "founder": {"@type": "Person", "name": "Abdel", "jobTitle": "Fondateur"},
-            "areaServed": ["Essonne", "Paris", "Île-de-France"],
+            "areaServed": ["Paris", "Île-de-France"],
             "sameAs": [C.INSTA, C.TIKTOK],
         },
     }
@@ -50,11 +50,11 @@ def main() -> str:
             "Qui sommes-nous",
             "Une conciergerie qui traite votre bien "
             "<span class=\"font-serif-italic\">comme le sien</span>.",
-            "Label Maison Conciergerie gère des logements en location courte durée à Paris, en "
-            "Essonne et en Île-de-France. Fondée par Abdel, basée en Essonne, l'équipe est sur le "
+            "Label Maison Conciergerie gère des logements en location courte durée à Paris et en "
+            "Île-de-France. Fondée par Abdel, l'équipe est sur le "
             "terrain : arrivées, ménages, linge, incidents, et un interlocuteur qui répond.",
             "real/portrait-abdel.jpg", "Abdel, fondateur de Label Maison Conciergerie",
-            ["Fondée par Abdel", "Basée en Essonne", "Paris · Essonne · Île-de-France"],
+            ["Fondée par Abdel", "Paris · Île-de-France"],
             cta1="Estimer mes revenus", cta2="Nous écrire sur WhatsApp",
         ),
         C.texte(
@@ -91,14 +91,14 @@ def main() -> str:
             "Où nous intervenons",
             "Nous ne prenons un logement que là où nous pouvons être présents.",
             [
-                ("Essonne (91)",
-                 "Notre base. Évry-Courcouronnes, Corbeil-Essonnes, Massy, Palaiseau, "
-                 "Sainte-Geneviève-des-Bois, Savigny-sur-Orge, Draveil, Brunoy et les communes "
-                 "voisines. <a href=\"/conciergerie-airbnb-essonne\">Conciergerie Airbnb en Essonne</a>."),
                 ("Paris et petite couronne",
                  "Les arrondissements de Paris et les communes limitrophes des Hauts-de-Seine, du "
                  "Val-de-Marne et de la Seine-Saint-Denis. "
                  "<a href=\"/conciergerie-airbnb-paris\">Conciergerie Airbnb à Paris</a>."),
+                ("Grande couronne",
+                 "L'Essonne, les Yvelines, la Seine-et-Marne et le Val-d'Oise : Évry-Courcouronnes, "
+                 "Massy, Palaiseau et les communes voisines. "
+                 "<a href=\"/conciergerie-airbnb-banlieue-parisienne\">Conciergerie Airbnb en banlieue parisienne</a>."),
                 ("Ailleurs en France",
                  "Par notre réseau de partenaires locaux, à commencer par Sens (89). Si nous ne "
                  "pouvons pas être présents, nous vous le disons et nous vous orientons."),
@@ -141,9 +141,9 @@ def main() -> str:
             "", "Conciergerie Airbnb", TITLE,
         ),
         C.footer(ART.FOOTER,
-                 "Conciergerie Airbnb à Paris et en Essonne — "
+                 "Conciergerie Airbnb à Paris et en Île-de-France — "
                  "<span class=\"font-serif-italic\">votre bien, géré comme une maison de confiance</span>.",
-                 "Essonne · Paris · Île-de-France"),
+                 "Paris · Île-de-France"),
         C.mobcta("Estimer mes revenus"),
     ]
     C.write("qui-sommes-nous", parts)
