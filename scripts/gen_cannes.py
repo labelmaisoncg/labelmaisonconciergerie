@@ -349,7 +349,7 @@ FAQ = [
     ("Gérez-vous aussi les villas ?",
      "Oui : appartements, villas, résidences avec piscine. Pour une villa, l'entretien de la "
      "piscine et du jardin s'organise avant la saison. Voir aussi notre page sur la "
-     "<a href=\"/gestion-villa-cote-d-azur\">gestion de villa sur la Côte d'Azur</a>."),
+     "<a href=\"/gestion-villa-cannes\">gestion de villa à Cannes</a>."),
     ("Quand faut-il vous contacter pour la saison 2027 ?",
      "Le plus tôt est le mieux. Le premier grand salon de l'année arrive dès janvier et le "
      "Festival en mai. Annonce, photos, prix, déclaration, ménage : un logement confié cet hiver "

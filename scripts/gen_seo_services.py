@@ -39,11 +39,13 @@ def build(s: dict) -> str:
                                     area=s["business"][6]))
     lds += s.get("ld_extra", [])
 
+    photo = s.get("photo") or ("", "")
+    image = {"image": f"{C.SITE}/images/{photo[0]}"} if photo[0] else {}
     parts = [
-        C.head(s["title"], s["desc"], path, lds, image=f"{C.SITE}/images/{s['photo'][0]}"),
+        C.head(s["title"], s["desc"], path, lds, **image),
         C.header(s["nav"]),
         C.crumb(trail),
-        C.hero(s["badge"], s["h1"], s["sub"], s["photo"][0], s["photo"][1], s["puces"],
+        C.hero(s["badge"], s["h1"], s["sub"], photo[0], photo[1], s["puces"],
                cta1=s.get("cta", "Faire une demande")),
         C.texte(s["intro"], pad=True),
         C.cartes(s["cards"][0], s["cards"][1], s["cards"][2]),
