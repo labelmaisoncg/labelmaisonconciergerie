@@ -13,6 +13,7 @@ créer de pages jumelles entre les deux silos.
 from __future__ import annotations
 
 import seo_common as C
+from seo_ville import VILLAS
 import gen_seo_communes as GC
 
 HUB = "/conciergerie-airbnb-france"
@@ -512,7 +513,9 @@ def page_ville(v, i: int) -> None:
                 extra=("Propriétaire ? Découvrez <a href=\"/proprietaires\"><strong>notre offre de "
                        "gestion</strong></a>, notre <a href=\"/gestion-locative-paris\">gestion "
                        "locative</a> et le <a href=\"/cerclelabelmaison\">Cercle Label Maison</a> "
-                       "si vous souhaitez nous recommander un bien.")),
+                       "si vous souhaitez nous recommander un bien."
+                       + (f" Vous avez une villa ? Voir notre <a href=\"/gestion-villa-{v[1]}\">"
+                          f"<strong>gestion de villa à {nom}</strong></a>." if v[1] in VILLAS else ""))),
         C.faq(f"Questions fréquentes — conciergerie Airbnb à {nom}", faq_items),
         C.formulaire(f"Estimation gratuite pour votre bien à {nom}",
                      "Surface, quartier, disponibilité : trois informations suffisent pour que nous "

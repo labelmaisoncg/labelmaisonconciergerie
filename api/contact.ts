@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import { avecDelai, enregistrerDemandeCrm, notifierNouveauLead, type ResultatCrm } from './_erp-crm.js';
 import { EMAIL_SUR } from '../src/erp/data/crm.js';
 import { adresseIp, echapperHtml, freinEnvois, provenanceSite } from './_garde-formulaire.js';
+import { trierDemande, type NiveauTri } from './_tri-demande.js';
 
 type Payload = {
   type?: string;
@@ -17,6 +18,8 @@ type Payload = {
   ville?: string;
   typeBien?: string;
   page?: string;
+  /** Pages de services (location de villa, chauffeur…) : service souhaité. */
+  service?: string;
   // Champs additionnels du Cercle LabelMaison (programme d'affiliation)
   nom?: string;
   profil?: string;
@@ -31,6 +34,9 @@ const row = (label: string, value: unknown): string =>
   value
     ? `<tr><td style="padding:6px 12px;color:#6b6b6b;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;vertical-align:top">${escapeHtml(label)}</td><td style="padding:6px 12px;color:#0a0a0a;font-size:15px">${escapeHtml(value).replace(/\n/g, '<br />')}</td></tr>`
     : '';
+
+/** Couleurs du bandeau de tri dans l'e-mail. */
+const COULEUR_TRI: Record<NiveauTri, string> = { prioritaire: '#1f7a4d', a_etudier: '#8a6424', peu_rentable: '#6b6b6b' };
 
 /** Au plus 5 envois par adresse IP en 10 minutes (par instance du serveur : un frein, pas un mur). */
 const tropDEnvois = freinEnvois(5, 10 * 60_000);
@@ -93,13 +99,30 @@ export default async function handler(req: any, res: any) {
       : isLead
         ? 'Nouveau prospect'
         : 'Nouveau message contact';
-  const subject = isCercle
+  // Tri du bien : visible dans l'objet et en tête de l'e-mail (équipe seulement).
+  // Une erreur ici ne doit jamais faire perdre la demande : elle part alors sans tri.
+  let tri: ReturnType<typeof trierDemande> = null;
+  try {
+    tri = trierDemande({ type, ville, typeBien, chambres, adresse, message, service: body.service });
+  } catch (err) {
+    console.error('[contact] tri :', err instanceof Error ? err.message : err);
+  }
+  const objet = isCercle
     ? `[Cercle] Candidature — ${nom || email}`
     : isAudit
       ? `[Audit] Demande — ${ville || page || prenom || email}`
       : isLead
         ? `[Lead] Nouveau prospect — ${adresse || email}`
         : `[Contact] Nouveau message — ${adresse || email}`;
+
+  const subject = (tri ? `${tri.libelle} · ${objet}` : objet).replace(/[\r\n]+/g, ' ');
+  const bandeauTri = tri
+    ? `<div style="margin:16px 24px 0;padding:14px 16px;border-left:4px solid ${COULEUR_TRI[tri.niveau]};background:#f7f7f8">
+      <p style="margin:0;font-size:17px;font-weight:700;color:${COULEUR_TRI[tri.niveau]}">${escapeHtml(tri.libelle)}</p>
+      <p style="margin:4px 0 0;font-size:14px;color:#0a0a0a">${escapeHtml(tri.raisons.join(' · '))}</p>
+      ${tri.manque.length ? `<p style="margin:4px 0 0;font-size:13px;color:#6b6b6b">À demander : ${escapeHtml(tri.manque.join(', '))}</p>` : ''}
+    </div>`
+    : '';
 
   const html = `<!doctype html>
 <html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f5;padding:24px;margin:0">
@@ -108,6 +131,7 @@ export default async function handler(req: any, res: any) {
       <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85">Label Maison Conciergerie</p>
       <h1 style="margin:6px 0 0;font-size:20px">${escapeHtml(heading)}</h1>
     </div>
+    ${bandeauTri}
     <table style="width:100%;border-collapse:collapse;margin:16px 0">
       ${row('Type', isCercle ? 'Candidature Cercle LabelMaison (affiliation)' : isAudit ? 'Demande d’audit (silo Airbnb)' : isLead ? 'Lead (page d’accueil)' : 'Formulaire contact')}
       ${row('Nom et prénom', nom)}
@@ -130,6 +154,8 @@ export default async function handler(req: any, res: any) {
 
   const text = [
     heading,
+    tri && `${tri.libelle} : ${tri.raisons.join(' · ')}`,
+    tri && tri.manque.length > 0 && `À demander : ${tri.manque.join(', ')}`,
     '',
     nom && `Nom et prénom : ${nom}`,
     prenom && `Prénom : ${prenom}`,

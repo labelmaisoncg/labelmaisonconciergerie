@@ -446,16 +446,18 @@ def hero(badge: str, h1: str, sub: str, img: str, alt: str,
     global _PHOTO_EN_TETE
     _PHOTO_EN_TETE = img  # la galerie de la même page ne la remontre pas
     b = "".join(f'<span class="badge">{p}</span>' for p in puces)
+    media = (f'<div class="hero-media"><img src="/images/{img}" alt="{esc(alt)}" '
+             'loading="eager" decoding="async" width="1200" height="900"></div>') if img else ""
+    # Sans photo : le texte occupe seul l'en-tête.
+    grille = "" if img else ' style="grid-template-columns:minmax(0,760px)"'
     return (
-        '<section class="hero"><div class="wrap hero-grid"><div class="hero-copy">'
+        f'<section class="hero"><div class="wrap hero-grid"{grille}><div class="hero-copy">'
         f'<span class="hero-badge">{esc(badge)}</span><h1>{h1}</h1>'
         f'<p class="sub">{sub}</p>'
         f'<div class="cta"><a class="btn" href="#contact-form">{esc(cta1)}</a>'
         f'<a class="btn ghost" href="{WA}" target="_blank" rel="noopener">{esc(cta2)}</a></div>'
         f'<div class="badges">{b}</div></div>'
-        f'<div class="hero-media"><img src="/images/{img}" alt="{esc(alt)}" '
-        'loading="eager" decoding="async" width="1200" height="900"></div>'
-        "</div></section>"
+        f"{media}</div></section>"
     )
 
 

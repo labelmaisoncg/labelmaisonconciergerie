@@ -486,9 +486,9 @@ WHY_LUXE = ("Pourquoi Label Maison sur la Côte", [
     ("Un interlocuteur, pas un standard",
      "Une seule personne connaît votre dossier, vos habitudes et vos contraintes. Vous n'expliquez "
      "jamais deux fois la même chose."),
-    ("Un réseau réellement local",
-     "Chauffeurs, capitaines, chefs, pisciniers, gouvernantes, artisans : des partenaires que nous "
-     "utilisons toute l'année, pas un annuaire acheté."),
+    ("Des prestataires choisis",
+     "Chauffeurs, chefs, pisciniers, gouvernantes, artisans : nous choisissons les intervenants "
+     "selon votre demande."),
     ("Discrétion",
      "Nos clients ne sont jamais cités, nos adresses jamais communiquées. C'est la base du métier."),
     ("Disponibilité en pleine saison",
@@ -505,8 +505,6 @@ PREMIUM = [
          crumb="Gestion de villa", trail=[("Accueil", "/"), ("Côte d'Azur", HUB)], nav=NAV,
          service_type="Gestion de villa et de résidence secondaire sur la Côte d'Azur",
          area="Côte d'Azur",
-         business=(" — Côte d'Azur", "Nice", "Provence-Alpes-Côte d'Azur", "06000", "FR",
-                   (43.7102, 7.2620), ["Côte d'Azur", "Nice", "Cannes", "Saint-Tropez"]),
          offers=["Location saisonnière", "Accueil des voyageurs", "Ménage hôtelier",
                  "Entretien de piscine", "Entretien du jardin", "Gardiennage hors saison"],
          badge="🏊 Côte d'Azur · Villas",
@@ -579,11 +577,13 @@ PREMIUM = [
          ]),
          why=WHY_LUXE,
          zones=("Nos secteurs villas", "",
-                [("Saint-Tropez et le golfe", "/conciergerie-villa-saint-tropez"),
-                 ("Cannes et Mougins", "/conciergerie-luxe-cannes"),
-                 ("Nice et le Cap-Ferrat", "/conciergerie-privee-nice"),
+                [("Villa à Cannes", "/gestion-villa-cannes"),
+                 ("Villa à Mougins", "/gestion-villa-mougins"),
+                 ("Villa à Antibes", "/gestion-villa-antibes"),
+                 ("Villa au Cap-Ferrat", "/gestion-villa-saint-jean-cap-ferrat"),
+                 ("Villa à Sainte-Maxime", "/gestion-villa-sainte-maxime"),
+                 ("Villa à Saint-Tropez", "/gestion-villa-saint-tropez"),
                  ("Ramatuelle", "/conciergerie-airbnb-ramatuelle"),
-                 ("Mougins", "/conciergerie-airbnb-mougins"),
                  ("Toute la Côte d'Azur", HUB)],
                 "Vous cherchez plutôt à <a href=\"/location-villa-cote-d-azur\"><strong>louer une "
                 "villa</strong></a> pour vos vacances ? C'est ici."),
@@ -596,8 +596,8 @@ PREMIUM = [
               "Commission sur les revenus locatifs, et forfait mensuel pour l'entretien et le "
               "gardiennage hors location. Le détail figure dans la proposition, sans frais cachés."),
              ("Intervenez-vous si je ne loue pas du tout ?",
-              "Oui. Beaucoup de nos propriétaires ne louent jamais et nous confient uniquement "
-              "l'entretien, le gardiennage et la préparation avant leurs venues."),
+              "Oui. Vous pouvez nous confier uniquement l'entretien, le gardiennage et la "
+              "préparation avant vos venues."),
              ("Que se passe-t-il en cas de dégât pendant une location ?",
               "Constat photo immédiat, chiffrage, mobilisation de la caution ou de l'assurance, "
               "réparation coordonnée. Vous êtes informé le jour même."),

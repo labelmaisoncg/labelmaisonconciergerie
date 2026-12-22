@@ -16,6 +16,10 @@ from dataclasses import dataclass, field
 import seo_common as C
 
 
+# Villes qui ont aussi leur page « gestion de villa » (gen_villas_sud).
+VILLAS = {"cannes", "antibes", "saint-tropez", "sainte-maxime", "mougins", "saint-jean-cap-ferrat"}
+
+
 @dataclass
 class Silo:
     nom: str                      # « Côte d'Azur », « banlieue parisienne »…
@@ -53,6 +57,8 @@ def page(silo: Silo, v, i: int, toutes: list) -> str:
     path = "/" + slug
     url = C.SITE + path
     titre = silo.titre_tpl.format(nom=nom, dept=dept, cp=cp)
+    if slug_v in VILLAS:  # la page « gestion de villa » de la ville porte ce mot-clé
+        titre = titre.replace("gestion de villas et appartements", "gestion locative")
     desc = (f"Conciergerie Airbnb à {nom} ({cp}) : mise en ligne, tarification, accueil des voyageurs, "
             f"ménage et maintenance. Gestion locative courte et moyenne durée clé en main pour les "
             f"propriétaires de {nom}.")
@@ -171,7 +177,9 @@ def page(silo: Silo, v, i: int, toutes: list) -> str:
                 extra=("Propriétaire ? Découvrez <a href=\"/proprietaires\"><strong>notre offre de "
                        "gestion</strong></a>, l'<a href=\"/estimation-rentabilite-airbnb\">estimation "
                        "gratuite de vos revenus</a> et le "
-                       "<a href=\"/cerclelabelmaison\">Cercle Label Maison</a>.")),
+                       "<a href=\"/cerclelabelmaison\">Cercle Label Maison</a>."
+                       + (f" Vous avez une villa ? Voir notre <a href=\"/gestion-villa-{slug_v}\">"
+                          f"<strong>gestion de villa à {nom}</strong></a>." if slug_v in VILLAS else ""))),
         C.faq(f"Questions fréquentes — conciergerie Airbnb à {nom}", faq_items),
         C.formulaire(f"Estimation gratuite pour votre bien à {nom}",
                      "Surface, quartier, disponibilité : trois informations suffisent pour recevoir "
