@@ -193,6 +193,8 @@ VILLES = [
 def spec(v: dict) -> dict:
     nom, slug = v["nom"], f"gestion-villa-{v['slug']}"
     autres = [(f"Villa à {a['nom']}", f"/gestion-villa-{a['slug']}") for a in VILLES if a is not v]
+    # « Saint-Tropez » ne se coupe pas en deux dans le titre.
+    insecable = ' style="white-space:nowrap"' if len(nom) < 14 else ""
     return dict(
         slug=slug,
         title=(f"Gestion de villa à {nom} — location et entretien"
@@ -205,7 +207,7 @@ def spec(v: dict) -> dict:
         offers=["Location saisonnière", "Accueil des voyageurs", "Ménage et linge",
                 "Suivi de la piscine et du jardin", "Visites hors saison"],
         badge=f"{nom} · Villas",
-        h1=f"Gestion de villa à <span class=\"font-serif-italic\">{nom}</span>",
+        h1=f"Gestion de villa à <span class=\"font-serif-italic\"{insecable}>{nom}</span>",
         sub=v["sub"], cta="Confier ma villa", mobcta="Confier ma villa",
         puces=["Location <b>saisonnière</b>", "Piscine & <b>jardin</b>",
                "Ménage & <b>linge</b>", "Suivi <b>hors saison</b>"],
