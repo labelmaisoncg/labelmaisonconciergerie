@@ -432,7 +432,7 @@ ARTICLES = [
                 "« Île-de-France » gèrent l'Essonne depuis Paris ou depuis une plateforme nationale, "
                 "avec des prestataires trouvés sur annonce. Entre Dourdan et Draveil, il y a une heure "
                 "de route : demandez les communes où elle a déjà des logements en gestion, et combien.</p>",
-                "<p>Label Maison est basée en Essonne. Nos logements sont dans le sud de Paris et le "
+                "<p>Label Maison gère des logements à Paris et en Île-de-France, Essonne comprise. Nos logements sont à Paris et dans le "
                 "département, nos équipes de ménage et de linge aussi. Nous le disons parce que c'est "
                 "vérifiable, pas parce que c'est un argument : une autre conciergerie installée à "
                 "Massy sera plus proche d'un bien à Massy que nous.</p>",
@@ -507,7 +507,7 @@ ARTICLES = [
              "d'enregistrement dans les communes qui l'ont instauré. La résidence principale est "
              "limitée à 120 nuits par an. La taxe de séjour s'applique partout."),
             ("Label Maison gère-t-elle tout le département ?",
-             "Nous gérons dans le sud de Paris et en Essonne, avec des équipes sur place. Pour un bien "
+             "Nous gérons à Paris et en Essonne, avec des équipes sur place. Pour un bien "
              "très excentré, nous vous disons honnêtement si nous pouvons tenir le niveau de service."),
         ],
         related=[

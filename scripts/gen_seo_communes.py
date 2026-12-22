@@ -224,8 +224,8 @@ WHY = [
 
 PRESENCE = [
     lambda c, v_txt: (
-        f"<strong>Label Maison Conciergerie</strong> est une conciergerie basée en Essonne, qui gère "
-        f"des logements en Île-de-France. À {c.nom}, nous ne faisons pas semblant d'avoir une équipe "
+        f"<strong>Label Maison Conciergerie</strong> est une conciergerie qui gère des logements "
+        f"à Paris et en Île-de-France. À {c.nom}, nous ne faisons pas semblant d'avoir une équipe "
         f"sur place : nous travaillons avec des <strong>partenaires locaux</strong> du réseau Label "
         f"Maison lorsqu'ils existent, et nous accompagnons les propriétaires à distance pour tout ce "
         f"qui ne demande pas d'être là — estimation de revenus fondée sur les locations réelles du "
@@ -240,8 +240,8 @@ PRESENCE = [
         f"accueil, maintenance se font sur place ou ne se font pas — et nous suivons le dossier avec lui. "
         f"<strong>Label Maison Conciergerie</strong> ne vend pas une présence qu'elle n'a pas."),
     lambda c, v_txt: (
-        f"<strong>Label Maison Conciergerie</strong> gère des logements en Île-de-France depuis "
-        f"l'Essonne. Pour {c.nom} et ses environs ({v_txt}), notre rôle est celui d'un "
+        f"<strong>Label Maison Conciergerie</strong> gère des logements à Paris et en "
+        f"Île-de-France. Pour {c.nom} et ses environs ({v_txt}), notre rôle est celui d'un "
         f"<strong>conseil et d'un réseau</strong> : estimation gratuite à partir des annonces "
         f"réellement louées autour de chez vous, lecture des règles de la commune, préparation du "
         f"logement et de l'annonce, puis gestion confiée à un partenaire local sélectionné lorsqu'il "
@@ -560,7 +560,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
          "Nous ne gérons un logement qu'avec un relais sur place : notre équipe en Île-de-France, "
          "un partenaire local du réseau Label Maison ailleurs. Quand ce relais n'existe pas encore, "
          "nous accompagnons le propriétaire à distance (estimation, démarches, cahier des charges) "
-         "sans prétendre faire le ménage depuis l'Essonne."),
+         "sans prétendre faire le ménage depuis Paris."),
         ("Quel est votre modèle de rémunération ?",
          "Commission sur les revenus encaissés pour la location, forfait pour l'entretien d'une "
          "résidence secondaire. Sans abonnement."),

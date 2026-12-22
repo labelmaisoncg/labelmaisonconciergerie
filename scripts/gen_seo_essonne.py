@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Renforcement du silo Essonne (91) — notre territoire historique.
+"""Renforcement du silo Essonne (91).
 
 Le hub /conciergerie-airbnb-essonne et 13 communes existent déjà. Ce script :
   1. ajoute 27 communes non couvertes, choisies pour leur moteur de demande réel
@@ -224,20 +224,20 @@ SERVICES = [
      "Check-in en personne ou boîte à clés, arrivées tardives et départs très matinaux acceptés — "
      "indispensable près d'un aéroport."),
     ("Ménage et linge hôtelier",
-     "Équipes basées en Essonne, linge fourni et blanchi, produits d'accueil, contrôle photo "
+     "Équipes de ménage en Île-de-France, linge fourni et blanchi, produits d'accueil, contrôle photo "
      "après chaque départ."),
     ("Bail mobilité et moyenne durée",
      "Missions Courtabœuf, doctorants de Saclay, stagiaires : la moyenne durée remplit les mois "
      "où la nuitée touristique faiblit."),
     ("Maintenance locale",
-     "Artisans du département, mobilisables rapidement : nous sommes implantés ici, pas à "
-     "l'autre bout de l'Île-de-France."),
+     "Artisans du département, mobilisables rapidement : nous gérons des logements dans toute "
+     "l'Île-de-France, Essonne comprise."),
 ]
 
 WHY = [
-    ("L'Essonne, c'est notre base",
-     "Nous y gérons des biens depuis nos débuts. Nos équipes de ménage et nos artisans sont "
-     "installés dans le département : les délais d'intervention s'en ressentent."),
+    ("De Paris à l'Essonne, la même équipe",
+     "Nous gérons des logements à Paris et dans toute l'Île-de-France. Nos équipes de ménage et "
+     "nos artisans interviennent dans le département : les délais d'intervention s'en ressentent."),
     ("Nous connaissons les pôles qui remplissent",
      "Orly, Courtabœuf, Paris-Saclay, Évry, Massy TGV, l'autodrome, le meeting de La Ferté-Alais : "
      "chaque commune a son moteur, et il commande la stratégie de prix."),
@@ -273,17 +273,17 @@ def extra(v):
 
 def faq_extra(v):
     return [(f"Vos équipes interviennent-elles vraiment à {v[0]} ?",
-             "Oui. L'Essonne est notre département historique : nos équipes de ménage et nos "
-             "artisans y sont basés, ce qui nous permet d'enchaîner un départ et une arrivée le "
+             "Oui. Nous gérons des logements à Paris et dans toute l'Île-de-France : nos équipes de ménage "
+             "et nos artisans interviennent en Essonne, ce qui nous permet d'enchaîner un départ et une arrivée le "
              "même jour et de traiter une urgence dans la journée.")]
 
 
 SILO = SV.Silo(
     nom="Essonne (91)", hub=HUB, region="Île-de-France", nav=NAV,
     services=SERVICES, why=WHY, regl=regl, extra_section=extra, faq_extra=faq_extra,
-    titre_tpl="Conciergerie Airbnb à {nom} ({cp}) — gestion locative clé en main en Essonne",
+    titre_tpl="Conciergerie Airbnb à {nom} ({cp}) — gestion locative clé en main",
     badge_tpl="📍 {nom} · Essonne ({cp})",
-    footer_extra=[("Essonne & Île-de-France",
+    footer_extra=[("Paris & Île-de-France",
                    [("Toute l'Essonne", HUB), ("Aéroport d'Orly", "/conciergerie-airbnb-orly-aeroport"),
                     ("Plateau de Paris-Saclay", "/conciergerie-airbnb-paris-saclay"),
                     ("Banlieue parisienne", "/conciergerie-airbnb-banlieue-parisienne"),

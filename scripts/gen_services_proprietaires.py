@@ -59,7 +59,7 @@ FOOTER = [("Nos services", [("Ménage Airbnb", "/menage-airbnb"),
                                    ("Toutes nos villes", "/conciergerie-airbnb-france"),
                                    ("Blog propriétaires", "/blog")])]
 
-VILLES = ("Paris", "Essonne", "Hauts-de-Seine", "Val-de-Marne", "Côte d'Azur")
+VILLES = ("Paris", "Hauts-de-Seine", "Val-de-Marne", "Seine-Saint-Denis", "Côte d'Azur")
 
 
 def grille(ident: str, surtitre: str, titre: str, chapo: str, items: list, doux: bool = False) -> str:

@@ -489,8 +489,7 @@ HUB_SPEC = dict(
     zones_extra=("Voir aussi : <a href=\"/conciergerie-airbnb-paris\"><strong>Paris et ses 20 "
                  "arrondissements</strong></a>, "
                  "<a href=\"/conciergerie-airbnb-ile-de-france\">l'Île-de-France</a>, "
-                 "<a href=\"/conciergerie-airbnb-essonne\"><strong>l'Essonne (91)</strong></a> où "
-                 "nous sommes historiquement implantés, et "
+                 "<a href=\"/conciergerie-airbnb-essonne\"><strong>l'Essonne (91)</strong></a>, et "
                  "<a href=\"/conciergerie-airbnb-france\">toutes nos villes en France</a>."),
     faq_title="Questions fréquentes — conciergerie Airbnb en banlieue parisienne",
     faq=[
@@ -504,7 +503,7 @@ HUB_SPEC = dict(
          "la location reste possible dans la limite de 120 nuits par an."),
         ("Quelles communes couvrez-vous ?",
          "Toute la petite couronne (92, 93, 94), les Yvelines, le Val-d'Oise, la Seine-et-Marne et "
-         "l'Essonne, où nous sommes historiquement implantés. Chaque commune a sa page dédiée."),
+         "l'Essonne. Chaque commune a sa page dédiée."),
         ("Le bail mobilité est-il intéressant en banlieue ?",
          "Très souvent, oui : missions, mutations, stages et internats hospitaliers créent une "
          "demande de moyenne durée continue, particulièrement autour des pôles hospitaliers et "

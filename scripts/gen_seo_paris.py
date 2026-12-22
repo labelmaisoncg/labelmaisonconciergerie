@@ -422,7 +422,7 @@ def page_hub() -> None:
                 extra=("Hors de Paris ? Voir notre <a href=\"/conciergerie-airbnb-france\"><strong>"
                        "conciergerie Airbnb en France</strong></a>, notre "
                        "<a href=\"/conciergerie-airbnb-ile-de-france\">couverture Île-de-France</a> "
-                       "et notre <a href=\"/conciergerie-airbnb-essonne\">présence en Essonne</a>.")),
+                       "et nos pages <a href=\"/conciergerie-airbnb-essonne\">Essonne</a>.")),
         C.texte([
             "<strong>Résidence principale</strong> : location saisonnière plafonnée à 120 nuits par an, "
             "déclaration en mairie et numéro d'enregistrement obligatoire sur l'annonce.",
