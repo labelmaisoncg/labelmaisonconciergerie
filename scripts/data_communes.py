@@ -22,6 +22,11 @@ SEUIL = 10_000  # habitants : le seuil de génération d'une page commune
 
 PARIS = (48.8566, 2.3522)
 
+# Petites villes sans page dédiée : citées dans la page de leur département.
+RETIREES = {l.strip() for l in (pathlib.Path(__file__).with_name("communes_retirees.txt")
+                                .read_text(encoding="utf-8").splitlines())
+            if l.strip() and not l.startswith("#")}
+
 
 def charger() -> list:
     if not CACHE.exists():
@@ -42,7 +47,7 @@ def dist(a: tuple, b: tuple) -> float:
 
 class Commune:
     __slots__ = ("nom", "insee", "cp", "pop", "lat", "lon", "dept", "dept_nom",
-                 "region", "slug", "voisines", "prefecture")
+                 "region", "slug", "voisines", "liens", "prefecture")
 
     def __init__(self, d: dict):
         self.nom = d["nom"]
@@ -56,6 +61,7 @@ class Commune:
         self.region = (d.get("region") or {}).get("nom", "")
         self.slug = C.slugify(self.nom)
         self.voisines: list = []
+        self.liens: list = []  # voisines qui ont une page
         self.prefecture = False
 
     @property
@@ -96,7 +102,9 @@ def selection(seuil: int = SEUIL) -> tuple:
         if len(pool) < 6:
             pool += [x for x in brut
                      if x.dept != c.dept and dist(c.coord, x.coord) < 60][:12]
-        c.voisines = sorted(pool, key=lambda x: dist(c.coord, x.coord))[:6]
+        proches = sorted(pool, key=lambda x: dist(c.coord, x.coord))
+        c.voisines = proches[:6]
+        c.liens = [x for x in proches if x.slug not in RETIREES][:6]
 
     return brut, plus_grande
 

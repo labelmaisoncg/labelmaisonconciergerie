@@ -2,8 +2,8 @@
 """Maillage national : une page « conciergerie » par commune, département et région.
 
 Objectif demandé : qu'une recherche « conciergerie <ville> » trouve Label Maison
-partout en France. Toutes les communes de plus de 10 000 habitants sont couvertes,
-plus un hub par département et par région.
+partout en France. Les communes de plus de 10 000 habitants sont couvertes, sauf les
+petites villes de communes_retirees.txt (citées dans la page de leur département), plus un hub par département et par région.
 
 Chaque page s'appuie sur des données officielles réelles (population INSEE, code
 postal, département, région, communes limitrophes calculées par distance,
@@ -409,7 +409,7 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
                  VC.POURQUOI[var(c, 3, 3)], cols="g2"),
         C.zones(f"Notre conciergerie autour de {c.nom}",
                 "Nos pages pour les communes voisines :",
-                [(x.nom, url_commune(x, couvertes)) for x in voisines]
+                [(x.nom, url_commune(x, couvertes)) for x in c.liens]
                 + [(f"Tout le département : {c.dept_nom}", dept_url),
                    (c.region, region_url),
                    ("Conciergerie Airbnb en France", "/conciergerie-airbnb-france")],
@@ -428,7 +428,7 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
                      "Surface, quartier, disponibilité : trois informations suffisent pour recevoir "
                      "une estimation de revenus et notre proposition de gestion.",
                      c.nom, "Conciergerie", titre),
-        C.footer([(c.dept_nom, [(x.nom, url_commune(x, couvertes)) for x in voisines[:5]]
+        C.footer([(c.dept_nom, [(x.nom, url_commune(x, couvertes)) for x in c.liens[:5]]
                    + [("Tout le département", dept_url)]),
                   ("Nos services", [("Conciergerie Airbnb en France", "/conciergerie-airbnb-france"),
                                     ("Gestion locative", "/gestion-locative-france"),
@@ -449,6 +449,8 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
     path = "/" + slug
     url = C.SITE + path
     top = sorted(communes, key=lambda x: -x.pop)
+    avec_page = [x for x in top if x.slug not in D.RETIREES]
+    sans_page = [x.nom for x in top if x.slug in D.RETIREES]
     dl = D.loc_dept(code, nom)          # « dans le Var », « en Gironde »…
     rl = D.loc_region(region)
     pop = sum(x.pop for x in communes)
@@ -460,7 +462,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
     trail = [("Accueil", "/"), (region, region_url), (nom, path)]
     faq_items = [
         (f"Dans quelles communes intervenez-vous {dl} ?",
-         f"Les principales communes du département — {', '.join(x.nom for x in top[:6])} — ont "
+         f"Les principales communes du département — {', '.join(x.nom for x in avec_page[:6])} — ont "
          f"chacune leur page, avec les données officielles locales (taxe de séjour, hébergement, "
          f"règles). Notre équipe est en Île-de-France ; ailleurs, nous passons par un partenaire "
          f"local du réseau Label Maison quand il existe, et nous accompagnons à distance sinon."),
@@ -489,7 +491,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
                  "name": f"Conciergerie par commune — {nom}",
                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x.nom,
                                       "url": f"{C.SITE}/conciergerie-{x.slug}"}
-                                     for i, x in enumerate(top)]}],
+                                     for i, x in enumerate(avec_page)]}],
                image=f"{C.SITE}/images/{photo[0]}", garder_cp=len(code) == 3),
         C.header(NAV),
         C.crumb(trail),
@@ -515,9 +517,11 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
                  "Le même standard partout, exécuté par des équipes du secteur.", SERVICES_SETS[0]),
         L.bloc_dept(nom, communes, dl, lambda x: url_commune(x, COUVERTES)),
         C.zones(f"Nos communes {dl}",
-                "Une page par commune, avec les démarches et la saisonnalité locales.",
-                [(f"{x.nom} ({x.cp})", url_commune(x, COUVERTES)) for x in top],
-                extra=(f"Voir aussi la <a href=\"{region_url}\"><strong>conciergerie "
+                "Une page par ville principale, avec les démarches et la saisonnalité locales.",
+                [(f"{x.nom} ({x.cp})", url_commune(x, COUVERTES)) for x in avec_page],
+                extra=((f"Nous étudions aussi les biens situés à : {', '.join(sans_page)}. "
+                        if sans_page else "")
+                       + f"Voir aussi la <a href=\"{region_url}\"><strong>conciergerie "
                        f"{rl}</strong></a> et notre "
                        f"<a href=\"/conciergerie-airbnb-france\">couverture nationale</a>.")),
         C.cartes("Pourquoi Label Maison", "", VC.POURQUOI[sum(map(ord, nom)) % 3], cols="g2"),
@@ -526,7 +530,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
                      "Commune, surface, disponibilité : nous revenons vers vous avec une estimation "
                      "locale et une proposition de gestion.",
                      nom, "Conciergerie", titre),
-        C.footer([(nom, [(x.nom, url_commune(x, COUVERTES)) for x in top[:6]]),
+        C.footer([(nom, [(x.nom, url_commune(x, COUVERTES)) for x in avec_page[:6]]),
                   ("Nos services", [("Conciergerie Airbnb en France", "/conciergerie-airbnb-france"),
                                     (f"Conciergerie {rl}", region_url),
                                     ("Gestion locative", "/gestion-locative-france"),
@@ -555,7 +559,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
     trail = [("Accueil", "/"), (nom, path)]
     faq_items = [
         (f"Quels départements couvrez-vous {rl} ?",
-         f"{', '.join(sorted(depts))} — avec une page dédiée par département et par commune."),
+         f"{', '.join(sorted(depts))} — avec une page par département et pour les principales villes."),
         ("Comment gérez-vous à distance ?",
          "Nous ne gérons un logement qu'avec un relais sur place : notre équipe en Île-de-France, "
          "un partenaire local du réseau Label Maison ailleurs. Quand ce relais n'existe pas encore, "
@@ -605,7 +609,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
                 extra=("Voir aussi notre <a href=\"/conciergerie-airbnb-france\"><strong>"
                        "conciergerie Airbnb en France</strong></a>.")),
         C.zones(f"Les principales villes de {nom}", "",
-                [(x.nom, url_commune(x, COUVERTES)) for x in top],
+                [(x.nom, url_commune(x, COUVERTES)) for x in top if x.slug not in D.RETIREES],
                 extra=("Votre commune n'apparaît pas ? Écrivez-nous : nous couvrons aussi les "
                        "communes plus petites.")),
         C.cartes("Pourquoi Label Maison", "", VC.POURQUOI[sum(map(ord, nom)) % 3], cols="g2"),
@@ -674,6 +678,10 @@ def main() -> dict:
         if cible:  # page déjà travaillée à la main : on redirige au lieu de dupliquer
             redirections["/conciergerie-" + c.slug] = cible
             continue
+        if c.slug in D.RETIREES:  # petite ville : citée dans la page du département
+            redirections["/conciergerie-" + c.slug] = dept_url[c.dept_nom]
+            (C.OUT / f"conciergerie-{c.slug}.html").unlink(missing_ok=True)
+            continue
         urls.append(page_commune(c, dept_url[c.dept_nom], region_url[c.region], couvertes))
 
     for (code, nom, region), liste in par_dept.items():
@@ -688,7 +696,7 @@ def main() -> dict:
     pathlib.Path(__file__).with_name(".cache").joinpath("communes_urls.json").write_text(
         json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print(f"Communes : {len(urls)} pages générées, "
-          f"{len(redirections)} redirections vers les pages existantes")
+          f"{len(redirections)} redirections vers les pages existantes ou le département")
     return out
 
 
