@@ -551,9 +551,9 @@ ARTICLES = [
         ],
         faq=[
             ("Quel est votre taux de commission ?",
-             "Il dépend du niveau de service et du rythme de rotation du bien. Il vous est indiqué "
-             "par écrit dans la proposition, après l'étude de votre logement — sans abonnement ni "
-             "frais d'entrée."),
+             "Pour un appartement : 10 % du montant de vos réservations, hors forfait ménage, sans "
+             "abonnement ni frais d'entrée. Pour une maison ou une villa, le prix vous est donné "
+             "par écrit, avant tout accord."),
             ("Le ménage est-il inclus dans la commission ?",
              "Non, c'est un coût variable lié au nombre de séjours, généralement refacturé au "
              "voyageur via les frais de ménage. Une offre qui prétend l'inclure l'a intégré "

@@ -26,10 +26,11 @@ export function CercleAnnounce() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
-  const onCerclePage = location.pathname.startsWith('/cerclelabelmaison');
+  // Ni sur la page du Cercle, ni sur celle des propriétaires (elle couvrirait leur formulaire).
+  const pageSansAnnonce = /^\/(cerclelabelmaison|proprietaires)(\/|$)/.test(location.pathname);
 
   useEffect(() => {
-    if (onCerclePage || recentlyDismissed()) return;
+    if (pageSansAnnonce || recentlyDismissed()) return;
 
     // Laisser le splash finir à la 1ʳᵉ visite ; sinon apparition rapide.
     const introSeen =
@@ -39,7 +40,7 @@ export function CercleAnnounce() {
 
     const showTimer = window.setTimeout(() => setOpen(true), appearDelay);
     return () => window.clearTimeout(showTimer);
-  }, [onCerclePage]);
+  }, [pageSansAnnonce]);
 
   // Auto-dismiss après VISIBLE_MS une fois affichée.
   useEffect(() => {
@@ -63,7 +64,7 @@ export function CercleAnnounce() {
 
   return (
     <AnimatePresence>
-      {open && !onCerclePage && (
+      {open && !pageSansAnnonce && (
         <motion.aside
           role="complementary"
           aria-label="Nouveau programme : le Cercle LabelMaison"

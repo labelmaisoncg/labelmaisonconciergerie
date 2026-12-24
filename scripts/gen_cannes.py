@@ -208,7 +208,7 @@ def inclus() -> str:
             '<span class="eyebrow">Tout compris</span>'
             '<h2 class="t">Une seule commission : 10 %</h2>'
             '<p class="chapo">Calculée sur le montant de vos réservations, hors forfait ménage. '
-            'Ni frais d\'entrée, ni abonnement.</p>'
+            'Ni frais d\'entrée, ni abonnement. Pour une maison ou une villa, le prix vous est donné par écrit, avant tout accord.</p>'
             f'<div class="inclus">{blocs}</div></div></section>')
 
 
@@ -302,7 +302,8 @@ QUARTIERS = [
 FAQ = [
     ("Combien coûte votre conciergerie à Cannes ?",
      "Notre commission est de 10 % du montant de vos réservations, hors forfait ménage. Il n'y a "
-     "ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte aucune commission."),
+     "ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte aucune commission. "
+     "Pour une maison ou une villa, le prix vous est donné par écrit, avant tout accord."),
     ("Qui paie le ménage et le linge ?",
      "Le voyageur. Un forfait ménage et linge est ajouté à chaque réservation. Il ne vient pas en "
      "déduction de vos revenus."),

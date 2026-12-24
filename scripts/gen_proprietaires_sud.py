@@ -42,7 +42,8 @@ VILLES = [
 FAQ = [
     ("Combien coûte la conciergerie ?",
      "Notre commission est de 10 % du montant de vos réservations, hors forfait ménage. Il n'y a "
-     "ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte aucune commission."),
+     "ni frais d'entrée ni abonnement : un mois sans réservation ne vous coûte aucune commission. "
+     "Pour une maison ou une villa, le prix vous est donné par écrit, avant tout accord."),
     ("Qui paie le ménage et le linge ?",
      "Le voyageur. Un forfait ménage et linge est ajouté à chaque réservation. Il ne vient pas en "
      "déduction de vos revenus."),
@@ -201,7 +202,7 @@ def main() -> str:
                              ["Création et tenue de l'annonce", "Tarification", "Accueil des voyageurs",
                               "Ménage et linge", "Maintenance", "Relevé mensuel"]),
                 C.ld_faq(FAQ), C.ld_breadcrumb(trail)],
-               image=f"{C.SITE}/images/real/gestion-villa.jpg"),
+               image=f"{C.SITE}/images/logements/sejour-cuisine-clair.jpg"),
         C.header(ART.NAV),
         C.crumb(trail),
         C.hero(
@@ -211,14 +212,16 @@ def main() -> str:
             "Appartement ou villa à Nice, Cannes, Antibes, Saint-Tropez et alentour : nous cherchons "
             "des logements à gérer pour la saison 2027. Annonce, voyageurs, ménage, prix : tout est "
             "pris en charge.",
-            "real/gestion-villa.jpg", "Villa avec piscine",
+            "logements/sejour-cuisine-clair.jpg",
+            "Séjour et cuisine ouverte d'un appartement géré par Label Maison Conciergerie",
             ["Commission de 10 %", "Ni frais d'entrée ni abonnement", "Estimation gratuite"],
             cta1="Recevoir mon estimation", cta2="Nous écrire sur WhatsApp",
         ),
         formulaire_etapes(),
         C.cartes(
             "Ce que comprend la commission de 10 %",
-            "Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage.",
+            "Une seule commission, calculée sur le montant de vos réservations, hors forfait ménage. "
+            "Pour une maison ou une villa, le prix vous est donné par écrit, avant tout accord.",
             [
                 ("L'annonce",
                  "Nous rédigeons l'annonce, choisissons l'ordre des photos et tenons la description "
