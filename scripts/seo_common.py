@@ -618,7 +618,7 @@ def footer(cols: list, tagline: str, lieu: str) -> str:
 # pied de page de toutes les pages statiques : les robots atteignent chaque région en
 # un clic depuis n'importe quelle page indexée, puis les départements et les communes.
 REGIONS = [
-    ("Île-de-France", "/conciergerie-ile-de-france"),
+    ("Île-de-France", "/conciergerie-airbnb-ile-de-france"),
     ("Auvergne-Rhône-Alpes", "/conciergerie-auvergne-rhone-alpes"),
     ("Bourgogne-Franche-Comté", "/conciergerie-bourgogne-franche-comte"),
     ("Bretagne", "/conciergerie-bretagne"),

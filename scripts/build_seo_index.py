@@ -164,6 +164,10 @@ def ecrire_sitemaps(cures: list, autos: list) -> list:
         (C.OUT / nom).write_text(urlset(autos[i:i + lot], True), encoding="utf-8")
         fichiers.append(nom)
 
+    for vieux in C.OUT.glob("sitemap-communes-*.xml"):  # moins de pages, moins de fichiers
+        if vieux.name not in fichiers:
+            vieux.unlink()
+
     index = ('<?xml version="1.0" encoding="UTF-8"?>\n'
              '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
              + "\n".join(f"  <sitemap><loc>{C.SITE}/{f}</loc>"

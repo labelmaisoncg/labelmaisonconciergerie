@@ -22,10 +22,17 @@ SEUIL = 10_000  # habitants : le seuil de génération d'une page commune
 
 PARIS = (48.8566, 2.3522)
 
-# Petites villes sans page dédiée : citées dans la page de leur département.
-RETIREES = {l.strip() for l in (pathlib.Path(__file__).with_name("communes_retirees.txt")
-                                .read_text(encoding="utf-8").splitlines())
-            if l.strip() and not l.startswith("#")}
+
+def _liste(fichier: str) -> set:
+    lignes = pathlib.Path(__file__).with_name(fichier).read_text(encoding="utf-8").splitlines()
+    return {l.strip() for l in lignes if l.strip() and not l.startswith("#")}
+
+
+# Villes sans page dédiée, traitées dans la page de leur département : les petites y sont
+# citées, les moyennes y ont une fiche de données officielles.
+RETIREES = _liste("communes_retirees.txt")
+REGROUPEES = _liste("communes_regroupees.txt")
+SANS_PAGE = RETIREES | REGROUPEES
 
 
 def charger() -> list:
@@ -104,7 +111,11 @@ def selection(seuil: int = SEUIL) -> tuple:
                      if x.dept != c.dept and dist(c.coord, x.coord) < 60][:12]
         proches = sorted(pool, key=lambda x: dist(c.coord, x.coord))
         c.voisines = proches[:6]
-        c.liens = [x for x in proches if x.slug not in RETIREES][:6]
+        c.liens = [x for x in proches if x.slug not in SANS_PAGE][:6]
+        if len(c.liens) < 3:  # département peu couvert : villes les plus proches ailleurs
+            c.liens += sorted((x for x in brut if x.insee != c.insee and x not in c.liens
+                               and x.slug not in SANS_PAGE),
+                              key=lambda x: dist(c.coord, x.coord))[:3 - len(c.liens)]
 
     return brut, plus_grande
 

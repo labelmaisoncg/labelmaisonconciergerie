@@ -7,4 +7,3 @@ Disallow: /api/
 Sitemap: https://www.labelmaisoncg.fr/sitemap.xml
 Sitemap: https://www.labelmaisoncg.fr/sitemap-pages.xml
 Sitemap: https://www.labelmaisoncg.fr/sitemap-communes-1.xml
-Sitemap: https://www.labelmaisoncg.fr/sitemap-communes-2.xml
