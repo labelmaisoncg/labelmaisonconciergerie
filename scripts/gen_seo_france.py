@@ -545,12 +545,13 @@ def annuaire_departements() -> str:
         n = sum(d[3] for d in depts)
         blocs.append(
             f'<details><summary>{C.esc(region)} <span style="font-weight:400;color:var(--muted);'
-            f'font-size:14px;margin-left:auto;white-space:nowrap">{n} communes</span></summary><div class="ans">'
+            f'font-size:14px;margin-left:auto;white-space:nowrap">{n} commune{'s' if n > 1 else ''}</span></summary><div class="ans">'
             f'<div class="zones">{liens}'
-            f'<a href="{url}">Toute la région</a></div></div></details>')
+            + ("" if any(d[2] == url for d in depts) else f'<a href="{url}">Toute la région</a>')
+            + '</div></div></details>')
     return ('<section class="wrap" id="departements"><h2>Tous les départements</h2>'
-            '<p class="lead">Ouvrez votre région, puis votre département : chaque commune '
-            'y a sa page.</p>' + "".join(blocs) + "</section>")
+            '<p class="lead">Ouvrez votre région, puis votre département : ses villes '
+            'et leurs chiffres y sont réunis.</p>' + "".join(blocs) + "</section>")
 
 
 def page_hub() -> None:

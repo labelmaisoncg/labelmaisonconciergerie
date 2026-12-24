@@ -25,7 +25,7 @@ import pathlib
 
 import seo_common as C
 import variantes_communes as VC
-from data_communes import RETIREES
+from data_communes import REGROUPEES, SANS_PAGE, de, dist, loc_region, nb_communes
 
 FICHIER = pathlib.Path(__file__).with_name("data_locales.json")
 _DATA: dict | None = None
@@ -35,6 +35,12 @@ def charger() -> dict:
     global _DATA
     if _DATA is None:
         _DATA = json.loads(FICHIER.read_text(encoding="utf-8")) if FICHIER.exists() else {}
+        for d in _DATA.values():
+            ts = d.get("taxe_sejour")
+            if ts:  # nom de collectivité absent ou mal échappé dans le fichier source
+                ts["collectivite"] = ts.get("collectivite", "").replace('"', "").strip()
+                if not ts["collectivite"]:
+                    del d["taxe_sejour"]
     return _DATA
 
 
@@ -56,7 +62,7 @@ def _pct(v: str) -> str:
         x = float(str(v).replace(",", "."))
     except ValueError:
         return C.esc(str(v)) + " %"
-    return (str(int(x)) if x == int(x) else f"{x:.1f}".replace(".", ",")) + " %"
+    return f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " %"
 
 
 def _tarif(t: dict) -> str:
@@ -222,9 +228,54 @@ def _nc(d: dict) -> str:
         .replace(" par personne et par nuit", " / pers. / nuit") if t else "—"
 
 
+def _fiche(c, principale) -> str:
+    """Faits officiels d'une ville regroupée : population, taxe, hébergement, règles."""
+    d = pour(c.insee)
+    hab = f"{c.pop:,}".replace(",", "\u202f")
+    phr = [f"{C.esc(c.nom)} ({c.cp}) compte environ <strong>{hab} habitants</strong>"
+           + (f", à {round(dist(c.coord, principale.coord))} km {C.esc(de(principale.nom))} à vol d'oiseau."
+              if principale.insee != c.insee and dist(c.coord, principale.coord) >= 1 else ".")]
+    ts, nc = d.get("taxe_sejour"), d.get("tarifs", {}).get("nc")
+    if ts:
+        phr.append(f"La taxe de séjour y est perçue par <strong>{C.esc(ts['collectivite'])}</strong>"
+                   + (f" : pour un meublé non classé, {_tarif(nc)}, hors taxes additionnelles (tarif en vigueur depuis {C.esc(nc.get('effet', ''))})." if nc else "."))
+    elif nc:
+        phr.append(f"Pour un meublé non classé, la taxe de séjour y est de {_tarif(nc)}, hors taxes "
+                   f"additionnelles (tarif en vigueur depuis {C.esc(nc.get('effet', ''))}).")
+    h = d.get("hebergement")
+    if h:
+        def n(k, un, pl):
+            return f"{h[k]} {un if h[k] == 1 else pl}"
+        m = ([f"{n('hotels', 'hôtel', 'hôtels')} ({n('chambres', 'chambre', 'chambres')})"] if h["hotels"] else []) \
+            + ([f"{n('campings', 'camping', 'campings')} ({n('emplacements', 'emplacement', 'emplacements')})"]
+               if h["campings"] else []) \
+            + ([n("residences", "résidence de tourisme", "résidences de tourisme")] if h["residences"] else [])
+        phr.append("L'INSEE y recense " + " et ".join(filter(None, [", ".join(m[:-1]), m[-1]])) + "." if m else
+                   "L'INSEE n'y recense aucun hôtel, camping ni résidence de tourisme.")
+    txt = f"<p>{' '.join(phr)}</p>"
+    if d.get("regles"):
+        txt += f"<p>{regles(c.nom, d, c.insee)}</p>"
+    return f'<details id="{c.slug}"><summary>{C.esc(c.nom)}</summary><div class="ans">{txt}</div></details>'
+
+
+def fiches_villes(communes: list, dl: str) -> str:
+    """Section « Ville par ville » : les villes regroupées dans la page du département."""
+    villes = sorted((c for c in communes if c.slug in REGROUPEES), key=lambda c: -c.pop)
+    if not villes:
+        return ""
+    principale = max(communes, key=lambda c: c.pop)
+    return (f'<section class="wrap" id="villes"><h2>Ville par ville {C.esc(dl)}</h2>'
+            f'<p class="lead">Population, taxe de séjour et hébergement : '
+            f'touchez une ville pour voir ses chiffres.</p>'
+            + "".join(_fiche(c, principale) for c in villes)
+            + '<p style="font-size:13px;color:#6b6257;margin-top:14px">Sources : INSEE (population, '
+            'capacités d\'hébergement au 1<sup>er</sup> janvier 2026), DGFiP (délibérations de taxe de '
+            'séjour).</p></section>')
+
+
 def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
     """Tableau des principales communes : taxe de séjour, tarif non classé, hôtels, règles."""
-    lignes, collecs, ncs, regl, hotels, chambres = [], set(), [], 0, 0, 0
+    lignes, collecs, ncs, regl, hotels, chambres, connus = [], set(), [], 0, 0, 0, 0
     top = sorted(communes, key=lambda x: -x.pop)
     for c in top:
         d = pour(c.insee)
@@ -240,6 +291,7 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             except ValueError:
                 pass
         h = d.get("hebergement") or {}
+        connus += 1 if h else 0
         hotels += h.get("hotels", 0)
         chambres += h.get("chambres", 0)
         r = d.get("regles") or {}
@@ -254,7 +306,7 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             if r.get("plafond_residence_principale_jours"):
                 regles_txt.append(f"{C.esc(r['plafond_residence_principale_jours'])} nuits")
             lignes.append(_ligne([
-                (C.esc(c.nom) if c.slug in RETIREES
+                (C.esc(c.nom) if c.slug in SANS_PAGE
                  else f'<a href="{url_commune(c)}">{C.esc(c.nom)}</a>'),
                 C.esc(ts.get("collectivite", "—")),
                 _nc(d),
@@ -263,14 +315,22 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             ]))
     if not lignes:
         return ""
-    lead = (f"Les communes de plus de 10 000 habitants {dl} dépendent de "
-            f"<strong>{len(collecs)} collectivité{'s' if len(collecs) > 1 else ''}</strong> pour la "
-            f"taxe de séjour"
-            + (f", avec un tarif pour meublé non classé compris entre <strong>{_pct(min(ncs))}</strong> "
-               f"et <strong>{_pct(max(ncs))}</strong> du prix de la nuitée" if ncs else "")
-            + f". L'INSEE y recense <strong>{hotels} hôtels</strong> ({chambres} chambres) au "
-            f"1<sup>er</sup> janvier 2026"
-            + (f" ; {regl} commune{'s' if regl > 1 else ''} appliquent des règles locales relevées "
+    tarif = ("" if not ncs else
+             f"un tarif pour meublé non classé de <strong>{_pct(ncs[0])}</strong> du prix de la nuitée"
+             if min(ncs) == max(ncs) else
+             f"un tarif pour meublé non classé compris entre <strong>{_pct(min(ncs))}</strong> "
+             f"et <strong>{_pct(max(ncs))}</strong> du prix de la nuitée")
+    if collecs:
+        debut = (f"Les communes de plus de 10 000 habitants {dl} dépendent de "
+                 f"<strong>{len(collecs)} collectivité{'s' if len(collecs) > 1 else ''}</strong> pour la "
+                 f"taxe de séjour" + (f", avec {tarif}" if tarif else ""))
+    else:
+        debut = (f"Les communes de plus de 10 000 habitants {dl} appliquent {tarif} pour la taxe de séjour"
+                 if tarif else f"Voici les communes de plus de 10 000 habitants {dl}")
+    lead = (f"{debut}"
+            + (f". L'INSEE y recense <strong>{hotels} hôtel{'s' if hotels > 1 else ''}</strong> "
+               f"({chambres} chambres) au 1<sup>er</sup> janvier 2026" if connus else "")
+            + (f" ; {regl} commune{'s appliquent' if regl > 1 else ' applique'} des règles locales relevées "
                f"(numéro d'enregistrement, changement d'usage ou plafond)." if regl else "."))
     th = "".join(f"<th {_TD}>{x}</th>" for x in
                  ("Commune", "Taxe de séjour perçue par", "Meublé non classé", "Hôtels", "Règles locales"))
@@ -278,7 +338,7 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             + _TBL.format(th=th, tr="".join(lignes))
             + '<p style="font-size:13px;color:#6b6257;margin-top:10px">Sources : DGFiP (délibérations '
             'de taxe de séjour), INSEE (capacités d\'hébergement 2026), règles locales des meublés de '
-            'tourisme (data.gouv.fr). Le détail et les sources figurent sur les pages des communes.</p>'
+            'tourisme (data.gouv.fr). Le détail figure ci-dessous ou sur la page de la ville.</p>'
             '</section>')
 
 
@@ -311,13 +371,13 @@ def bloc_region(nom: str, depts: set, communes: list, dept_urls: dict) -> str:
         ]))
     if not lignes:
         return ""
-    lead = (f"{len(par)} département{'s' if len(par) > 1 else ''}, {len(communes)} communes de plus "
+    lead = (f"{len(par)} département{'s' if len(par) > 1 else ''}, {nb_communes(len(communes))} de plus "
             f"de 10 000 habitants, <strong>{tot_h} hôtels</strong> ({tot_c} chambres) recensés par "
             f"l'INSEE au 1<sup>er</sup> janvier 2026, et <strong>{tot_r} commune{'s' if tot_r > 1 else ''}</strong> "
             f"où une règle locale sur les meublés de tourisme a été relevée.")
     th = "".join(f"<th {_TD}>{x}</th>" for x in
                  ("Département", "Communes couvertes", "Hôtels (chambres)", "Règles locales relevées"))
-    return (f'<section class="wrap"><h2>Les chiffres officiels en {C.esc(nom)}</h2><p class="lead">{lead}</p>'
+    return (f'<section class="wrap"><h2>Les chiffres officiels {C.esc(loc_region(nom))}</h2><p class="lead">{lead}</p>'
             + _TBL.format(th=th, tr="".join(lignes))
             + '<p style="font-size:13px;color:#6b6257;margin-top:10px">Sources : INSEE (capacités '
             'd\'hébergement 2026), DGFiP, règles locales des meublés de tourisme (data.gouv.fr).</p></section>')
