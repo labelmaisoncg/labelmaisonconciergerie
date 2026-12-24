@@ -189,5 +189,18 @@ def loc_dept(code: str, nom: str) -> str:
     return LOC_DEPT.get(code, f"en {nom}")
 
 
+def de(nom: str) -> str:
+    """« de Lille », « d'Évry », « du Havre », « des Abymes »."""
+    if nom.startswith("Le "):
+        return "du " + nom[3:]
+    if nom.startswith("Les "):
+        return "des " + nom[4:]
+    return ("d'" if C.slugify(nom)[0] in "aeiouy" else "de ") + nom
+
+
+def nb_communes(n: int) -> str:
+    return f"{n} commune{'s' if n > 1 else ''}"
+
+
 def loc_region(nom: str) -> str:
     return LOC_REGION.get(nom, f"en {nom}")

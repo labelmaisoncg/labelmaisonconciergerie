@@ -264,18 +264,18 @@ FAQ_RESEAU = [
         f"intervenons par un partenaire local du réseau Label Maison quand il existe ; sinon, nous "
         f"vous accompagnons à distance (estimation, démarches, préparation de l'annonce, choix d'un "
         f"gestionnaire) et nous vous le disons clairement. Même principe pour {v_txt} et le reste du "
-        f"département : voir <a href=\"{dept_url}\">conciergerie en {c.dept_nom}</a>."),
+        f"département : voir <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>."),
     lambda c, v_txt, dept_url: (
         f"Pas avec notre propre équipe, qui travaille en Île-de-France. À {c.nom} comme à {v_txt}, "
         f"la gestion sur place passe par un partenaire du réseau Label Maison, et nous gardons le "
         f"conseil et le suivi. S'il n'y a pas encore de partenaire, nous vous aidons à distance et "
-        f"nous vous orientons. La page <a href=\"{dept_url}\">conciergerie en {c.dept_nom}</a> "
+        f"nous vous orientons. La page <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a> "
         f"résume la situation du département."),
     lambda c, v_txt, dept_url: (
         f"Oui pour le conseil, l'estimation et les démarches, qui se font à distance ; sur place, "
         f"c'est un partenaire local du réseau Label Maison qui intervient à {c.nom} et dans les "
         f"communes voisines ({v_txt}) lorsqu'il existe. Nous ne cachons pas que notre équipe est en "
-        f"Île-de-France : voir aussi <a href=\"{dept_url}\">conciergerie en {c.dept_nom}</a>."),
+        f"Île-de-France : voir aussi <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>."),
 ]
 
 
@@ -333,7 +333,7 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
         (f"Intervenez-vous autour de {c.nom} ?",
          (f"Oui : nous couvrons {c.nom} et les communes voisines — {v_txt} — ainsi que l'ensemble "
           f"du département ({c.dept_nom}). Voir notre page "
-          f"<a href=\"{dept_url}\">conciergerie en {c.dept_nom}</a>.") if direct else
+          f"<a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>.") if direct else
          FAQ_RESEAU[var(c, 3, 5)](c, v_txt, dept_url)),
     ]
     faq_items[4:4] = L.faq(c.nom, c.insee)
@@ -460,7 +460,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
     titre = f"Conciergerie {dl} ({code}) — gestion locative et services aux propriétaires"
     desc = (f"Conciergerie {dl} : gestion locative courte et moyenne durée, accueil des "
             f"voyageurs, ménage hôtelier et entretien de résidence secondaire dans "
-            f"{len(communes)} communes du département.")
+            f"{D.nb_communes(len(communes))} du département.")
     unique = region_url == path
     trail = [("Accueil", "/")] + ([] if unique else [(region, region_url)]) + [(nom, path)]
     faq_items = [
@@ -495,21 +495,21 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
                               geo=(round(top[0].lat, 4), round(top[0].lon, 4)),
                               area=[x.nom for x in top[:12]] + [nom]),
                 C.ld_service(f"Conciergerie et gestion locative {dl}", nom, url, desc),
-                C.ld_faq(faq_items), C.ld_breadcrumb(trail),
-                {"@context": "https://schema.org", "@type": "ItemList",
+                C.ld_faq(faq_items), C.ld_breadcrumb(trail)]
+               + ([{"@context": "https://schema.org", "@type": "ItemList",
                  "name": f"Conciergerie par commune — {nom}",
                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x.nom,
-                                      "url": f"{C.SITE}/conciergerie-{x.slug}"}
-                                     for i, x in enumerate(avec_page)]}],
+                                      "url": C.SITE + url_commune(x, COUVERTES)}
+                                     for i, x in enumerate(avec_page)]}] if avec_page else []),
                image=f"{C.SITE}/images/{photo[0]}", garder_cp=len(code) == 3),
         C.header(NAV),
         C.crumb(trail),
         C.hero(f"📍 {nom} · {code}",
                f"Conciergerie <span class=\"font-serif-italic\">{dl}</span>",
                f"Gestion locative, accueil des voyageurs, ménage hôtelier et entretien de "
-               f"résidence secondaire dans {len(communes)} communes du département.",
+               f"résidence secondaire dans {D.nb_communes(len(communes))} du département.",
                photo[0], f"Bien géré par Label Maison Conciergerie {dl}",
-               [f"<b>{len(communes)}</b> communes", "Équipes <b>locales</b>",
+               [f"<b>{len(communes)}</b> commune{'s' if len(communes) > 1 else ''}", "Équipes <b>locales</b>",
                 "Commission au <b>résultat</b>", "Estimation <b>gratuite</b>"]),
         C.texte([
             f"Le département <strong>{nom}</strong> ({code}) réunit, pour les seules communes "
