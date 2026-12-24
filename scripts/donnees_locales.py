@@ -25,6 +25,7 @@ import pathlib
 
 import seo_common as C
 import variantes_communes as VC
+from data_communes import RETIREES
 
 FICHIER = pathlib.Path(__file__).with_name("data_locales.json")
 _DATA: dict | None = None
@@ -253,7 +254,8 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             if r.get("plafond_residence_principale_jours"):
                 regles_txt.append(f"{C.esc(r['plafond_residence_principale_jours'])} nuits")
             lignes.append(_ligne([
-                f'<a href="{url_commune(c)}">{C.esc(c.nom)}</a>',
+                (C.esc(c.nom) if c.slug in RETIREES
+                 else f'<a href="{url_commune(c)}">{C.esc(c.nom)}</a>'),
                 C.esc(ts.get("collectivite", "—")),
                 _nc(d),
                 (f"{h['hotels']} ({h['chambres']} ch.)" if h.get("hotels") else ("0" if h else "—")),
@@ -276,7 +278,7 @@ def bloc_dept(nom: str, communes: list, dl: str, url_commune) -> str:
             + _TBL.format(th=th, tr="".join(lignes))
             + '<p style="font-size:13px;color:#6b6257;margin-top:10px">Sources : DGFiP (délibérations '
             'de taxe de séjour), INSEE (capacités d\'hébergement 2026), règles locales des meublés de '
-            'tourisme (data.gouv.fr). Le détail et les sources figurent sur la page de chaque commune.</p>'
+            'tourisme (data.gouv.fr). Le détail et les sources figurent sur les pages des communes.</p>'
             '</section>')
 
 
