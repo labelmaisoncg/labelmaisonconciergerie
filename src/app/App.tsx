@@ -36,6 +36,8 @@ const estErp = () => typeof window !== 'undefined' && /^\/erp(\/|$)/.test(window
 const estDossier = () => typeof window !== 'undefined' && /^\/dossier-proprietaire\/?$/.test(window.location.pathname);
 const estEspaceProprietaire = () => typeof window !== 'undefined' && /^\/espace-proprietaire\/?$/.test(window.location.pathname);
 const estEspaceOperations = () => typeof window !== 'undefined' && /^\/espace-operations\/?$/.test(window.location.pathname);
+// Page d'arrivée des propriétaires : le formulaire s'affiche tout de suite, sans l'intro.
+const estProprietaires = () => typeof window !== 'undefined' && /^\/proprietaires\/?$/.test(window.location.pathname);
 const estSejour = () => typeof window !== 'undefined' && /^\/sejour\/?$/.test(window.location.pathname);
 
 /** Habillage du site public : navigation, pages, pied de page. */
@@ -70,7 +72,7 @@ export default function App() {
   return (
     <HelmetProvider>
       {/* L'intro animée est réservée au site : jamais sous /erp. */}
-      {!estErp() && !estDossier() && !estEspaceProprietaire() && !estEspaceOperations() && !estSejour() && <SplashIntro />}
+      {!estErp() && !estDossier() && !estEspaceProprietaire() && !estEspaceOperations() && !estSejour() && !estProprietaires() && <SplashIntro />}
       <BrowserRouter>
         <Routes>
           <Route

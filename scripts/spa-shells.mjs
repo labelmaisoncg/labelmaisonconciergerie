@@ -151,9 +151,9 @@ const META = {
       'Label Maison gère votre location courte durée de A à Z à Paris et en Île-de-France : annonce, voyageurs, ménage hôtelier, revenus. Estimation gratuite.',
   },
   '/proprietaires': {
-    title: 'Gestion de biens immobiliers clé en main · Label Maison Conciergerie',
+    title: 'Confier son logement en location courte durée | Label Maison',
     description:
-      'Confiez la gestion de votre patrimoine immobilier à une conciergerie privée haut de gamme à Paris. Annonce, voyageurs, ménage, revenus : tout est géré pour vous.',
+      'Annonce, voyageurs, ménage, prix : nous gérons votre logement en location courte durée. Appartement : 10 % des réservations, hors forfait ménage.',
   },
   '/billetterie': {
     title: "Billetterie d'avion · Vols privés et première classe · Label Maison",
