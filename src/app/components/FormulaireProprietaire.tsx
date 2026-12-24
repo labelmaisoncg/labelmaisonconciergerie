@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
 
 // =============================================================================
 // Demande d'estimation d'un propriétaire, en trois étapes.
@@ -31,6 +31,15 @@ export function FormulaireProprietaire() {
   const [etape, setEtape] = useState(0);
   const [alerte, setAlerte] = useState('');
   const [envoi, setEnvoi] = useState<'attente' | 'cours' | 'envoye'>('attente');
+  // Sans JavaScript, le navigateur contrôle lui-même l'e-mail ; ensuite, nos messages prennent le relais.
+  const [pret, setPret] = useState(false);
+  const verrou = useRef(false);
+  const merci = useRef<HTMLDivElement>(null);
+  useEffect(() => setPret(true), []);
+  useEffect(() => {
+    if (envoi === 'envoye') merci.current?.focus();
+  }, [envoi]);
+
   const form = useRef<HTMLFormElement>(null);
   const questions = useRef<(HTMLHeadingElement | null)[]>([]);
 
@@ -62,11 +71,12 @@ export function FormulaireProprietaire() {
 
   const envoyer = async (e: FormEvent) => {
     e.preventDefault();
-    if (envoi !== 'attente') return;
+    if (verrou.current) return;
     if (etape < 2) return suite();
     const email = valeur('email');
     if (!EMAIL_OK.test(email)) return setAlerte('Indiquez une adresse e-mail valide.');
     setAlerte('');
+    verrou.current = true; // immédiat : un double clic n'envoie qu'une demande
     setEnvoi('cours');
     try {
       const res = await fetch('/api/contact', {
@@ -79,7 +89,9 @@ export function FormulaireProprietaire() {
           prenom: valeur('prenom'),
           tel: valeur('telephone'),
           email,
-          message: valeur('message'),
+          // « Propriétaire » : le tri des e-mails (api/_tri-demande.ts) distingue ainsi un
+          // propriétaire d'un voyageur, même si son message parle de séjour ou d'été.
+          message: ['Propriétaire', valeur('message')].filter(Boolean).join(' · '),
           page: PAGE,
           website: valeur('website'),
         }),
@@ -87,6 +99,7 @@ export function FormulaireProprietaire() {
       const retour = await res.json().catch(() => ({}));
       if (!res.ok || !retour.ok) {
         setAlerte(retour.error || 'Une erreur est survenue. Réessayez ou écrivez-nous sur WhatsApp.');
+        verrou.current = false;
         setEnvoi('attente');
         return;
       }
@@ -98,13 +111,14 @@ export function FormulaireProprietaire() {
       }
     } catch {
       setAlerte('Connexion impossible. Réessayez ou écrivez-nous sur WhatsApp.');
+      verrou.current = false;
       setEnvoi('attente');
     }
   };
 
   if (envoi === 'envoye') {
     return (
-      <div role="status" className="py-6">
+      <div ref={merci} role="status" tabIndex={-1} className="py-6 focus:outline-none">
         <p className="font-serif-title text-[24px] leading-tight text-[#2C2418]">Merci, votre demande est bien reçue.</p>
         <p className="mt-2 text-[16px] text-neutral-700">Nous revenons vers vous.</p>
       </div>
@@ -124,7 +138,7 @@ export function FormulaireProprietaire() {
   );
 
   return (
-    <form ref={form} action="/api/contact" method="POST" noValidate onSubmit={envoyer} onKeyDown={touche}>
+    <form ref={form} action="/api/contact" method="POST" noValidate={pret} onSubmit={envoyer} onKeyDown={touche}>
       <noscript>
         <style>{'[data-etape]{display:block!important;margin-top:20px}[data-js]{display:none!important}'}</style>
       </noscript>
