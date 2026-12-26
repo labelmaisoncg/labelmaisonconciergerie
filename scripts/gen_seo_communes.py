@@ -222,60 +222,61 @@ WHY = [
 ]
 
 
+# Label Maison intervient partout en France (Kamel, 30/11 et 26/12/2026) : ne plus écrire une
+# zone limitée. On n'invente pour autant ni équipe, ni adresse, ni effectif dans la commune.
+def a_(nom: str, maj: bool = False) -> str:
+    """« à Lyon », « au Mans », « aux Ulis »."""
+    t = ("au " + nom[3:] if nom.startswith("Le ") else
+         "aux " + nom[4:] if nom.startswith("Les ") else "à " + nom)
+    return ("À" if t[0] == "à" else "A") + t[1:] if maj else t
+
+
+def de_(nom: str) -> str:
+    """« de Lyon », « du Mans », « des Ulis », « d'Abbeville »."""
+    if nom.startswith("Le "):
+        return "du " + nom[3:]
+    if nom.startswith("Les "):
+        return "des " + nom[4:]
+    return ("d'" if nom[0] in "AEIOUYÉÈÊÎÔ" else "de ") + nom
+
+
 PRESENCE = [
     lambda c, v_txt: (
-        f"<strong>Label Maison Conciergerie</strong> est une conciergerie qui gère des logements "
-        f"à Paris et en Île-de-France. À {c.nom}, nous ne faisons pas semblant d'avoir une équipe "
-        f"sur place : nous travaillons avec des <strong>partenaires locaux</strong> du réseau Label "
-        f"Maison lorsqu'ils existent, et nous accompagnons les propriétaires à distance pour tout ce "
-        f"qui ne demande pas d'être là — estimation de revenus fondée sur les locations réelles du "
-        f"secteur, vérification des démarches, préparation de l'annonce, choix et suivi d'un "
-        f"gestionnaire. Si personne ne peut tenir votre bien correctement à {c.nom}, nous vous le disons."),
+        f"<strong>Label Maison Conciergerie</strong> intervient partout en France. {a_(c.nom, True)}, nous "
+        f"prenons en charge l'annonce, les prix, les voyageurs, le ménage et le linge. Avant tout "
+        f"accord, nous vous disons qui s'occupera du logement sur place. Nous étudions aussi les "
+        f"biens des communes voisines : {v_txt}."),
     lambda c, v_txt: (
-        f"Soyons clairs : notre équipe est en Île-de-France, pas à {c.nom}. Ce que nous faisons pour "
-        f"un propriétaire de {c.nom}, c'est d'abord <strong>lui dire la vérité sur son bien</strong> : "
-        f"ce qu'il peut rapporter au vu des locations réelles du secteur, ce que la commune exige, ce "
-        f"qu'il faut corriger avant de louer. Ensuite, nous le mettons en relation avec un "
-        f"<strong>partenaire local du réseau Label Maison</strong> quand il y en a un — ménage, "
-        f"accueil, maintenance se font sur place ou ne se font pas — et nous suivons le dossier avec lui. "
-        f"<strong>Label Maison Conciergerie</strong> ne vend pas une présence qu'elle n'a pas."),
+        f"{a_(c.nom, True)} comme ailleurs en France, <strong>Label Maison Conciergerie</strong> s'occupe de "
+        f"la location de bout en bout : estimation, préparation du logement, annonce, réservations, "
+        f"arrivées et départs. Avant tout accord, nous vous disons qui intervient chez vous. Même service "
+        f"autour {de_(c.nom)} : {v_txt}."),
     lambda c, v_txt: (
-        f"<strong>Label Maison Conciergerie</strong> gère des logements à Paris et en "
-        f"Île-de-France. Pour {c.nom} et ses environs ({v_txt}), notre rôle est celui d'un "
-        f"<strong>conseil et d'un réseau</strong> : estimation gratuite à partir des annonces "
-        f"réellement louées autour de chez vous, lecture des règles de la commune, préparation du "
-        f"logement et de l'annonce, puis gestion confiée à un partenaire local sélectionné lorsqu'il "
-        f"existe. Nous préférons vous orienter vers quelqu'un de sérieux sur place que de promettre "
-        f"une équipe que nous n'avons pas à {c.nom}."),
+        f"Vous avez un logement {a_(c.nom)} ou dans les environs ({v_txt}) ? <strong>Label Maison "
+        f"Conciergerie</strong> le gère pour vous, de la mise en ligne au ménage entre deux séjours. "
+        f"Avant tout accord, nous vous disons qui s'en occupera sur place."),
 ]
 HERO_RESEAU = [
-    lambda c: (f"Ce que votre logement peut rapporter à {c.nom}, les règles locales à respecter, et la "
-               f"bonne façon de le faire gérer : une estimation gratuite, des données officielles, et "
-               f"un partenaire local du réseau Label Maison quand il existe."),
-    lambda c: (f"Estimation gratuite de vos revenus à {c.nom}, règles de la commune vérifiées, et un "
-               f"relais sur place par le réseau Label Maison quand il existe. Sans promesse que nous "
-               f"ne pouvons pas tenir."),
-    lambda c: (f"Avant de louer à {c.nom} : combien, sous quelles règles, avec qui. Nous répondons aux "
-               f"trois questions avec des données officielles et notre réseau de partenaires locaux."),
+    lambda c: (f"Nous gérons votre logement {a_(c.nom)} : annonce, prix, voyageurs, ménage et linge. "
+               f"L'estimation est gratuite et ne vous engage à rien."),
+    lambda c: (f"Confiez-nous votre logement {a_(c.nom)}. Nous nous occupons de la location, vous "
+               f"gardez vos dates. Estimation gratuite."),
+    lambda c: (f"Location courte ou moyenne durée {a_(c.nom)} : nous nous occupons de tout, de "
+               f"l'annonce au ménage. Estimation gratuite, à partir de logements comparables."),
 ]
 FAQ_RESEAU = [
     lambda c, v_txt, dept_url: (
-        f"Nous ne sommes pas installés à {c.nom} : notre équipe est en Île-de-France. Nous y "
-        f"intervenons par un partenaire local du réseau Label Maison quand il existe ; sinon, nous "
-        f"vous accompagnons à distance (estimation, démarches, préparation de l'annonce, choix d'un "
-        f"gestionnaire) et nous vous le disons clairement. Même principe pour {v_txt} et le reste du "
-        f"département : voir <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>."),
+        f"Oui, {a_(c.nom)}, à {v_txt} et partout en France. Avant tout accord, nous vous disons qui "
+        f"s'occupera du logement sur place. Voir aussi "
+        f"<a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>."),
     lambda c, v_txt, dept_url: (
-        f"Pas avec notre propre équipe, qui travaille en Île-de-France. À {c.nom} comme à {v_txt}, "
-        f"la gestion sur place passe par un partenaire du réseau Label Maison, et nous gardons le "
-        f"conseil et le suivi. S'il n'y a pas encore de partenaire, nous vous aidons à distance et "
-        f"nous vous orientons. La page <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a> "
-        f"résume la situation du département."),
+        f"Oui. Nous étudions les logements {de_(c.nom)} et des communes voisines ({v_txt}). La page "
+        f"<a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a> présente le "
+        f"reste du département."),
     lambda c, v_txt, dept_url: (
-        f"Oui pour le conseil, l'estimation et les démarches, qui se font à distance ; sur place, "
-        f"c'est un partenaire local du réseau Label Maison qui intervient à {c.nom} et dans les "
-        f"communes voisines ({v_txt}) lorsqu'il existe. Nous ne cachons pas que notre équipe est en "
-        f"Île-de-France : voir aussi <a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>."),
+        f"Oui, à {v_txt} et dans tout le département. Voir "
+        f"<a href=\"{dept_url}\">conciergerie {D.loc_dept(c.dept, c.dept_nom)}</a>. Avant tout "
+        f"accord, nous vous disons qui interviendra sur place."),
 ]
 
 
@@ -316,8 +317,7 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
     voisines = c.voisines
     v_txt = ", ".join(x.nom for x in voisines[:4]) if voisines else c.dept_nom
     photo = C.photo(sum(ord(x) for x in c.insee))
-    # Présence réelle : l'équipe est en Île-de-France ; ailleurs, on passe par un
-    # partenaire local du réseau Label Maison, ou on accompagne à distance. On le dit.
+    # `direct` : silo Île-de-France, texte de présence propre ; ailleurs, texte France entière.
     direct = L.presence_idf(c.dept)
     hab = f"{c.pop:,}".replace(",", "\u202f")  # espace fine insécable
     unique = region_url == dept_url  # outre-mer : une seule page pour le territoire
@@ -328,7 +328,8 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
         (f"Quelles démarches dois-je faire à {c.nom} ?",
          f"Selon la commune, la location de meublé de tourisme peut être soumise à une déclaration "
          f"en mairie avec numéro d'enregistrement à afficher sur l'annonce. La location d'une "
-         f"résidence principale est plafonnée à 120 nuits par an, et la taxe de séjour est due. "
+         f"résidence principale est plafonnée à 120 jours par an, ou 90 si la commune l'a décidé, et "
+         f"la taxe de séjour est due. "
          f"Nous vérifions ce qui s'applique à {c.nom} avant toute mise en ligne."),
         (f"Intervenez-vous autour de {c.nom} ?",
          (f"Oui : nous couvrons {c.nom} et les communes voisines — {v_txt} — ainsi que l'ensemble "
@@ -362,7 +363,7 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
                ["Gestion <b>clé en main</b>", "Commission au <b>résultat</b>",
                 "Ménage <b>hôtelier</b>", "Sans <b>engagement</b>"] if direct else
                ["Estimation <b>gratuite</b>", "Données <b>officielles</b>",
-                "Réseau de <b>partenaires locaux</b>", "Sans <b>engagement</b>"]),
+                "Gestion <b>clé en main</b>", "Sans <b>engagement</b>"]),
         C.texte([
             f"<strong>{c.nom}</strong> compte environ <strong>{hab}</strong> habitants "
             f"({c.dept_nom}, {c.region}), à quelque {c.km_paris} km de Paris. "
@@ -396,8 +397,8 @@ def page_commune(c, dept_url: str, region_url: str, couvertes: dict) -> str:
         C.texte(([] if L.pour(c.insee) else [
             f"La location meublée de tourisme est encadrée, et les règles varient d'une commune à "
             f"l'autre. À {c.nom}, une déclaration en mairie avec numéro d'enregistrement peut être "
-            f"exigée ; la location d'une résidence principale reste plafonnée à 120 nuits par an, "
-            f"et la taxe de séjour est due dans tous les cas."]) + [
+            f"exigée ; la location d'une résidence principale reste plafonnée à 120 jours par an, "
+            f"ou 90 si la commune l'a décidé, et la taxe de séjour est due dans tous les cas."]) + [
             f"<strong>Quand la courte durée n'est pas possible</strong>, le bail mobilité prend le "
             f"relais : de 1 à 10 mois, sans dépôt de garantie, pour les étudiants, stagiaires et "
             f"salariés en mission. Aucun plafond de nuitées, moins de rotations, et un revenu "
@@ -467,8 +468,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
         (f"Dans quelles communes intervenez-vous {dl} ?",
          f"Dans les principales villes : {', '.join(x.nom for x in top[:6])}. Les données officielles "
          f"locales (taxe de séjour, hébergement, règles) figurent sur cette page ou sur celle de "
-         f"la ville. Notre équipe est en Île-de-France ; ailleurs, nous passons par un partenaire "
-         f"local du réseau Label Maison quand il existe, et nous accompagnons à distance sinon."),
+         f"la ville. Votre commune n'est pas citée ? Écrivez-nous : nous intervenons partout en France."),
         ("Quel est votre modèle de rémunération ?",
          "Une commission sur les revenus encaissés en gestion locative, un forfait pour l'entretien "
          "et la surveillance d'une résidence secondaire. Sans abonnement ni frais d'entrée."),
@@ -478,9 +478,6 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
         ("Faites-vous une estimation avant de démarrer ?",
          "Systématiquement, et elle est gratuite : nous étudions des biens comparables réellement "
          "loués autour du vôtre et nous vous remettons une fourchette argumentée."),
-        ("Et si ma commune n'apparaît pas ?",
-         "Écrivez-nous : nous étudions votre bien de la même façon, et nous vous disons honnêtement "
-         "si un partenaire peut le gérer sur place ou s'il vaut mieux un accompagnement à distance."),
     ]
     photo = C.photo(len(nom) + len(communes))
     voir_aussi = ((f"Nous étudions aussi les biens situés à : {', '.join(sans_page)}. "
@@ -509,7 +506,7 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
                f"Gestion locative, accueil des voyageurs, ménage hôtelier et entretien de "
                f"résidence secondaire dans {D.nb_communes(len(communes))} du département.",
                photo[0], f"Bien géré par Label Maison Conciergerie {dl}",
-               [f"<b>{len(communes)}</b> commune{'s' if len(communes) > 1 else ''}", "Équipes <b>locales</b>",
+               [f"<b>{len(communes)}</b> commune{'s' if len(communes) > 1 else ''}", "Ménage et <b>linge</b>",
                 "Commission au <b>résultat</b>", "Estimation <b>gratuite</b>"]),
         C.texte([
             f"Le département <strong>{nom}</strong> ({code}) réunit, pour les seules communes "
@@ -569,16 +566,14 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
         (f"Quels départements couvrez-vous {rl} ?",
          f"{', '.join(sorted(depts))} — avec une page par département et pour les principales villes."),
         ("Comment gérez-vous à distance ?",
-         "Nous ne gérons un logement qu'avec un relais sur place : notre équipe en Île-de-France, "
-         "un partenaire local du réseau Label Maison ailleurs. Quand ce relais n'existe pas encore, "
-         "nous accompagnons le propriétaire à distance (estimation, démarches, cahier des charges) "
-         "sans prétendre faire le ménage à distance."),
+         "L'annonce, les prix et les messages se gèrent à distance. Les arrivées, le ménage et le "
+         "linge se font sur place, et nous vous disons qui s'en occupe avant tout accord."),
         ("Quel est votre modèle de rémunération ?",
          "Commission sur les revenus encaissés pour la location, forfait pour l'entretien d'une "
          "résidence secondaire. Sans abonnement."),
         ("Faites-vous de la courte durée partout ?",
-         "Uniquement là où la réglementation communale le permet et où nous pouvons garantir un "
-         "vrai relais local. Ailleurs, nous proposons le meublé ou le bail mobilité."),
+         "Là où la réglementation de la commune le permet. Ailleurs, nous proposons le bail "
+         "mobilité, de 1 à 10 mois."),
         ("Comment démarrer ?",
          "Par une estimation gratuite : décrivez-nous votre bien, nous revenons avec une "
          "fourchette de revenus et une proposition de gestion."),
@@ -600,7 +595,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
                f"accueil, ménage hôtelier et entretien de résidences secondaires.",
                photo[0], f"Bien géré par Label Maison Conciergerie {rl}",
                [f"<b>{len(depts)}</b> départements", f"<b>{len(communes)}</b> communes",
-                "Équipes <b>locales</b>", "Estimation <b>gratuite</b>"]),
+                "Ménage et <b>linge</b>", "Estimation <b>gratuite</b>"]),
         C.texte([
             f"La location courte durée n'obéit pas aux mêmes règles d'un bout à l'autre de la "
             f"région <strong>{nom}</strong> : ici la saison dure quatre mois, là elle dure toute "

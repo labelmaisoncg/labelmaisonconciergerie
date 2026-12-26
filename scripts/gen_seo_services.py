@@ -179,7 +179,7 @@ PAGES_IMMO = [
                 "l'offre — c'est notre recommandation la plus fréquente quand la courte durée n'est pas "
                 "autorisée.",
                 "<strong>La courte durée</strong> est la plus rémunératrice, mais la plus encadrée : "
-                "120 nuits par an maximum en résidence principale, autorisation de changement d'usage "
+                "90 jours par an maximum en résidence principale à Paris, autorisation de changement d'usage "
                 "avec compensation en résidence secondaire. Nous ne mettons en ligne que des biens "
                 "conformes — voir notre <a href=\"/conciergerie-airbnb-paris\">conciergerie Airbnb à "
                 "Paris</a>.",

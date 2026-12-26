@@ -215,7 +215,7 @@ def page_arr(a, i: int) -> None:
          "Le pourcentage dépend du niveau de service (ménage inclus ou non, fréquence des rotations) et du "
          f"type de bien. Nous vous envoyons une proposition chiffrée après avoir vu votre appartement du {cp}."),
         (f"Puis-je louer mon appartement du {cp} toute l'année ?",
-         "Si c'est votre résidence principale, la location saisonnière est plafonnée à 120 nuits par an à Paris. "
+         "Si c'est votre résidence principale, la location saisonnière est plafonnée à 90 jours par an à Paris. "
          "Pour une résidence secondaire, une autorisation de changement d'usage — avec compensation — est exigée. "
          "Sans cette autorisation, nous vous orientons vers la moyenne durée (bail mobilité de 1 à 10 mois), "
          "parfaitement légale et très demandée dans le secteur."),
@@ -286,7 +286,7 @@ def page_arr(a, i: int) -> None:
         C.texte([
             "À Paris, la location meublée de tourisme est encadrée, et c'est une bonne nouvelle pour les "
             "propriétaires sérieux : le marché est plus propre, et les biens conformes se louent mieux.",
-            "<strong>Résidence principale</strong> : vous pouvez louer jusqu'à 120 nuits par an, après "
+            "<strong>Résidence principale</strong> : vous pouvez louer jusqu'à 90 jours par an, après "
             "déclaration en mairie et obtention d'un numéro d'enregistrement à afficher sur l'annonce. "
             "<strong>Résidence secondaire</strong> : la location touristique suppose une autorisation de "
             "changement d'usage, soumise à compensation à Paris.",
@@ -424,7 +424,7 @@ def page_hub() -> None:
                        "<a href=\"/conciergerie-airbnb-ile-de-france\">couverture Île-de-France</a> "
                        "et nos pages <a href=\"/conciergerie-airbnb-essonne\">Essonne</a>.")),
         C.texte([
-            "<strong>Résidence principale</strong> : location saisonnière plafonnée à 120 nuits par an, "
+            "<strong>Résidence principale</strong> : location saisonnière plafonnée à 90 jours par an, "
             "déclaration en mairie et numéro d'enregistrement obligatoire sur l'annonce.",
             "<strong>Résidence secondaire</strong> : autorisation de changement d'usage avec compensation. "
             "Sans elle, la courte durée touristique n'est pas possible — mais la moyenne durée, si.",

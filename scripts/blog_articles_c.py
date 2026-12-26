@@ -460,7 +460,7 @@ ARTICLES = [
             ]),
             ("4. La conformité, prise au sérieux", [
                 "<p>En Essonne, la plupart des communes n'ont pas instauré de changement d'usage, mais "
-                "la déclaration en mairie, le plafond de 120 nuits pour une résidence principale et la "
+                "la déclaration en mairie, le plafond de 120 jours pour une résidence principale (90 si la commune l'a décidé) et la "
                 "taxe de séjour (perçue, selon les communes, par l'intercommunalité) s'appliquent. Une "
                 "conciergerie sérieuse vous demande vos documents avant de mettre en ligne. Si elle ne "
                 "pose aucune question sur la déclaration ou la copropriété, c'est un signal d'alerte. "
@@ -504,10 +504,10 @@ ARTICLES = [
             ("Faut-il une déclaration en mairie en Essonne ?",
              "Oui pour une résidence secondaire louée en meublé de tourisme, et un numéro "
              "d'enregistrement dans les communes qui l'ont instauré. La résidence principale est "
-             "limitée à 120 nuits par an. La taxe de séjour s'applique partout."),
+             "limitée à 120 jours par an, ou 90 si la commune l'a décidé. La taxe de séjour s'applique partout."),
             ("Label Maison gère-t-elle tout le département ?",
-             "Nous intervenons à Paris et en Île-de-France, Essonne comprise. Pour un bien "
-             "très excentré, nous vous disons honnêtement si nous pouvons tenir le niveau de service."),
+             "Oui, et partout en France. Avant tout accord, nous vous disons qui s'occupera du "
+             "logement sur place."),
         ],
         related=[
             ("Conciergerie Airbnb en Essonne", "/conciergerie-airbnb-essonne"),

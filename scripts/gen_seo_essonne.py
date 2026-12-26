@@ -253,7 +253,7 @@ def regl(v) -> str:
     return (f"En Essonne, les règles dépendent de chaque commune : {v[0]} peut avoir instauré "
             f"l'enregistrement en mairie avec numéro à afficher sur l'annonce, ou non. Dans tous "
             f"les cas, la location d'une résidence principale en meublé de tourisme est plafonnée "
-            f"à 120 nuits par an et la taxe de séjour est due. Nous vérifions ce qui s'applique "
+            f"à 120 jours par an, ou 90 si la commune l'a décidé, et la taxe de séjour est due. Nous vérifions ce qui s'applique "
             f"réellement à votre adresse avant la mise en ligne — c'est inclus dans notre travail.")
 
 
