@@ -15,6 +15,8 @@ from __future__ import annotations
 import seo_common as C
 from seo_ville import VILLAS
 import gen_seo_communes as GC
+from villes_contenu import CONTENU
+import gen_destinations as GD
 
 HUB = "/conciergerie-airbnb-france"
 
@@ -357,7 +359,7 @@ SERVICES = [
     ("Ménage et blanchisserie",
      "Rotation professionnelle entre chaque séjour, linge et serviettes fournis, produits d'accueil réassortis, contrôle photo systématique."),
     ("Maintenance de proximité",
-     "Un réseau d'artisans local mobilisable rapidement : une panne ne doit jamais se transformer en avis négatif."),
+     "Un artisan intervient en cas de panne, avec votre accord avant toute dépense importante."),
     ("Comptes clairs",
      "Revenus, occupation, avis, dépenses : un récapitulatif mensuel lisible, sans jargon, et un interlocuteur unique au bout du fil."),
 ]
@@ -425,6 +427,9 @@ VILLES_PLUS = {
     },
 }
 
+VILLES_PLUS.update(CONTENU)
+ENREGISTREMENT = GD.ENREGISTREMENT
+
 
 def by_region(v) -> list:
     """Villes liées : même région d'abord, puis départements proches."""
@@ -468,7 +473,7 @@ def page_ville(v, i: int) -> None:
          "Nous prenons une commission sur les revenus réellement encaissés — pas d'abonnement, pas de "
          "frais d'entrée. Le taux dépend du niveau de service choisi et du rythme de rotation du bien. "
          "Vous recevez une proposition chiffrée après l'étude de votre logement."),
-        (f"Quels secteurs couvrez-vous autour de {nom} ?",
+        (f"Quels secteurs couvrez-vous autour {GC.de_(nom)} ?",
          f"{nom} et sa périphérie, dont {q_txt}. Avant tout accord, nous vous disons qui s'occupera "
          f"du logement sur place."),
         (f"Quelle rentabilité espérer à {nom} ?",
@@ -476,11 +481,10 @@ def page_ville(v, i: int) -> None:
          f"{saison} Nous refusons d'annoncer un rendement au hasard. Après avoir vu votre bien, nous "
          f"vous remettons une estimation argumentée, fondée sur les biens comparables réellement loués "
          f"dans votre quartier."),
-        ("Faut-il déclarer mon logement en mairie ?",
-         C.strip_tags(regl)),
+        *([] if plus else [("Faut-il déclarer mon logement en mairie ?", C.strip_tags(regl))]),
         ("Gérez-vous aussi la moyenne durée ?",
          "Oui. Bail mobilité de 1 à 10 mois pour les étudiants, stagiaires et salariés en mission : "
-         "moins de rotations, aucun plafond de nuitées, et un revenu supérieur à la location nue. "
+         "moins de rotations, et aucun plafond de nuitées. "
          "C'est souvent la meilleure formule hors haute saison."),
         ("Puis-je bloquer des dates pour moi ?",
          "Oui, autant que vous voulez. Vous gardez la main sur le calendrier ; nous nous occupons "
@@ -493,15 +497,14 @@ def page_ville(v, i: int) -> None:
 
     parts = [
         C.head(titre, desc, path,
-               [C.ld_business(f" — {nom}", url, desc, nom, region, cp, geo=geo,
-                              area=[nom, region]),
-                C.ld_service(f"Conciergerie Airbnb et gestion locative courte durée à {nom}",
+               # Pas de LocalBusiness : nous n'avons pas d'adresse dans la ville.
+               [C.ld_service(f"Conciergerie Airbnb et gestion locative courte durée à {nom}",
                              nom, url, desc,
                              ["Mise en ligne et diffusion multi-plateformes", "Tarification dynamique",
                               "Accueil des voyageurs", "Ménage et blanchisserie",
                               "Maintenance", "Reporting mensuel"]),
                 C.ld_faq(faq_items), C.ld_breadcrumb(trail)],
-               image=f"{C.SITE}/images/{p1[0]}"),
+               image=C.LOGO if plus else f"{C.SITE}/images/{p1[0]}"),
         C.header([("France", HUB), ("Paris", "/conciergerie-airbnb-paris"),
                   ("Conciergerie privée", "/conciergerie-privee-paris"),
                   ("Propriétaires", "/proprietaires")]),
@@ -511,10 +514,10 @@ def page_ville(v, i: int) -> None:
                plus.get("intro") or
                f"Votre logement à {nom} peut rapporter sans vous coûter une heure de votre temps. "
                f"Nous gérons annonce, prix, voyageurs, ménage et imprévus. {hook}",
-               p1[0], f"Logement géré par notre conciergerie Airbnb à {nom}",
+               "" if plus else p1[0], "Séjour d'un logement géré par Label Maison Conciergerie",
                ["Gestion <b>clé en main</b>", "Commission au <b>résultat</b>",
                 "Estimation <b>gratuite</b>", "Courte & <b>moyenne durée</b>"]),
-        C.texte([
+        C.texte(plus.get("ouverture") or [
             f"Gérer soi-même une location courte durée à {nom}, c'est un vrai second métier : répondre "
             f"aux messages dans l'heure, tenir les prix à jour, enchaîner les ménages entre un départ à "
             f"11 h et une arrivée à 15 h, trouver un plombier un dimanche. <strong>Label Maison "
@@ -528,7 +531,7 @@ def page_ville(v, i: int) -> None:
         C.cartes(f"Notre gestion locative à {nom}, de A à Z",
                  "Vous confiez les clés, nous nous occupons du reste. Vous suivez vos revenus.",
                  SERVICES),
-        C.texte([
+        "" if "ouverture" in plus else C.texte([
             f"Le parc locatif de {nom} — {bien[0].lower() + bien[1:]} — ne se valorise pas de la même façon selon le "
             f"quartier. Nous commençons toujours par le même travail : rendre le bien lisible en photo, "
             f"corriger les manques d'équipement qui font perdre des réservations, puis positionner le "
@@ -541,7 +544,7 @@ def page_ville(v, i: int) -> None:
         C.galerie_ville(slug_v, nom,
                         f"Les secteurs sur lesquels nous positionnons les biens de {nom}, et ce "
                         f"qu'ils changent concrètement pour un calendrier de réservations."),
-        C.texte([regl,
+        C.texte([regl, *([ENREGISTREMENT] if plus else []),
                  "<strong>Notre principe :</strong> nous ne mettons en ligne que des biens conformes. "
                  "Un revenu locatif durable ne se construit pas sur une zone grise. Quand la courte "
                  "durée n'est pas possible, nous basculons sur le bail mobilité (1 à 10 mois), "
@@ -564,11 +567,11 @@ def page_ville(v, i: int) -> None:
              "Messages, arrivées, ménages, incidents, avis : nous tenons le bien au quotidien et vous "
              "envoyons le récapitulatif chaque mois."),
         ]),
-        C.cartes(f"Pourquoi confier votre bien de {nom} à Label Maison", "", POURQUOI, cols="g2"),
+        "" if "ouverture" in plus else C.cartes(f"Pourquoi confier votre bien de {nom} à Label Maison", "", POURQUOI, cols="g2"),
         C.zones(f"Nos autres villes {'en ' + region if not region.startswith('Corse') else 'en Corse'}",
                 "Nous accompagnons des propriétaires partout en France.",
                 [(f"Conciergerie Airbnb {x[0]}", f"/conciergerie-airbnb-{x[1]}") for x in voisines]
-                + [("Toutes nos villes en France", HUB),
+                + GD.liens(region) + [("Toutes nos villes en France", HUB),
                    ("Conciergerie Airbnb Paris", "/conciergerie-airbnb-paris")],
                 extra=("Propriétaire ? Découvrez <a href=\"/proprietaires\"><strong>notre offre de "
                        "gestion</strong></a>, notre <a href=\"/gestion-locative-paris\">gestion "
@@ -590,7 +593,7 @@ def page_ville(v, i: int) -> None:
                                     ("Blog propriétaires", "/blog")])],
                  f"Conciergerie Airbnb à {nom} — gestion locative courte et moyenne durée, "
                  f"<span class=\"font-serif-italic\">clé en main</span>.",
-                 f"{nom} ({cp}) · {region}"),
+                 "Partout en France"),
         C.mobcta("Estimer mes revenus"),
     ]
     C.write(slug, parts)
@@ -690,6 +693,7 @@ def page_hub() -> None:
                        "<a href=\"/conciergerie-airbnb-ile-de-france\">l'Île-de-France</a>, "
                        "<a href=\"/conciergerie-airbnb-essonne\">l'Essonne</a> et "
                        "<a href=\"/conciergerie-airbnb-sens\">l'Yonne</a>.")),
+        C.zones("Mer, montagne et campagne", "Maisons, villas et chalets de vacances.", GD.liens()),
         annuaire_departements(),
         C.galerie("galfr", [C.photo(k + 4) for k in range(8)]),
         C.etapes("Notre méthode, partout la même", [

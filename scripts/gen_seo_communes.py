@@ -25,6 +25,7 @@ import data_communes as D
 import donnees_locales as L
 import variantes_communes as VC
 import seo_common as C
+import gen_destinations as GD
 
 NAV = [("France", "/conciergerie-airbnb-france"), ("Paris", "/conciergerie-airbnb-paris"),
        ("Propriétaires", "/proprietaires"), ("Estimation", "/estimation-rentabilite-airbnb")]
@@ -525,9 +526,11 @@ def page_dept(code: str, nom: str, communes: list, slug: str, region_url: str,
         L.fiches_villes(communes, dl),
         (C.zones(f"Nos communes {dl}",
                  "Une page par ville principale, avec les démarches et la saisonnalité locales.",
-                 [(f"{x.nom} ({x.cp})", url_commune(x, COUVERTES)) for x in avec_page],
+                 [(f"{x.nom} ({x.cp})", url_commune(x, COUVERTES)) for x in avec_page] + GD.liens(dept=code),
                  extra=voir_aussi)
          if avec_page else C.texte([voir_aussi], titre=f"Nos communes {dl}" if sans_page else "Aller plus loin")),
+        C.zones("Mer, montagne et campagne", "Maisons, villas et chalets de vacances.", GD.liens(dept=code))
+        if not avec_page and GD.liens(dept=code) else "",
         C.cartes("Pourquoi Label Maison", "", VC.POURQUOI[sum(map(ord, nom)) % 3], cols="g2"),
         C.faq(f"Questions fréquentes — conciergerie {dl}", faq_items),
         C.formulaire(f"Estimation gratuite {dl}",
@@ -612,7 +615,7 @@ def page_region(nom: str, depts: dict, slug: str, dept_urls: dict, communes: lis
                 extra=("Voir aussi notre <a href=\"/conciergerie-airbnb-france\"><strong>"
                        "conciergerie Airbnb en France</strong></a>.")),
         C.zones(f"Les principales villes de {nom}", "",
-                [(x.nom, url_commune(x, COUVERTES)) for x in top if x.slug not in D.SANS_PAGE],
+                [(x.nom, url_commune(x, COUVERTES)) for x in top if x.slug not in D.SANS_PAGE] + GD.liens(nom),
                 extra=("Votre commune n'apparaît pas ? Écrivez-nous : nous couvrons aussi les "
                        "communes plus petites.")),
         C.cartes("Pourquoi Label Maison", "", VC.POURQUOI[sum(map(ord, nom)) % 3], cols="g2"),
