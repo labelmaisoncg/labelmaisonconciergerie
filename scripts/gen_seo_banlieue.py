@@ -369,13 +369,13 @@ def regl(v) -> str:
                 f"Seine-Saint-Denis et le Val-de-Marne, le régime du changement d'usage s'applique "
                 f"comme à Paris (article L631-7 du code de la construction et de l'habitation). "
                 f"À {nom}, louer une <strong>résidence principale</strong> en meublé de tourisme "
-                f"reste possible dans la limite de 120 nuits par an, avec déclaration en mairie "
+                f"reste possible dans la limite de 120 jours par an, ou 90 si la commune l'a décidé, avec déclaration en mairie "
                 f"lorsque la commune l'a instaurée ; en revanche, louer une "
                 f"<strong>résidence secondaire</strong> en courte durée suppose une autorisation "
                 f"de changement d'usage. Nous vérifions la situation exacte de votre bien auprès de "
                 f"la mairie avant toute mise en ligne.")
     return (f"À {nom}, les règles dépendent de la commune : enregistrement en mairie et numéro à "
-            f"afficher sur l'annonce lorsqu'il a été instauré, plafond de 120 nuits par an pour une "
+            f"afficher sur l'annonce lorsqu'il a été instauré, plafond de 120 jours par an (90 si la commune l'a décidé) pour une "
             f"résidence principale, et taxe de séjour due dans tous les cas. Nous vérifions ce qui "
             f"s'applique à votre adresse avant la mise en ligne.")
 
@@ -400,7 +400,7 @@ def faq_extra(v):
           ("Oui pour une résidence secondaire louée en meublé de tourisme : les communes des "
            "Hauts-de-Seine, de Seine-Saint-Denis et du Val-de-Marne relèvent du même régime que "
            "Paris. Pour une résidence principale, la location reste possible dans la limite de "
-           "120 nuits par an. Nous faisons la vérification pour vous avant toute mise en ligne.")
+           "120 jours par an, ou 90 si la commune l'a décidé. Nous faisons la vérification pour vous avant toute mise en ligne.")
           if dept in ("92", "93", "94") else
           ("Cela dépend de la commune : certaines ont instauré l'enregistrement, d'autres non. "
            "Nous vérifions auprès de la mairie avant la mise en ligne, et nous nous chargeons de "
@@ -500,7 +500,7 @@ HUB_SPEC = dict(
         ("Ai-je besoin d'une autorisation dans le 92, 93 ou 94 ?",
          "Pour une résidence secondaire louée en meublé de tourisme, oui : ces trois départements "
          "relèvent du même régime de changement d'usage que Paris. Pour une résidence principale, "
-         "la location reste possible dans la limite de 120 nuits par an."),
+         "la location reste possible dans la limite de 120 jours par an, ou 90 si la commune l'a décidé."),
         ("Quelles communes couvrez-vous ?",
          "Toute la petite couronne (92, 93, 94), les Yvelines, le Val-d'Oise, la Seine-et-Marne et "
          "l'Essonne. Chaque commune a sa page dédiée."),

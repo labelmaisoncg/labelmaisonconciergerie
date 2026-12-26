@@ -248,15 +248,15 @@ COLLECTE = [
 REGLES_ABSENTES = [
     lambda nom: (f"Nous n'avons pas relevé de délibération propre à {nom} sur le changement d'usage ou "
                  f"le numéro d'enregistrement : la règle nationale s'applique (déclaration en mairie, "
-                 f"120 nuits par an au plus pour une résidence principale, taxe de séjour). Nous le "
+                 f"120 jours par an au plus pour une résidence principale, ou 90 si la commune l'a décidé, taxe de séjour). Nous le "
                  f"vérifions auprès de la mairie avant toute mise en ligne, car une commune peut "
                  f"délibérer à tout moment."),
     lambda nom: (f"Aucune règle locale spécifique n'a été relevée pour {nom} à ce jour : s'appliquent "
-                 f"donc la déclaration en mairie, le plafond de 120 nuits pour une résidence "
-                 f"principale et la taxe de séjour. Une délibération peut intervenir à tout moment ; "
+                 f"donc la déclaration en mairie, le plafond de 120 jours pour une résidence "
+                 f"principale (90 si la commune l'a décidé) et la taxe de séjour. Une délibération peut intervenir à tout moment ; "
                  f"nous le vérifions auprès de la mairie avant de mettre un bien en ligne."),
     lambda nom: (f"À notre connaissance, {nom} n'a pas instauré de changement d'usage ni de numéro "
                  f"d'enregistrement propre : c'est le droit commun qui s'applique, avec la déclaration "
-                 f"en mairie, la limite de 120 nuits pour la résidence principale et la taxe de "
+                 f"en mairie, la limite de 120 jours pour la résidence principale (90 si la commune l'a décidé) et la taxe de "
                  f"séjour. Ce point est reconfirmé auprès de la mairie avant toute location."),
 ]

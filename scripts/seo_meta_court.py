@@ -46,6 +46,9 @@ def main() -> int:
         # Ligne Côte d'Azur (Nice, Cannes…) dans le pied de page de toutes les pages.
         if "Conciergerie sur la Côte d'Azur :" not in s and '<div class="wrap fbot">' in s:
             s = s.replace('<div class="wrap fbot">', C.ligne_cote_azur() + '<div class="wrap fbot">', 1)
+        # Ligne des grandes villes (Lyon, Marseille…) dans le pied de page de toutes les pages.
+        if "Conciergerie dans les grandes villes :" not in s and '<div class="wrap fbot">' in s:
+            s = s.replace('<div class="wrap fbot">', C.ligne_grandes_villes() + '<div class="wrap fbot">', 1)
         # Mesure d'audience (Google Analytics après consentement) sur toutes les pages.
         if "/js/mesure.js" not in s and "</body>" in s and "noindex" not in s[:1500]:
             s = s.replace("</body>", '<script defer src="/js/mesure.js"></script></body>', 1)

@@ -363,8 +363,8 @@ SERVICES = [
 ]
 
 POURQUOI = [
-    ("Un relais réel, pas une promesse",
-     "Notre équipe gère en Île-de-France. Ailleurs, nous ne prenons un logement qu'avec un partenaire local du réseau Label Maison ; sans relais sur place, nous accompagnons à distance et nous le disons."),
+    ("Vous savez qui s'en occupe",
+     "Nous intervenons partout en France. Avant tout accord, nous vous disons qui s'occupera du logement sur place."),
     ("Payés uniquement sur ce que vous gagnez",
      "Pas d'abonnement, pas de frais de dossier : une commission sur les revenus encaissés. Un calendrier vide ne nous rapporte rien non plus."),
     ("Courte durée, moyenne durée, ou les deux",
@@ -372,6 +372,58 @@ POURQUOI = [
     ("Votre bien traité comme le nôtre",
      "Sélection des voyageurs, état des lieux photo à chaque rotation, suivi de l'usure : nous protégeons la valeur de votre logement, pas seulement son calendrier."),
 ]
+
+
+# Textes propres aux villes que l'on pousse en priorité. Règles relues à la source officielle.
+VILLES_PLUS = {
+    # Règles : lyon.fr, « Déclarer un meublé de tourisme » et « Demander le changement d'usage
+    # d'un logement », pages lues le 26/12/2026.
+    "lyon": {
+        "titre": "Conciergerie à Lyon : Airbnb et courte durée",
+        "desc": ("Conciergerie à Lyon pour propriétaires : annonce, prix, voyageurs, ménage et linge. "
+                 "10 % pour un appartement, sans frais d'entrée. Estimation gratuite."),
+        "h1": 'Conciergerie à <span class="font-serif-italic">Lyon</span>',
+        "intro": ("Nous gérons votre logement en location courte durée, de l'annonce au ménage. "
+                  "Vous gardez vos dates, vous suivez vos revenus."),
+        "prix": ("Pour un appartement, 10 % du montant de vos réservations, hors forfait ménage. Il n'y a "
+                 "ni frais d'entrée ni abonnement. Pour une maison ou une villa, le prix vous est donné "
+                 "par écrit, avant tout accord."),
+        "regl": ("À Lyon, vous pouvez louer votre <strong>résidence principale 90 jours par an au "
+                 "maximum</strong>, après avoir obtenu un numéro d'enregistrement. Pour un logement qui "
+                 "n'est pas votre résidence principale, ce numéro ne suffit pas : il faut d'abord une "
+                 "<strong>autorisation de changement d'usage</strong>. Si le logement appartient à une "
+                 "société, une compensation est demandée dès le premier mètre carré. Un particulier est aussi "
+                 "concerné hors hypercentre, à partir de 35 m². Dans l'hypercentre, d'autres limites "
+                 "s'appliquent : nous regardons votre adresse avec vous. Source : "
+                 "<a href=\"https://www.lyon.fr/node/838135\" target=\"_blank\" rel=\"noopener\">Ville "
+                 "de Lyon</a>, page lue le 26 décembre 2026."),
+        "faq": [
+            ("Combien de jours par an puis-je louer à Lyon ?",
+             "90 jours par an au maximum pour votre résidence principale, d'après la Ville de Lyon. Pour "
+             "un autre logement, il faut une autorisation de changement d'usage avant de louer."),
+            ("Je n'ai pas d'autorisation : que faire de mon logement à Lyon ?",
+             "Le bail mobilité, de 1 à 10 mois, permet de louer meublé à des étudiants, des stagiaires "
+             "ou des salariés en mission. Nous le gérons aussi."),
+        ],
+        "blocs": [
+            C.cartes("Quel est votre cas à Lyon ?",
+                     "La règle change selon le logement. Voici ce que nous pouvons gérer.", [
+                ("Vous y habitez",
+                 "Vous partez en vacances ou en mission ? Nous louons votre résidence principale pendant "
+                 "vos absences, dans la limite de 90 jours par an."),
+                ("Vous avez l'autorisation",
+                 "Votre changement d'usage est accordé : nous gérons la courte durée toute l'année."),
+                ("Vous n'avez pas d'autorisation",
+                 "Nous louons en bail mobilité, de 1 à 10 mois, à des salariés en mission, des stagiaires "
+                 "ou des étudiants."),
+            ]),
+            C.texte(["<strong>Pour un appartement : 10 %</strong> du montant de vos réservations, hors "
+                     "forfait ménage. Ni frais d'entrée, ni abonnement.",
+                     "<strong>Pour une maison ou une villa</strong>, le prix vous est donné par écrit, "
+                     "avant tout accord."], titre="Combien ça coûte"),
+        ],
+    },
+}
 
 
 def by_region(v) -> list:
@@ -396,7 +448,7 @@ def page_ville(v, i: int) -> None:
 
     regl = (
         f"À {nom}, la location meublée de tourisme est encadrée : déclaration en mairie avec numéro "
-        f"d'enregistrement, plafond de 120 nuits par an pour une résidence principale, et autorisation "
+        f"d'enregistrement, plafond de 120 jours par an pour une résidence principale (90 si la commune l'a décidé), et autorisation "
         f"de changement d'usage pour une résidence secondaire. Nous vérifions la situation exacte de "
         f"votre bien avant toute mise en ligne — c'est notre travail, pas le vôtre."
         if tendue else
@@ -405,14 +457,20 @@ def page_ville(v, i: int) -> None:
         f"reste due. Nous vérifions les règles applicables à votre adresse avant la mise en ligne."
     )
 
-    faq_items = [
+    plus = VILLES_PLUS.get(slug_v, {})
+    titre = plus.get("titre", titre)
+    desc = plus.get("desc", desc)
+    regl = plus.get("regl", regl)
+
+    faq_items = plus.get("faq", []) + [
+        (f"Combien coûte votre conciergerie à {nom} ?", plus["prix"]) if "prix" in plus else
         (f"Combien coûte votre conciergerie à {nom} ?",
          "Nous prenons une commission sur les revenus réellement encaissés — pas d'abonnement, pas de "
          "frais d'entrée. Le taux dépend du niveau de service choisi et du rythme de rotation du bien. "
          "Vous recevez une proposition chiffrée après l'étude de votre logement."),
         (f"Quels secteurs couvrez-vous autour de {nom} ?",
-         f"{nom} et sa périphérie, dont {q_txt}. Nos équipes de ménage et nos artisans partenaires "
-         f"interviennent dans un rayon qui couvre l'agglomération."),
+         f"{nom} et sa périphérie, dont {q_txt}. Avant tout accord, nous vous disons qui s'occupera "
+         f"du logement sur place."),
         (f"Quelle rentabilité espérer à {nom} ?",
          f"Cela dépend entièrement de l'adresse, de la surface, de l'équipement et de la saison : "
          f"{saison} Nous refusons d'annoncer un rendement au hasard. Après avoir vu votre bien, nous "
@@ -449,12 +507,13 @@ def page_ville(v, i: int) -> None:
                   ("Propriétaires", "/proprietaires")]),
         C.crumb(trail),
         C.hero(f"📍 {nom} · {dept} · {region}",
-               f"Conciergerie Airbnb à <span class=\"font-serif-italic\">{nom}</span>",
+               plus.get("h1", f"Conciergerie Airbnb à <span class=\"font-serif-italic\">{nom}</span>"),
+               plus.get("intro") or
                f"Votre logement à {nom} peut rapporter sans vous coûter une heure de votre temps. "
                f"Nous gérons annonce, prix, voyageurs, ménage et imprévus. {hook}",
                p1[0], f"Logement géré par notre conciergerie Airbnb à {nom}",
                ["Gestion <b>clé en main</b>", "Commission au <b>résultat</b>",
-                "Équipes <b>locales</b>", "Courte & <b>moyenne durée</b>"]),
+                "Estimation <b>gratuite</b>", "Courte & <b>moyenne durée</b>"]),
         C.texte([
             f"Gérer soi-même une location courte durée à {nom}, c'est un vrai second métier : répondre "
             f"aux messages dans l'heure, tenir les prix à jour, enchaîner les ménages entre un départ à "
@@ -465,11 +524,12 @@ def page_ville(v, i: int) -> None:
             f"stratégie sur cette réalité locale — durée minimale de séjour, prix par nuit, périodes à "
             f"protéger — au lieu d'appliquer une recette nationale.",
         ], pad=True),
+        *plus.get("blocs", []),
         C.cartes(f"Notre gestion locative à {nom}, de A à Z",
                  "Vous confiez les clés, nous nous occupons du reste. Vous suivez vos revenus.",
                  SERVICES),
         C.texte([
-            f"Le parc locatif de {nom} — {bien.lower()} — ne se valorise pas de la même façon selon le "
+            f"Le parc locatif de {nom} — {bien[0].lower() + bien[1:]} — ne se valorise pas de la même façon selon le "
             f"quartier. Nous commençons toujours par le même travail : rendre le bien lisible en photo, "
             f"corriger les manques d'équipement qui font perdre des réservations, puis positionner le "
             f"prix. Dans cet ordre. Baisser le tarif d'une annonce mal présentée ne remplit pas un "
@@ -489,7 +549,7 @@ def page_ville(v, i: int) -> None:
                  "<em>Le cadre fiscal des meublés de tourisme a évolué avec la loi du 19 novembre 2024. "
                  "Nous signalons les points à vérifier, votre expert-comptable tranche.</em>"],
                 titre=f"Réglementation et démarches à {nom}"),
-        C.galerie(f"gal{slug_v.replace('-', '')}", [C.photo(i + k + 2) for k in range(6)]),
+        "" if plus else C.galerie(f"gal{slug_v.replace('-', '')}", [C.photo(i + k + 2) for k in range(6)]),
         C.etapes(f"Comment nous démarrons à {nom}", [
             ("1. Étude du bien",
              f"Visite ou visite à distance, analyse du quartier et des biens réellement loués autour "
@@ -566,15 +626,11 @@ def page_hub() -> None:
         regions.setdefault(v[3], []).append(v)
     faq_items = [
         ("Dans quelles villes intervenez-vous ?",
-         "Notre équipe gère des logements à Paris et en Île-de-France. Pour les autres villes — "
-         "métropoles, littoral, montagne — chaque page donne les données officielles locales et "
-         "nous vous mettons en relation avec un partenaire du réseau Label Maison quand il existe. "
-         "Si votre ville n'a pas encore sa page, écrivez-nous."),
+         "Dans toutes les grandes villes de France et dans les secteurs touristiques : littoral, "
+         "montagne, campagne. Si votre ville n'a pas encore sa page, écrivez-nous."),
         ("Comment gérez-vous à distance ?",
-         "Nous ne gérons pas à distance : un logement n'est pris en gestion qu'avec un relais sur "
-         "place (notre équipe en Île-de-France, un partenaire local ailleurs). À distance, nous "
-         "faisons ce qui s'y prête : estimation, démarches, préparation de l'annonce, choix et "
-         "suivi du gestionnaire."),
+         "L'annonce, les prix et les messages se gèrent à distance. Les arrivées, le ménage et le "
+         "linge se font sur place, et nous vous disons qui s'en occupe avant tout accord."),
         ("Quel est votre modèle de rémunération ?",
          "Une commission sur les revenus encaissés. Pas d'abonnement, pas de frais d'entrée : nous ne "
          "gagnons que quand votre bien génère du revenu."),
@@ -610,9 +666,9 @@ def page_hub() -> None:
         C.hero("🇫🇷 Partout en France",
                "Conciergerie Airbnb <span class=\"font-serif-italic\">en France</span>",
                "Métropoles, littoral, montagne, villes de province : nous gérons des logements en "
-               "location courte et moyenne durée avec des équipes locales et un interlocuteur unique.",
+               "location courte et moyenne durée avec un interlocuteur unique.",
                p[0], "Logements gérés par Label Maison Conciergerie partout en France",
-               [f"<b>{len(V)}</b> villes", "Équipes <b>locales</b>",
+               [f"<b>{len(V)}</b> villes", "Estimation <b>gratuite</b>",
                 "Commission au <b>résultat</b>", "Courte & <b>moyenne durée</b>"]),
         C.texte([
             "La location courte durée n'obéit pas aux mêmes règles à Annecy, à Lille ou à Porto-Vecchio. "
@@ -655,7 +711,7 @@ def page_hub() -> None:
                                  ("Investissement locatif", "/investissement-locatif-paris"),
                                  ("Blog propriétaires", "/blog")])],
                  "Conciergerie Airbnb partout en France — gestion locative courte et moyenne durée, "
-                 "<span class=\"font-serif-italic\">avec des équipes locales</span>.",
+                 "<span class=\"font-serif-italic\">clé en main</span>.",
                  "Paris · Lyon · Marseille · Bordeaux · Nice · Annecy · Lille"),
         C.mobcta("Estimer mes revenus"),
     ]

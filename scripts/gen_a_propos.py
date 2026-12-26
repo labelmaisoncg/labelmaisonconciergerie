@@ -100,8 +100,8 @@ def main() -> str:
                  "Massy, Palaiseau et les communes voisines. "
                  "<a href=\"/conciergerie-airbnb-banlieue-parisienne\">Conciergerie Airbnb en banlieue parisienne</a>."),
                 ("Ailleurs en France",
-                 "Par notre réseau de partenaires locaux, à commencer par Sens (89). Si nous ne "
-                 "pouvons pas être présents, nous vous le disons et nous vous orientons."),
+                 "Dans toutes les grandes villes et les secteurs touristiques. Avant tout accord, nous "
+                 "vous disons qui s'occupera du logement sur place."),
             ],
         ),
         C.etapes(

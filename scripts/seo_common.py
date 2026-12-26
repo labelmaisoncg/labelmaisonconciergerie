@@ -608,7 +608,7 @@ def footer(cols: list, tagline: str, lieu: str) -> str:
         '<div class="wrap" style="margin-top:28px;font-size:13px;color:var(--muted)">'
         "<strong>Conciergerie en France :</strong> "
         + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in REGIONS)
-        + "</div>" + ligne_sourcing() + ligne_cote_azur()
+        + "</div>" + ligne_sourcing() + ligne_cote_azur() + ligne_grandes_villes()
         + '<div class="wrap fbot"><span>© 2026 Label Maison Conciergerie · Tous droits réservés</span>'
         "<span>Paris · France · Marrakech · Dubaï</span></div></footer>"
     )
@@ -662,6 +662,31 @@ def ligne_cote_azur() -> str:
     return ('<div class="wrap" style="margin-top:10px;font-size:13px;color:var(--muted)">'
             "<strong>Conciergerie sur la Côte d'Azur :</strong> "
             + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in COTE_AZUR) + "</div>")
+
+
+# Grandes villes : reliées depuis le pied de page de toutes les pages statiques
+# (demande de Kamel, 26/12/2026). Nice, Cannes et Antibes sont dans la ligne Côte d'Azur.
+GRANDES_VILLES = [
+    ("Paris", "/conciergerie-airbnb-paris"),
+    ("Lyon", "/conciergerie-airbnb-lyon"),
+    ("Marseille", "/conciergerie-airbnb-marseille"),
+    ("Aix-en-Provence", "/conciergerie-airbnb-aix-en-provence"),
+    ("Toulon", "/conciergerie-airbnb-toulon"),
+    ("Montpellier", "/conciergerie-airbnb-montpellier"),
+    ("Toulouse", "/conciergerie-airbnb-toulouse"),
+    ("Bordeaux", "/conciergerie-airbnb-bordeaux"),
+    ("Nantes", "/conciergerie-airbnb-nantes"),
+    ("Rennes", "/conciergerie-airbnb-rennes"),
+    ("Lille", "/conciergerie-airbnb-lille"),
+    ("Strasbourg", "/conciergerie-airbnb-strasbourg"),
+    ("Grenoble", "/conciergerie-airbnb-grenoble"),
+]
+
+
+def ligne_grandes_villes() -> str:
+    return ('<div class="wrap" style="margin-top:10px;font-size:13px;color:var(--muted)">'
+            "<strong>Conciergerie dans les grandes villes :</strong> "
+            + " · ".join(f'<a href="{h}">{esc(n)}</a>' for n, h in GRANDES_VILLES) + "</div>")
 
 
 def ligne_sourcing() -> str:
